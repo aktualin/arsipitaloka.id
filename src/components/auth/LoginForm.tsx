@@ -107,20 +107,6 @@ export default function LoginForm() {
         />
       </div>
 
-      <div className="mt-[29px] flex items-center justify-between">
-        {/* "Remember me" ada di desain — sekarang benar-benar affects masa
-            berlaku session: 30 hari bila dicentang, 1 hari bila tidak
-            (rencana auth A17). */}
-        <CheckBox label="Remember me" name="remember" value="1" defaultChecked />
-        <Link
-          href="/forgot-password"
-          className="inline-flex min-h-9 items-center text-[15px]"
-          style={{ color: AMBER }}
-        >
-          Fotget password
-        </Link>
-      </div>
-
       <div className="mt-[20px]">
         <SubmitButton disabled={pending}>
           {pending ? (

@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 const MENU = [
   { href: "/akun", label: "Pustaka Saya" },
   { href: "/akun/orders", label: "Riwayat Order" },
+  { href: "/akun/petisi", label: "Petisi Saya" },
   { href: "/akun/profil", label: "Profil" },
 ];
 

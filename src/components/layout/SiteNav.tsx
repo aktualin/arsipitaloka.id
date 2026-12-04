@@ -24,9 +24,9 @@ import NavAuthMenu from "@/components/layout/NavAuthMenu";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/buku", label: "Books" },
-  { href: "/about", label: "About" },
-  { href: "/news-and-views", label: "News & Views" },
+  // { href: "/buku", label: "Books" },
+  // { href: "/about", label: "About" },
+  // { href: "/news-and-views", label: "News & Views" },
 ];
 
 export default function SiteNav() {
@@ -64,15 +64,6 @@ export default function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Link
-            href="/cari"
-            aria-label="Cari"
-            className="inline-flex h-9 items-center gap-2 text-[15px] font-medium text-neutral-700 transition hover:text-maroon"
-          >
-            <Search size={17} />
-            <span className="hidden lg:inline">Search</span>
-          </Link>
-
           <NavAuthMenu />
 
           <CartNavButton

@@ -25,6 +25,16 @@ enum OrderStatus {
   CANCELLED
 }
 
+/// Status moderasi petisi.
+///
+/// ON_REVIEW = baru dikirim user, BELUM tayang (slug-nya 404 untuk publik).
+/// DELETED   = soft delete / ditolak, masih bisa dipulihkan admin.
+enum PetitionStatus {
+  ON_REVIEW
+  PUBLISHED
+  DELETED
+}
+
 model User {
   id             String    @id @default(cuid())
   name           String
@@ -41,6 +51,8 @@ model User {
   orders         Order[]
   cartItems      CartItem[]
   resetTokens    PasswordResetToken[]
+  petitions          Petition[]
+  petitionSignatures PetitionSignature[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }
@@ -296,4 +308,83 @@ model TiktokPost {
   published Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Petisi yang dibuat user (bukan admin).
+///
+/// Petisi baru selalu masuk sebagai ON_REVIEW dan hanya tayang setelah admin
+/// menyetujui — halaman `/petisi/<slug>` memberi 404 sungguhan sebelum itu.
+model Petition {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  title          String
+  /// Ringkasan singkat untuk kartu di daftar petisi.
+  excerpt        String?
+  /// Isi petisi: HTML rich-text (heading, gambar, audio, YouTube, tautan).
+  /// Sudah lewat `sanitizeRichText()` sebelum disimpan.
+  body           String?
+  /// Gambar sampul — URL publik Supabase Storage.
+  coverUrl       String?
+  /// Pihak yang dituju, mis. "Kapolri" (change.org: "Pengambil Keputusan").
+  decisionMaker  String
+  /// Slug topik dari PETITION_TOPICS (daftar statis, bukan tabel).
+  topic          String         @default("lainnya")
+  /// Kota/provinsi petisi.
+  location       String?
+  /// Target jumlah tanda tangan (untuk progress bar).
+  goal           Int            @default(1000)
+  status         PetitionStatus @default(ON_REVIEW)
+  /// Catatan admin (alasan ditolak/dihapus) — tampil di /akun/petisi.
+  reviewNote     String?
+  publishedAt    DateTime?
+  deletedAt      DateTime?
+  /// Denormalisasi jumlah TTD supaya daftar tidak perlu agregasi per baris.
+  /// Dinaikkan/diturunkan dalam transaksi yang sama dengan baris TTD-nya.
+  signatureCount Int            @default(0)
+
+  authorId       String
+  author         User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  signatures     PetitionSignature[]
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([topic])
+  @@index([authorId])
+}
+
+/// Satu tanda tangan petisi.
+///
+/// Satu user hanya boleh satu kali per petisi (`@@unique`), dan barisnya
+/// TIDAK PERNAH di-update — tidak ada route yang bisa mengubahnya.
+model PetitionSignature {
+  id             String   @id @default(cuid())
+  petitionId     String
+  petition       Petition @relation(fields: [petitionId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Nama & email disalin dari sesi saat TTD — jejak historis, tidak ikut
+  /// berubah kalau user mengganti profilnya.
+  signerName     String
+  signerEmail    String
+  /// Komentar publik ("alasan menandatangani"), maks 150 grafem.
+  comment        String?
+  /// Goresan TTD sebagai PNG data URL.
+  ///
+  /// HANYA untuk admin — tidak pernah dikirim ke halaman publik. Disimpan di
+  /// DB (bukan bucket Supabase) karena bucket itu baca-publik.
+  signatureImage String?
+  /// HMAC-SHA256 integritas, lihat `src/lib/petition-signature.ts`.
+  signatureHash  String
+  /// false = komentar disembunyikan admin. TTD-nya TETAP dihitung.
+  isPublic       Boolean  @default(true)
+  /// Ditulis EKSPLISIT oleh server (bukan dibiarkan default) karena nilainya
+  /// ikut dihash — beda milidetik membuat verifikasi hash gagal.
+  createdAt      DateTime @default(now())
+
+  @@unique([petitionId, userId])
+  @@index([petitionId, createdAt])
+  @@index([userId])
 }

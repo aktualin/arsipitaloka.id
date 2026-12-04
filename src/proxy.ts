@@ -9,6 +9,10 @@ import { ENTITIES } from "@/lib/admin/entities";
 const ADMIN_PAGES = new Set([
   "akun",
   "media",
+  // Moderasi petisi: route sendiri (status ON_REVIEW/PUBLISHED/DELETED),
+  // bukan entitas CRUD generik. Tanpa entri ini, /admin/petisi akan
+  // di-redirect 307 ke /admin oleh isUnknownAdminPath().
+  "petisi",
   "newsletter",
   "orders",
   "profile",
@@ -69,9 +73,13 @@ export default auth((req) => {
   }
 
   const isAdminArea = pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
-  // Keranjang diperlakukan seperti area pembeli: wajib login, role apa pun.
+  // Keranjang & pembuatan petisi diperlakukan seperti area pembeli: wajib
+  // login, role apa pun. Dengan begini pengunjung anonim langsung diarahkan
+  // ke /login?callbackUrl=... tanpa halamannya dirender dulu.
   const isAccountArea =
-    pathname.startsWith("/akun") || pathname.startsWith("/keranjang");
+    pathname.startsWith("/akun") ||
+    pathname.startsWith("/keranjang") ||
+    pathname === "/petisi/buat";
 
   if (isAdminArea) {
     if (session?.role === "ADMIN") {
@@ -117,6 +125,7 @@ export const config = {
     "/api/admin/:path*",
     "/akun/:path*",
     "/keranjang/:path*",
+    "/petisi/buat",
     "/buku",
   ],
 };

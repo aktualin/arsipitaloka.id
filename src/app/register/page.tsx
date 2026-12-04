@@ -54,7 +54,7 @@ export default function RegisterPage() {
           </Heading>
         </div>
         <div className="mt-[15px]">
-          <SubText>Let&apos;s get started with your 30 days free trial</SubText>
+          <SubText>Let&apos;s get started to join our media.</SubText>
         </div>
 
         {/* Daftar dengan Google dinonaktifkan sementara.
@@ -72,7 +72,7 @@ export default function RegisterPage() {
 
         <p className="mt-[34px] text-center text-[15px] text-[#606261]">
           Already have an account?{" "}
-          <Link href="/login" style={{ color: AMBER }}>
+          <Link href="/login" className="text-grat-900 underline font-bold">
             Sign in here
           </Link>
         </p>

@@ -19,6 +19,7 @@ import {
   Settings,
   Image as ImageIcon,
   Mail,
+  FileSignature,
   ChevronRight,
   ChevronDown,
   LogOut,
@@ -52,6 +53,7 @@ const ICONS = {
   Settings,
   Image: ImageIcon,
   Mail,
+  FileSignature,
 } as const;
 
 type IconName = keyof typeof ICONS;
@@ -59,21 +61,32 @@ type IconName = keyof typeof ICONS;
 const isDataUrl = (value: string) => value.startsWith("data:");
 
 /**
- * Bandingkan href child (bisa mengandung query `?platform=`) dengan lokasi
- * sekarang. `/admin/social` (Semua) hanya aktif bila TIDAK ada `platform`,
- * sehingga tidak ikut menyala saat `/admin/social?platform=youtube`.
+ * Query param yang membedakan anak menu dengan pathname sama.
+ *
+ * Dulu hanya `platform` yang dibandingkan, jadi tiga anak grup "Konten"
+ * (`/admin/article?type=…`) selalu menyala bersamaan. Daftar ini membuat
+ * perbandingannya benar untuk semua grup, termasuk `?status=` milik Petisi.
+ */
+const CHILD_PARAMS = ["platform", "type", "status"] as const;
+
+/**
+ * Bandingkan href child (bisa mengandung query) dengan lokasi sekarang.
+ *
+ * Anak tanpa query hanya aktif bila param pembedanya memang kosong di URL —
+ * jadi `/admin/social` ("Semua Video") tidak ikut menyala saat
+ * `/admin/social?platform=youtube`.
  */
 function childActive(
   href: string,
   pathname: string,
-  platform: string | null,
+  current: URLSearchParams,
 ): boolean {
   const [path, query] = href.split("?");
   if (pathname !== path) return false;
-  const wantPlatform = query
-    ? new URLSearchParams(query).get("platform")
-    : null;
-  return (platform ?? null) === (wantPlatform ?? null);
+  const want = new URLSearchParams(query ?? "");
+  return CHILD_PARAMS.every(
+    (key) => (current.get(key) ?? null) === (want.get(key) ?? null),
+  );
 }
 
 export default function AdminNav({
@@ -89,7 +102,6 @@ export default function AdminNav({
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const platform = searchParams.get("platform");
   const initial = (name || "P").trim().charAt(0).toUpperCase();
   const brandLogo = logoUrl || "/images/logo-pitaloka.png";
 
@@ -162,7 +174,7 @@ export default function AdminNav({
               key={item.label}
               item={item}
               pathname={pathname}
-              platform={platform}
+              params={searchParams}
             />
           ) : (
             <MenuLeaf
@@ -249,18 +261,18 @@ function MenuLeaf({
 function MenuGroup({
   item,
   pathname,
-  platform,
+  params,
 }: {
   item: AdminMenuItem;
   pathname: string;
-  platform: string | null;
+  params: URLSearchParams;
 }) {
   const children = [
     ...(item.children ?? []),
     ...(ADMIN_MENU_EXTRA[item.label] ?? []),
   ];
   const anyChildActive = children.some((c) =>
-    childActive(c.href, pathname, platform),
+    childActive(c.href, pathname, params),
   );
   // Auto-buka bila salah satu child aktif; sisanya dikendalikan state.
   const [open, setOpen] = useState(anyChildActive);
@@ -293,7 +305,7 @@ function MenuGroup({
       {expanded ? (
         <div className="mt-1 space-y-1 pl-9">
           {children.map((child) => {
-            const active = childActive(child.href, pathname, platform);
+            const active = childActive(child.href, pathname, params);
             return (
               <Link
                 key={child.href}

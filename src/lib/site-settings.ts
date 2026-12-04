@@ -147,6 +147,47 @@ export const SETTINGS_SCHEMA: SettingField[] = [
     help: "Kalau kode salah sebanyak ini, pengguna harus meminta kode baru.",
   },
 
+  {
+    key: "petisi.enabled",
+    label: "Aktifkan fitur petisi",
+    type: "boolean",
+    group: "Petisi",
+    help: "Kalau dimatikan, halaman petisi tidak bisa dibuka dan tanda tangan ditolak.",
+  },
+  {
+    key: "petisi.maxPerDay",
+    label: "Maks petisi baru per user per hari",
+    type: "number",
+    group: "Petisi",
+  },
+  {
+    key: "petisi.maxPending",
+    label: "Maks petisi menunggu tinjauan per user",
+    type: "number",
+    group: "Petisi",
+  },
+  {
+    key: "petisi.comment.maxChars",
+    label: "Maks karakter alasan menandatangani",
+    type: "number",
+    group: "Petisi",
+    help: "Emoji dihitung 1 karakter.",
+  },
+  {
+    key: "petisi.defaultGoal",
+    label: "Target tanda tangan bawaan",
+    type: "number",
+    group: "Petisi",
+  },
+  { key: "petisi.list.eyebrow", label: "Judul kecil halaman petisi", type: "text", group: "Petisi" },
+  { key: "petisi.list.title", label: "Judul halaman petisi", type: "text", group: "Petisi" },
+  {
+    key: "petisi.list.subtitle",
+    label: "Subjudul halaman petisi",
+    type: "textarea",
+    group: "Petisi",
+  },
+
   { key: "tax.enabled", label: "Aktifkan pajak", type: "boolean", group: "Pajak" },
   { key: "tax.type", label: "Jenis pajak", type: "text", group: "Pajak", help: "percentage atau fixed" },
   { key: "tax.percentage", label: "Pajak persen", type: "text", group: "Pajak" },

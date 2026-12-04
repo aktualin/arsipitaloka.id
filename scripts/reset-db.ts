@@ -13,6 +13,8 @@ const prisma = new PrismaClient({
  * tabel yang punya foreign key (OrderItem → Book, dll).
  */
 const TABLES = [
+  "PetitionSignature",
+  "Petition",
   "OrderItem",
   "CartItem",
   "Order",
@@ -40,6 +42,8 @@ async function main() {
     article: await prisma.article.count(),
     socialMedia: await prisma.socialMedia.count(),
     tiktokPost: await prisma.tiktokPost.count(),
+    petition: await prisma.petition.count(),
+    petitionSignature: await prisma.petitionSignature.count(),
     siteSetting: await prisma.siteSetting.count(),
   };
   console.log("Database kosong:", counts);

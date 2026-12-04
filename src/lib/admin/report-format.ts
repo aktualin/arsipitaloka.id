@@ -3,13 +3,18 @@
  * Satu sumber supaya tabel, grafik, dan file unduhan konsisten.
  */
 
+// `formatNumber` & `formatCompactNumber` pindah ke `src/lib/number-format.ts`
+// supaya halaman publik (jumlah TTD petisi) tidak mengimpor dari `lib/admin`.
+// Di-re-export di sini agar pemakaian lama tidak perlu diubah.
+export {
+  formatNumber,
+  formatCompactNumber,
+  formatSignatureCount,
+} from "@/lib/number-format";
+
 const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
-  maximumFractionDigits: 0,
-});
-
-const numberFormatter = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
@@ -20,10 +25,6 @@ const decimalFormatter = new Intl.NumberFormat("id-ID", {
 
 export function formatRupiah(value: number): string {
   return rupiahFormatter.format(Math.round(value || 0));
-}
-
-export function formatNumber(value: number): string {
-  return numberFormatter.format(Math.round(value || 0));
 }
 
 export function formatDecimal(value: number): string {
@@ -37,14 +38,6 @@ export function formatCompactRupiah(value: number): string {
   if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
   if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace(".", ",")} jt`;
   if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(0)} rb`;
-  return `${sign}${Math.round(abs)}`;
-}
-
-export function formatCompactNumber(value: number): string {
-  const abs = Math.abs(value || 0);
-  const sign = value < 0 ? "-" : "";
-  if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace(".", ",")} jt`;
-  if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(1).replace(".", ",")} rb`;
   return `${sign}${Math.round(abs)}`;
 }
 

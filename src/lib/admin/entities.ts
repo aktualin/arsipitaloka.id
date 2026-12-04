@@ -484,6 +484,18 @@ export const ADMIN_MENU: AdminMenuItem[] = [
       { href: "/admin/social", label: "Semua Video" },
     ],
   },
+  // Petisi: konten buatan USER, jadi alurnya moderasi (bukan CRUD biasa).
+  // Route-nya `/admin/petisi` (bukan entitas generik) — karena itu "petisi"
+  // WAJIB ada di `ADMIN_PAGES` di `src/proxy.ts`.
+  {
+    label: "Petisi",
+    icon: "FileSignature",
+    children: [
+      { href: "/admin/petisi?status=on-review", label: "Menunggu Tinjauan" },
+      { href: "/admin/petisi?status=published", label: "Tayang" },
+      { href: "/admin/petisi?status=deleted", label: "Dihapus" },
+    ],
+  },
   { href: "/admin/users", label: "User", icon: "Users" },
   { href: "/admin/media", label: "Media", icon: "Image" },
   { href: "/admin/newsletter", label: "Newsletter", icon: "Mail" },

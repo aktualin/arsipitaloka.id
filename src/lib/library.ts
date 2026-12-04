@@ -21,18 +21,32 @@ export type SessionUser = {
 /**
  * Guard area pembeli: wajib login, tapi role apa pun boleh masuk
  * (admin juga punya akun, jadi bisa memakai pustakanya sendiri).
+ *
+ * `callbackUrl` menentukan ke mana user dikembalikan setelah login. Default
+ * `/akun`; halaman di luar area akun (mis. `/petisi/buat`) harus mengirim
+ * path-nya sendiri, kalau tidak user mendarat di tempat yang salah.
+ *
+ * Hanya path relatif yang diterima — nilai dari luar tidak boleh dipakai
+ * mengarahkan ke host lain (open redirect).
  */
-export async function requireUser(): Promise<SessionUser> {
+export async function requireUser(
+  callbackUrl = "/akun",
+): Promise<SessionUser> {
+  const safeCallback = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+    ? callbackUrl
+    : "/akun";
+  const loginUrl = `/login?callbackUrl=${encodeURIComponent(safeCallback)}`;
+
   const session = await auth();
   const id = session?.user?.id;
-  if (!id) redirect("/login?callbackUrl=/akun");
+  if (!id) redirect(loginUrl);
 
   const user = await prisma.user.findUnique({
     where: { id },
     select: { id: true, name: true, email: true, role: true, isActive: true },
   });
 
-  if (!user || !user.isActive) redirect("/login?callbackUrl=/akun");
+  if (!user || !user.isActive) redirect(loginUrl);
 
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }

@@ -19,6 +19,11 @@ type Props = {
   help?: string;
   /** Dipanggil setelah file berhasil diunggah (isi kolom otomatis). */
   onUploaded?: (meta: UploadMeta) => void;
+  /**
+   * Endpoint unggah. Default `/api/admin/upload` (admin-only, tulis ke disk
+   * lokal). Form petisi user memakai `/api/uploads` (Supabase Storage).
+   */
+  endpoint?: string;
 };
 
 /**
@@ -32,6 +37,7 @@ export default function ImageField({
   value,
   help,
   onUploaded,
+  endpoint = "/api/admin/upload",
 }: Props) {
   const [url, setUrl] = useState<string | null>(value ?? null);
   const [busy, setBusy] = useState(false);
@@ -46,7 +52,7 @@ export default function ImageField({
       body.append("file", file);
       body.append("kind", kind);
 
-      const res = await fetch("/api/admin/upload", { method: "POST", body });
+      const res = await fetch(endpoint, { method: "POST", body });
       const json = await res.json();
       if (!res.ok) {
         setError(json?.error ?? "Upload gagal");

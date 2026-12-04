@@ -69,12 +69,12 @@ export default function NavAuthMenu() {
       >
         Sign In
       </Link>
-      <Link
+      {/* <Link
         href="/register"
         className="inline-flex h-9 items-center rounded-full bg-maroon px-5 text-[15px] font-semibold text-white transition hover:bg-maroon-dark"
       >
         Join Us
-      </Link>
+      </Link> */}
     </div>
   );
 }

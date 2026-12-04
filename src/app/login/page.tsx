@@ -58,7 +58,7 @@ export default function LoginPage() {
 
         <p className="mt-[24px] text-center text-[15px] text-[#606261]">
           Not registered yet?{" "}
-          <Link href="/register" style={{ color: AMBER }}>
+          <Link href="/register" className="text-grat-900 underline font-bold">
             Create an account
           </Link>
         </p>

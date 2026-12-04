@@ -100,6 +100,21 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   "auth.otp.expiryMinutes": "5",
   "auth.otp.maxAttempts": "5",
 
+  // Petisi (konten yang dibuat user, butuh persetujuan admin)
+  "petisi.enabled": "true",
+  // Maks petisi baru per user per hari (anti-spam).
+  "petisi.maxPerDay": "3",
+  // Maks petisi milik satu user yang masih menunggu tinjauan.
+  "petisi.maxPending": "5",
+  // Maks karakter (grafem) komentar "alasan menandatangani".
+  "petisi.comment.maxChars": "150",
+  // Target tanda tangan bawaan di form pembuatan.
+  "petisi.defaultGoal": "1000",
+  "petisi.list.eyebrow": "Suarakan",
+  "petisi.list.title": "Perubahan dimulai di sini",
+  "petisi.list.subtitle":
+    "Mulai petisi, kumpulkan tanda tangan, dan dorong perubahan yang kamu pedulikan.",
+
   // Pajak
   "tax.enabled": "false",
   "tax.type": "percentage",
