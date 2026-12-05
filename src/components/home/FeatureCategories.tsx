@@ -4,6 +4,23 @@ import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/site-settings";
 import CatalogIcon from "@/components/icons/CatalogIcon";
 
+/**
+ * Kartu "Petisi" di grid kategori beranda.
+ *
+ * Petisi SENGAJA tidak dibuat sebagai baris `Category` di database: tautannya
+ * ke `/petisi`, bukan `/buku/kategori/<slug>`, dan membuatnya jadi kategori
+ * akan memunculkan kategori buku kosong di katalog serta ikut terhitung di
+ * facet. Jadi kartunya disisipkan di sini saja.
+ */
+const PETITION_CARD = {
+  href: "/petisi",
+  label: "Petisi",
+  icon: "Megaphone",
+};
+
+/** Kartu Petisi diletakkan tepat SETELAH kartu kategori ini. */
+const PETITION_AFTER_SLUG = "e-book";
+
 export default async function FeatureCategories() {
   "use cache";
   cacheTag("content");
@@ -11,6 +28,21 @@ export default async function FeatureCategories() {
     prisma.category.findMany({ orderBy: { order: "asc" } }),
     getSettings(),
   ]);
+
+  type Card =
+    | { kind: "category"; category: (typeof categories)[number] }
+    | { kind: "petition"; category?: undefined };
+
+  // Sisipkan kartu Petisi tepat setelah kategori "e-book"; kalau kategori itu
+  // tidak ada, kartunya tetap muncul di akhir supaya tidak pernah hilang.
+  const cards: Card[] = [];
+  for (const category of categories) {
+    cards.push({ kind: "category", category });
+    if (category.slug === PETITION_AFTER_SLUG) cards.push({ kind: "petition" });
+  }
+  if (!cards.some((card) => card.kind === "petition")) {
+    cards.push({ kind: "petition" });
+  }
 
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-16 md:px-10">
@@ -31,8 +63,29 @@ export default async function FeatureCategories() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6">
-        {categories.map((category) => {
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-7">
+        {cards.map((card) => {
+          if (card.kind === "petition") {
+            return (
+              <Link
+                key="petisi"
+                href={PETITION_CARD.href}
+                className="flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-50 py-8 transition hover:bg-neutral-100"
+              >
+                <CatalogIcon
+                  name={PETITION_CARD.icon}
+                  size={28}
+                  className="text-maroon-dark"
+                  strokeWidth={1.5}
+                />
+                <span className="text-sm font-medium text-black">
+                  {PETITION_CARD.label}
+                </span>
+              </Link>
+            );
+          }
+
+          const category = card.category;
           if (category.highlight) {
             return (
               <Link
