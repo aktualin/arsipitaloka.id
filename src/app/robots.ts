@@ -24,6 +24,9 @@ export default function robots(): MetadataRoute.Robots {
           "/register",
           "/forgot-password",
           "/cari",
+          // Halaman beraksi (wajib login); /petisi dan /petisi/<slug>
+          // sengaja TETAP boleh diindeks.
+          "/petisi/buat",
         ],
       },
     ],

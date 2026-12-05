@@ -22,6 +22,17 @@ export default async function Footer() {
     tabs.map((tab) => [tab.label.toLowerCase().replace(/[^a-z0-9]/g, ""), tab.slug]),
   );
 
+  /**
+   * Tujuan yang BUKAN tab `/buku/<slug>`.
+   *
+   * Tanpa ini, label yang tidak cocok dengan `SITE_TABS` dirender sebagai
+   * teks biasa (bukan tautan) — itu yang akan terjadi pada "Petisi", karena
+   * petisi punya URL sendiri dan sengaja tidak dimasukkan ke `SITE_TABS`.
+   */
+  const extraHrefByLabel = new Map<string, string>([
+    ["petisi", "/petisi"],
+  ]);
+
   const browseLinks = toList(settings["footer.browse.links"]);
   const platformLinks = toList(settings["footer.platform.links"]);
 
@@ -56,11 +67,11 @@ export default async function Footer() {
           </p>
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-white/70 sm:gap-y-3 sm:text-sm">
             {browseLinks.map((l) => {
-              const slug = slugByLabel.get(
-                l.toLowerCase().replace(/[^a-z0-9]/g, ""),
-              );
-              return slug ? (
-                <Link key={l} href={`/buku/${slug}`} className="flex min-h-9 items-center hover:text-white">
+              const key = l.toLowerCase().replace(/[^a-z0-9]/g, "");
+              const slug = slugByLabel.get(key);
+              const href = slug ? `/buku/${slug}` : extraHrefByLabel.get(key);
+              return href ? (
+                <Link key={l} href={href} className="flex min-h-9 items-center hover:text-white">
                   {l}
                 </Link>
               ) : (

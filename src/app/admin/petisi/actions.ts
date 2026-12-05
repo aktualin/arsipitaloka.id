@@ -1,7 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath, updateTag } from "next/cache";
+import {
+  broadcastToSubscribers,
+  buildContentBroadcast,
+} from "@/lib/newsletter";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { normalizePetitionTopic } from "@/lib/petition-topics";
@@ -59,7 +64,15 @@ export async function approvePetition(formData: FormData): Promise<void> {
 
   const petition = await prisma.petition.findUnique({
     where: { id },
-    select: { id: true, slug: true, publishedAt: true },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      excerpt: true,
+      coverUrl: true,
+      publishedAt: true,
+      status: true,
+    },
   });
   if (!petition) back("Petisi tidak ditemukan.", false, statusSlug);
 
@@ -76,6 +89,30 @@ export async function approvePetition(formData: FormData): Promise<void> {
   });
 
   revalidatePetitions(petition.slug);
+
+  // Umumkan ke pelanggan newsletter — hanya saat petisi PERTAMA KALI tayang,
+  // supaya menarik-lalu-menayangkan-lagi tidak mengirim email berulang.
+  //
+  // Dikirim lewat `after()`: SMTP Exim butuh ±25 detik untuk salam, dan admin
+  // tidak boleh menunggu itu. Kegagalan kirim tidak boleh menggagalkan
+  // persetujuan, jadi dibungkus try/catch.
+  if (!petition.publishedAt) {
+    after(async () => {
+      try {
+        const input = buildContentBroadcast("petition", {
+          title: petition.title,
+          slug: petition.slug,
+          excerpt: petition.excerpt,
+          coverUrl: petition.coverUrl,
+          published: true,
+        });
+        if (input) await broadcastToSubscribers(input);
+      } catch (error) {
+        console.error("Gagal mengirim newsletter petisi", error);
+      }
+    });
+  }
+
   back("Petisi disetujui dan sekarang tayang.", true, statusSlug);
 }
 

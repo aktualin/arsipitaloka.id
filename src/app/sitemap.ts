@@ -16,9 +16,12 @@ import { absoluteUrl } from "@/lib/seo";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheTag("content");
+  // Tag "petisi" ikut didaftarkan supaya sitemap segar begitu admin
+  // menyetujui petisi baru — tanpa itu ia hanya ikut invalidasi "content".
+  cacheTag("content", "petisi");
 
-  const [books, articles, docs, socials, categories] = await Promise.all([
+  const [books, articles, docs, socials, categories, petitions] =
+    await Promise.all([
     prisma.book.findMany({
       where: { archived: false },
       select: { slug: true, updatedAt: true },
@@ -39,6 +42,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true },
       orderBy: { order: "asc" },
     }),
+    prisma.petition.findMany({
+      where: { status: "PUBLISHED" },
+      select: { slug: true, updatedAt: true },
+    }),
   ]);
 
   const now = new Date();
@@ -55,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/kontak"), lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: absoluteUrl("/sosmed"), lastModified: now, changeFrequency: "weekly", priority: 0.6 },
+    { url: absoluteUrl("/petisi"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
   ];
 
   // Kanal konten: hanya yang punya URL katalog sendiri.
@@ -103,5 +111,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...statis, ...kanal, ...kategori, ...buku, ...artikel, ...dokumentasi, ...mediaSosial];
+  // Petisi: hanya yang sudah tayang. ON_REVIEW & DELETED tidak boleh masuk
+  // sitemap — URL-nya memang membalas 404.
+  const petisi: MetadataRoute.Sitemap = petitions.map((petition) => ({
+    url: absoluteUrl(`/petisi/${petition.slug}`),
+    lastModified: petition.updatedAt,
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
+
+  return [
+    ...statis,
+    ...kanal,
+    ...kategori,
+    ...buku,
+    ...artikel,
+    ...dokumentasi,
+    ...mediaSosial,
+    ...petisi,
+  ];
 }

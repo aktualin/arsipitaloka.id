@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
 
   // Footer
   "footer.browse.title": "Browse",
-  "footer.browse.links": "E- Book\nDokumentasi\nBerita Terkini",
+  "footer.browse.links": "E- Book\nDokumentasi\nBerita Terkini\nPetisi",
   "footer.platform.title": "Platform",
   "footer.platform.links": "About",
   "footer.subscribe.placeholder": "Enter your email",

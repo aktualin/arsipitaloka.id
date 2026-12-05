@@ -173,7 +173,12 @@ export function absoluteMediaUrl(
   return siteUrl(value.startsWith("/") ? value : `/${value}`);
 }
 
-export type BroadcastKind = "book" | "article" | "documentation" | "manual";
+export type BroadcastKind =
+  | "book"
+  | "article"
+  | "documentation"
+  | "petition"
+  | "manual";
 
 /** Data konten yang bisa dijadikan pengumuman newsletter. */
 export type ContentRecord = {
@@ -235,6 +240,18 @@ export function buildContentBroadcast(
       excerpt: stripHtml(record.excerpt).slice(0, 320),
       path: `/artikel/${record.slug}`,
       ctaLabel: "Baca artikel",
+      coverUrl: absoluteMediaUrl(record.coverUrl),
+    };
+  }
+
+  if (key === "petition") {
+    return {
+      kind: "petition",
+      eyebrow: "Petisi Baru",
+      title: record.title,
+      excerpt: stripHtml(record.excerpt).slice(0, 320),
+      path: `/petisi/${record.slug}`,
+      ctaLabel: "Dukung petisi ini",
       coverUrl: absoluteMediaUrl(record.coverUrl),
     };
   }

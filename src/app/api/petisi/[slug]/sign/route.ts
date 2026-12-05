@@ -1,4 +1,7 @@
-import { revalidatePath, updateTag } from "next/cache";
+// Di Route Handler dipakai `revalidateTag`, BUKAN `updateTag` —
+// `updateTag` hanya sah dipanggil dari Server Action dan akan melempar
+// error di sini. `updateTag` tetap dipakai di server action admin.
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getPetitionPolicy } from "@/lib/petition-settings";
@@ -155,7 +158,9 @@ export async function POST(
 
     revalidatePath("/petisi");
     revalidatePath(`/petisi/${petition.slug}`);
-    updateTag("petisi");
+    // `{ expire: 0 }` = kedaluwarsa segera. `updateTag()` (yang tidak butuh
+    // profil) hanya sah di Server Action, bukan di Route Handler.
+    revalidateTag("petisi", { expire: 0 });
 
     return Response.json({
       ok: true,

@@ -31,7 +31,8 @@
     "test:midtrans:browser": "bash scripts/pw-payment-sim.sh",
     "test:midtrans:server": "npx tsx scripts/midtrans-mock-server.ts",
     "preview:order-email": "npx tsx scripts/order-email-preview.ts",
-    "probe:storage": "npx tsx scripts/storage-probe.ts"
+    "probe:storage": "npx tsx scripts/storage-probe.ts",
+    "test:petition": "npx tsx scripts/petition-smoke.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

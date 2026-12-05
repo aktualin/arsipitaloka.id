@@ -34,6 +34,7 @@ const PRIMARY_LINKS = [
   { href: "/", label: "Beranda" },
   { href: "/buku", label: "Katalog Buku" },
   { href: "/news-and-views", label: "News & Views" },
+  { href: "/petisi", label: "Petisi" },
   { href: "/about", label: "About" },
   { href: "/kontak", label: "Kontak" },
 ];
