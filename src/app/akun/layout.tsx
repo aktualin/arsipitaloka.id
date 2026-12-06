@@ -1,3 +1,4 @@
+import SessionRefresh from "@/components/auth/SessionRefresh";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireUser } from "@/lib/library";
@@ -43,6 +44,7 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <SessionRefresh />
       <AccountNav name={user.name} email={user.email} />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </>

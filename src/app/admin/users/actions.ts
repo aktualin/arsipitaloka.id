@@ -44,6 +44,8 @@ export async function resetUserPassword(
       passwordHash: await hashPassword(password),
       failedAttempts: 0,
       lockedUntil: null,
+      // Password baru = sesi lama tidak boleh tetap hidup.
+      activeSessionId: null,
     },
   });
   revalidatePath("/admin/users");

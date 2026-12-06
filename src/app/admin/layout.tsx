@@ -1,3 +1,4 @@
+import SessionRefresh from "@/components/auth/SessionRefresh";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -73,6 +74,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <SessionRefresh />
       <AdminNav
         name={admin.name}
         email={admin.email}

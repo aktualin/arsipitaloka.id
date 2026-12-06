@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -73,13 +74,13 @@ const providers: NextAuthConfig["providers"] = [
         remember,
       };
     },
-    }),
+  }),
 ];
 
 if (isGoogleAuthEnabled()) providers.push(Google);
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
+  session: { strategy: "jwt", maxAge: SESSION_LONG },
   pages: { signIn: "/login", error: "/login" },
   providers,
   callbacks: {
@@ -89,7 +90,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const email = normalizeEmail(user.email);
       const googleId =
         typeof profile?.sub === "string" ? profile.sub : null;
-      if (!email || !googleId) return false;
+      if (!email || !googleId || profile?.email_verified !== true) return false;
 
       const existing = await prisma.user.findUnique({ where: { email } });
 
@@ -127,23 +128,43 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return existing.googleId === googleId;
     },
 
-    async jwt({ token, user }) {
-      if (user?.id) {
-        token.id = user.id;
-        // ambil role terbaru dari DB (bukan dari claim lama)
-        const dbUser = await prisma.user.findUnique({
-          where: { id: String(user.id) },
-          select: { role: true },
-        });
-        token.role = dbUser?.role ?? "CUSTOMER";
+    async jwt({ token, user, account }) {
+      const now = Math.floor(Date.now() / 1000);
 
-        // Masa berlaku session mengikuti pilihan "Remember me" (A17).
-        const remember =
-          (user as unknown as { remember?: boolean }).remember === true;
-        token.exp = Math.floor(
-          Date.now() / 1000 + (remember ? SESSION_LONG : SESSION_SHORT),
-        );
+      if (user && account) {
+        // Tanpa adapter Auth.js, ID OAuth bukan ID pengguna di database.
+        const email = normalizeEmail(user.email);
+        const identity = account.provider === "google"
+          ? email && { email, googleId: account.providerAccountId }
+          : user.id && { id: user.id };
+        if (!identity) return null;
+        const sid = randomUUID();
+        const [dbUser] = await prisma.user.updateManyAndReturn({
+          where: { ...identity, isActive: true },
+          data: { activeSessionId: sid },
+          select: { id: true, role: true },
+        });
+        if (!dbUser) return null;
+        token.id = dbUser.id;
+        token.sid = sid;
+        token.role = dbUser.role;
+        // Auth.js menulis ulang `exp` saat menerbitkan cookie sesi.
+        token.sessionExpiresAt = now + (user.remember ? SESSION_LONG : SESSION_SHORT);
+        return token;
       }
+
+      if (
+        !token.id || !token.sid ||
+        typeof token.sessionExpiresAt !== "number" || now >= token.sessionExpiresAt
+      ) return null;
+
+      // Setiap permintaan memverifikasi sesi aktif, tanpa jeda toleransi.
+      const dbUser = await prisma.user.findUnique({
+        where: { id: token.id, isActive: true, activeSessionId: token.sid },
+        select: { role: true },
+      });
+      if (!dbUser) return null;
+      token.role = dbUser.role;
       return token;
     },
 
@@ -152,7 +173,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = String(token.id ?? "");
         session.user.role = token.role ?? "CUSTOMER";
       }
-      return session;
+      // `sessionExpiresAt` selalu ada untuk token terbitan baru; cabang
+      // fallback menjaga token lama (sebelum fitur ini) tidak melempar
+      // RangeError karena `new Date(undefined)`.
+      return {
+        ...session,
+        expires:
+          typeof token.sessionExpiresAt === "number"
+            ? new Date(token.sessionExpiresAt * 1000).toISOString()
+            : session.expires,
+      };
+    },
+  },
+  events: {
+    async signOut(message) {
+      const token = "token" in message ? message.token : null;
+      if (!token?.id || !token.sid) return;
+      await prisma.user.updateMany({
+        where: { id: token.id, activeSessionId: token.sid },
+        data: { activeSessionId: null },
+      });
     },
   },
 });

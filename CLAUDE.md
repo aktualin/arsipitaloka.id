@@ -53,6 +53,27 @@ Teks mengikuti desain apa adanya, termasuk yang terlihat seperti salah tik: **"F
   dibalas pesan generik yang sama, supaya halaman login tidak bisa dipakai
   menebak email terdaftar (sama seperti aturan `/forgot-password`).
 
+### Satu akun = satu perangkat
+
+- Setiap login menerbitkan `activeSessionId` (UUID) baru di `User` dan
+  menaruh salinannya sebagai `sid` di JWT. Callback `jwt` mengembalikan
+  `null` kalau `sid` tidak lagi sama dengan `activeSessionId` di DB, jadi
+  perangkat lama otomatis logout pada request berikutnya. Logout
+  (`signOut`) mengosongkan kolom itu; reset password (lewat route publik
+  maupun aksi admin) juga. Ganti password sendiri dari `/akun` sengaja
+  **tidak** mengosongkannya, supaya sesi yang sedang dipakai tidak ikut mati.
+- `token.sessionExpiresAt` menyimpan batas mutlak sesi (30 hari dengan
+  "Remember me", 1 hari tanpa) dan dipakai ulang saat JWT diterbitkan
+  ulang, jadi sesi tidak bisa diperpanjang tanpa batas hanya karena aktif.
+- `SessionRefresh` (client) memanggil `/api/auth/session` tiap 60 detik di
+  shell `/admin`, `/akun`, dan `/petisi/buat`; sesi yang dicabut langsung
+  mengarahkan user ke `/login`.
+- Jalur API petisi ikut dijaga `src/proxy.ts`: `/api/petisi`,
+  `/api/petisi/:path*`, dan `/api/uploads` ada di `config.matcher` dan
+  gerbang area akun. Tanpa sesi balasannya `401` JSON (bukan redirect HTML),
+  jadi memanggil endpoint itu langsung lewat curl/Postman sama-sama
+  tertutup; validasi tiap route handler tetap lapis kedua.
+
 ## Cache gambar Next.js
 
 Menimpa file di `public/images/` **tidak cukup** — optimizer tetap menyajikan versi lama, bahkan setelah `rm -rf .next/cache/images`. Yang berhasil:
@@ -734,6 +755,212 @@ signature salah ditolak, lalu memastikan order jadi lunas dan bukunya masuk
 Pustaka Saya. Kalau Midtrans menolak pembuatan transaksi (mis. key belum
 benar), skrip **tetap menguji sisi penerimaan** dengan order `PENDING` lokal.
 Data uji dibersihkan di akhir.
+
+## Petisi (konten buatan USER)
+
+Berbeda dari konten lain di situs ini, petisi **dibuat oleh user biasa**, lalu
+dikumpulkan tanda tangannya oleh user lain. Karena itu alurnya moderasi, bukan
+CRUD admin biasa.
+
+| Route | Isi |
+| --- | --- |
+| `/petisi` | Daftar petisi tayang: filter topik, cari, urut, paginasi 12/24/48 |
+| `/petisi/buat` | Wizard pembuatan 7 langkah (wajib login) |
+| `/petisi/<slug>` | Halaman petisi: putih, **tanpa navbar**, header & footer mini |
+| `/akun/petisi` | "Petisi Saya" — status + catatan admin |
+| `/admin/petisi` | Moderasi: tab Menunggu Tinjauan / Tayang / Dihapus |
+| `/admin/petisi/<id>` | Ubah petisi (editor MS Word) + tabel tanda tangan |
+| `POST /api/petisi` | Buat petisi (status selalu `ON_REVIEW`) |
+| `POST /api/petisi/<slug>/sign` | Tanda tangan |
+| `POST /api/uploads` | Unggah gambar/audio user → Supabase Storage |
+
+### Wizard pembuatan (7 langkah)
+
+`/petisi/buat` merender `src/components/petition/PetitionWizard.tsx`, bukan
+satu form panjang: satu langkah per layar, dan **semua field hidup di satu
+state** supaya mundur-maju tidak menghapus isian.
+
+- Nama & email diambil dari sesi dan read-only; identitas tidak bisa diubah
+  sendiri.
+- "Lanjut" nonaktif sampai field wajib langkah itu valid; "Kirim" nonaktif
+  sampai pernyataan dicentang.
+- Draft disimpan ke `localStorage` (`petisi-draft-v1`, termasuk nomor
+  langkah) supaya tab yang tertutup tak sengaja bisa dilanjutkan. Centang
+  pernyataan sengaja tidak ikut disimpan.
+- Transisi antar langkah memakai fade keluar-masuk (`FADE_MS = 200`) dan
+  otomatis dilewati saat `prefers-reduced-motion: reduce`.
+
+### Status & 404 yang sungguhan
+
+`PetitionStatus` = `ON_REVIEW` | `PUBLISHED` | `DELETED` (soft delete,
+bisa dipulihkan). Petisi baru **selalu** `ON_REVIEW`.
+
+`/petisi/<slug>` **wajib membalas HTTP 404 sungguhan** untuk petisi yang
+belum tayang. Supaya itu terjadi, pencarian barisnya ada di **luar**
+`<Suspense>` lewat `getPublishedPetition()` yang ber-`"use cache"`, dan
+route-nya mengekspor **`export const instant = false`**.
+
+Itu satu-satunya pengecualian dari larangan `instant = false` di dokumen ini.
+Alasannya: membaca `params` di luar boundary memblokir prerender, sedangkan
+memindahkannya ke dalam boundary membuat `notFound()` menghasilkan **status
+200** dengan halaman 404 (persis seperti `/artikel/<slug>`). Kalau nanti ada
+yang memindahkan lookup itu ke dalam `<Suspense>`, 404-nya diam-diam berubah
+jadi 200.
+
+Konsekuensinya: **petisi tidak punya `?preview=1`**. Mode pratinjau butuh
+`auth()` di luar boundary dan akan merusak 404 di atas. Admin melihat hasil
+akhir di `/admin/petisi/<id>`, yang merender sanitizer & komponen yang sama.
+
+### Tanda tangan
+
+- **sha256 itu hash, bukan enkripsi.** `signatureHash` adalah HMAC-SHA256
+  (`src/lib/petition-signature.ts`) atas petisi + user + email + waktu +
+  komentar + goresan, dengan kunci `AUTH_SECRET`. Tujuannya integritas
+  (tidak bisa dipalsukan/diubah tanpa terdeteksi), bukan kerahasiaan.
+- **`createdAt` ditulis EKSPLISIT** oleh server dengan nilai yang sama persis
+  dengan yang dihash. Kalau dibiarkan `@default(now())`, nilainya beda
+  milidetik dan **semua verifikasi hash akan melaporkan rusak**.
+- **Satu user = satu tanda tangan per petisi**, dijamin
+  `@@unique([petitionId, userId])`. `P2002` tetap dibalas **409** supaya dua
+  permintaan paralel hanya menghasilkan satu baris.
+- Baris tanda tangan **tidak pernah di-update** — tidak ada route PATCH/PUT.
+- **Goresan tanda tangan disimpan di Supabase** (folder `signature/`,
+  `putSignaturePng()` di `src/lib/storage/supabase-s3.ts`); kolom DB
+  `signatureImage` menyimpan URL-nya, bukan data URL. Folder bisa diubah
+  lewat `SUPABASE_S3_SIGNATURE_PREFIX` (default `signature`). Catatan: bucket
+  `arsippitaloka` baca-publik, jadi URL goresan tidak rahasia — tapi halaman
+  publik tetap tidak menampilkan goresan, hanya `/admin/petisi/<id>`.
+- Komentar maks **150 grafem** (`Intl.Segmenter`, emoji dihitung 1).
+  **Jangan pakai `maxLength` pada `<textarea>`** — atribut itu menghitung
+  unit UTF-16 dan memotong emoji di tengah surrogate pair.
+- Komentar adalah **teks biasa**, dirender `{comment}` (React meng-escape).
+  Jangan `dangerouslySetInnerHTML`, dan jangan `sanitizeRichText()` — ia akan
+  membuang tanda `<` yang user maksudkan sebagai teks.
+- Komentar kasar **disembunyikan** (`isPublic = false`), bukan dihapus —
+  menghapus barisnya akan mengubah jumlah tanda tangan.
+
+### Angka tanda tangan
+
+`formatSignatureCount()` di `src/lib/number-format.ts`: di bawah 1 juta
+ditulis penuh (`"100"`, `"1.000"`, `"10.000"`), mulai 1 juta diringkas
+(`"1,2 jt"`). `formatNumber`/`formatCompactNumber` pindah ke berkas itu dan
+di-re-export oleh `src/lib/admin/report-format.ts`.
+
+### Unggah media (Supabase S3)
+
+`src/lib/storage/supabase-s3.ts` menandatangani PutObject dengan **AWS SigV4
+yang ditulis sendiri** (`node:crypto` + `fetch`) — tanpa dependensi baru.
+Helper URL publik dipisah ke `src/lib/storage/public-url.ts` supaya
+`sanitize-html.ts` tidak ikut menarik `node:crypto`.
+
+- Env: `SUPABASE_S3_ENDPOINT`, `_BUCKET`, `_REGION`, `_ACCESS_KEY`, `_SECRET_KEY`.
+- URL publik: `https://<ref>.supabase.co/storage/v1/object/public/<bucket>/<key>`,
+  ref diturunkan dari endpoint (jangan ditulis literal).
+- Host Supabase **wajib** ada di `images.remotePatterns` (`next.config.ts`),
+  kalau tidak `<Image>` melempar error runtime begitu ada petisi bersampul.
+- **Batas audio 9 MB, bukan 20 MB.** `experimental.proxyClientMaxBodySize`
+  (512 MB) hanya berlaku untuk route di bawah matcher `proxy.ts`;
+  `/api/uploads` di luar matcher jadi batas body-nya default (±10 MB).
+- Objek publik dilayani lewat CDN Cloudflare — objek yang baru dihapus masih
+  dibalas 200 dari cache. Tambahkan query string untuk cache-bust saat
+  memeriksa.
+- `npm run probe:storage` menguji SigV4 + baca publik + hapus.
+
+### Cache & invalidasi
+
+- **`/petisi/<slug>` TIDAK di-cache.** Dulu `getPublishedPetition()` memakai
+  `"use cache"` + `cacheTag("petisi")`, dan akibatnya: begitu ada pengunjung
+  membuka slug yang belum tayang, hasil "tidak ditemukan" ikut tersimpan —
+  setelah admin menyetujui, halaman publiknya **tetap 404** padahal status di
+  admin sudah Tayang. Route-nya memang sudah blocking (`instant = false`),
+  jadi satu query ber-indeks per permintaan adalah harga yang murah untuk
+  status tayang yang selalu benar. Jangan tambahkan `"use cache"` di situ.
+- Daftar `/petisi` dan sitemap tetap memakai tag `"petisi"`.
+- **Server action** (`src/app/admin/petisi/actions.ts`) memakai `updateTag("petisi")`.
+- **Route handler** (`/api/petisi`, `/sign`) **harus** memakai
+  `revalidateTag("petisi", { expire: 0 })` — `updateTag()` hanya sah di
+  Server Action dan melempar error di route handler.
+- Sanitasi isi petisi dilakukan **di dalam** `getPublishedPetition()`:
+  `isomorphic-dompurify` memanggil `new Date()`, nilai tidak stabil yang
+  membuat Next.js menolak mem-prerender kalau dipanggil di luar cache.
+  Karena itu `PetitionBody` menerima `safeHtml` yang **sudah** bersih.
+
+### Hal lain yang mudah terlewat
+
+- **`"petisi"` wajib ada di `ADMIN_PAGES` (`src/proxy.ts`)** — route admin
+  petisi bukan entitas CRUD generik, jadi tanpa entri itu `/admin/petisi`
+  di-redirect 307 ke `/admin`.
+- `/petisi/buat` masuk `config.matcher` dan diperlakukan sebagai area akun.
+- `childActive()` di `AdminNav.tsx` kini membandingkan `platform`, `type`,
+  **dan** `status` (`CHILD_PARAMS`). Sebelumnya hanya `platform`, sehingga
+  tiga anak menu grup "Konten" menyala bersamaan.
+- Ikon menu admin diambil dari map **tertutup** `ICONS` di `AdminNav.tsx` —
+  nama yang tidak terdaftar merender menu tanpa ikon, tanpa error.
+- Petisi **tidak** masuk `SITE_TABS` (itu khusus kanal `/buku/<tab>`).
+- Topik petisi = daftar statis `src/lib/petition-topics.ts`. Nilai dari form
+  selalu dilewatkan `normalizePetitionTopic()` sebelum disimpan.
+- `pruneEmpty()` tidak dipakai di jalur petisi; `savePetition()` menulis
+  `null` eksplisit supaya `reviewNote` bisa dikosongkan.
+
+### Uji coba
+
+```bash
+npm run test:petition:unit     # 21 pemeriksaan unit (tanpa dev server)
+npm run test:petition          # 28 pemeriksaan lewat HTTP/API (butuh dev server :3000)
+npm run test:petition:browser  # 42 pemeriksaan end-to-end di browser (Playwright)
+npm run probe:storage          # SigV4 + unggah + baca publik + hapus
+npm run db:cleanup:petition-e2e  # hapus sisa akun uji browser (prefiks pw-petisi-)
+npx tsx scripts/petition-fixture.ts create|cleanup   # data contoh untuk cek tampilan
+```
+
+`scripts/petition-unit.ts` menguji murni logika (tanpa server): slug, hitung
+grafem komentar, hash/validasi tanda tangan, topik, format jumlah, validasi
+isi petisi, dan pembersih HTML.
+
+**`scripts/pw-petition-e2e.mjs`** menjalankan alur lengkap lewat UI sungguhan:
+daftar → masuk → buat petisi → admin setujui → publik 200 → gores kanvas →
+tanda tangan → animasi terima kasih → tolak + alasan → pulihkan → setujui
+lagi. Dijalankan lewat `scripts/pw-petition-e2e.sh` karena Playwright hanya
+ada di cache npx (pola sama dengan `pw-payment-sim.sh`). Akun admin diambil
+dari `.env`; data uji dibersihkan otomatis (`KEEP=1` untuk menyimpannya,
+`HEADED=1` untuk melihat browsernya).
+
+Empat jebakan yang membuat uji browser ini mudah flaky — semuanya sudah
+ditangani di skripnya, jangan dihapus:
+
+1. **Tunggu React hydrate sebelum mengisi form.** Tombol submit dirender
+   `disabled` oleh server. Kalau form diisi sebelum hydrate, React mengambil
+   alih DOM dan nilainya hilang; submit lalu berjalan NATIVE sehingga
+   `email`/`password` berakhir di query string (`/login?email=…&password=…`)
+   dan server menerima kredensial kosong — gejalanya mirip "sandi salah".
+   Penandanya: properti `__reactFiber$…` pada elemen form.
+2. **Jangan menunggu `[role="alert"]`** sebagai tanda login selesai: form
+   login punya elemen alert KOSONG yang selalu ada, jadi `Promise.race`
+   langsung menang dan navigasi berikutnya membatalkan POST login. Tunggu
+   respons `POST /api/auth/callback/credentials`.
+3. **Gulirkan elemen ke viewport sebelum memakai `page.mouse`** — koordinat
+   mouse relatif terhadap viewport, jadi kanvas tanda tangan yang masih di
+   bawah layar akan "digores" di tempat kosong.
+4. **Jangan percaya isian form masih utuh saat tombol diklik.** Next dev
+   kadang mengirim full reload HMR (`reloadPage — "HMR hash mismatch"`)
+   tepat setelah sebuah route baru selesai dikompilasi. Reload itu
+   mengosongkan field dan memasang ulang handler React; Playwright menunggu
+   tombol kembali enabled, mengklik dokumen BARU yang masih kosong, dan
+   browser mengirim form tanpa kredensial (respons 200, tanpa cookie sesi,
+   tanpa pesan error — terlihat seperti sandi salah). `isiHinggaUtuh()`
+   mengisi field lalu membaca ulang nilainya dari DOM dan mengulang kalau
+   terhapus; `masuk()`/`daftar()` mengulang seluruh langkah bila tidak ada
+   `POST /api/auth/callback/credentials`. Jangan diganti dengan `fill()`
+   sekali lalu `click()`.
+
+Server action admin di dev bisa butuh **>20 detik**, jadi pemeriksaan setelah
+klik menunggu teks flash-nya muncul, bukan timer tetap.
+
+`scripts/petition-smoke.ts` sadar-cache: tiap keadaan diuji memakai petisi
+dengan slug yang **belum pernah diambil**, supaya yang diukur adalah aturan
+visibilitas, bukan perilaku cache. Tiga pemeriksaan terakhirnya menguji
+**satu akun = satu perangkat**: login kedua mencabut sesi pertama, sesi
+terbaru tetap sah, dan cookie sesi lama ditolak `401` oleh `POST /api/petisi`.
 
 ## Pagination
 

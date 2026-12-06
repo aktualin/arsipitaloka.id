@@ -79,7 +79,13 @@ export default auth((req) => {
   const isAccountArea =
     pathname.startsWith("/akun") ||
     pathname.startsWith("/keranjang") ||
-    pathname === "/petisi/buat";
+    pathname === "/petisi/buat" ||
+    // Jalur tulis petisi: gerbang pertama di sini (401 JSON untuk anonim),
+    // lapis kedua tetap di tiap route handler (`auth()` + validasi). Membuat
+    // endpoint ini tidak bisa dipakai tanpa sesi yang sah — tidak bisa
+    // "di-hack" lewat memanggil API langsung.
+    pathname.startsWith("/api/petisi") ||
+    pathname.startsWith("/api/uploads");
 
   if (isAdminArea) {
     if (session?.role === "ADMIN") {
@@ -126,6 +132,9 @@ export const config = {
     "/akun/:path*",
     "/keranjang/:path*",
     "/petisi/buat",
+    "/api/petisi",
+    "/api/petisi/:path*",
+    "/api/uploads",
     "/buku",
   ],
 };

@@ -53,6 +53,9 @@ export async function POST(request: Request) {
       passwordHash: await hashPassword(password),
       failedAttempts: 0,
       lockedUntil: null,
+      // Reset password = pemilik akun kemungkinan kehilangan akses. Putus
+      // sesi mana pun yang masih hidup supaya cookie lama tidak ikut sah.
+      activeSessionId: null,
     },
   });
 

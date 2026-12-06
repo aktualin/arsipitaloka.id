@@ -48,6 +48,9 @@ model User {
   failedAttempts Int       @default(0)
   lockedUntil    DateTime?
   lastLoginAt    DateTime?
+  /// Penanda sesi aktif. Login baru menimpa nilai ini, sehingga sesi lama di
+  /// perangkat lain menjadi tidak valid (satu akun = satu perangkat).
+  activeSessionId String?
   orders         Order[]
   cartItems      CartItem[]
   resetTokens    PasswordResetToken[]

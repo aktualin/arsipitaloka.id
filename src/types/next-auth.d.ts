@@ -16,13 +16,7 @@ declare module "next-auth" {
   }
 
   interface User {
-    role?: "ADMIN" | "CUSTOMER";
-  }
-}
-
-declare module "next-auth/jwt" {
-  interface JWT {
-    id?: string;
+    remember?: boolean;
     role?: "ADMIN" | "CUSTOMER";
   }
 }
@@ -36,5 +30,9 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id?: string;
     role?: "ADMIN" | "CUSTOMER";
+    /** Penanda sesi aktif; dibandingkan dengan User.activeSessionId. */
+    sid?: string;
+    /** Batas mutlak sesi, tidak bergeser saat JWT diterbitkan ulang. */
+    sessionExpiresAt?: number;
   }
 }

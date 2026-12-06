@@ -34,7 +34,8 @@
     "probe:storage": "npx tsx scripts/storage-probe.ts",
     "test:petition": "npx tsx scripts/petition-smoke.ts",
     "test:petition:browser": "scripts/pw-petition-e2e.sh",
-    "db:cleanup:petition-e2e": "npx tsx scripts/petition-e2e-cleanup.ts"
+    "db:cleanup:petition-e2e": "npx tsx scripts/petition-e2e-cleanup.ts",
+    "test:petition:unit": "npx tsx --test scripts/petition-unit.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

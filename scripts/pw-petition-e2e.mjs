@@ -149,25 +149,87 @@ async function tungguHydrate(page, selector) {
 }
 
 /**
+ * Isi field sampai nilainya benar-benar "menempel" di DOM.
+ *
+ * Next dev mengirim full reload HMR (`reloadPage — HMR hash mismatch`) tepat
+ * setelah sebuah route baru selesai dikompilasi. Reload itu menghapus semua
+ * isian yang sudah diketik DAN memasang ulang handler React. Karena Playwright
+ * menunggu tombol kembali enabled, klik berikutnya mendarat di dokumen baru
+ * yang masih kosong → submit native tanpa kredensial.
+ *
+ * Solusinya: setelah mengisi, baca ulang nilai DOM. Kalau hilang, ulangi dari
+ * awal. `kind: "check"` untuk checkbox.
+ */
+async function isiHinggaUtuh(page, isian, { percobaan = 4 } = {}) {
+  for (let i = 1; i <= percobaan; i += 1) {
+    for (const { selector, nilai, kind = "fill" } of isian) {
+      if (kind === "check") {
+        await page.locator(selector).setChecked(nilai, { force: true });
+      } else {
+        await page.fill(selector, nilai);
+      }
+    }
+
+    const utuh = await page.evaluate((daftar) => {
+      return daftar.every(({ selector, nilai, kind }) => {
+        const el = document.querySelector(selector);
+        if (!el) return false;
+        return kind === "check" ? el.checked === nilai : el.value === nilai;
+      });
+    }, isian);
+
+    if (utuh) return true;
+    await page.waitForTimeout(250);
+  }
+
+  return false;
+}
+
+/**
  * Daftar akun baru lewat halaman /register.
  *
  * Tombol "Create an account" baru aktif kalau KEDUA checkbox (terms &
  * newsletter) dicentang — lihat `allChecked` di `RegisterForm.tsx`.
  */
 async function daftar(page, email) {
-  await page.goto(`${APP_URL}/register`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('input[name="email"]', { timeout: 60000 });
-  await tungguHydrate(page, "form");
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', PASSWORD);
-  await page.fill('input[name="confirmPassword"]', PASSWORD);
-  await page.locator('input[name="terms"]').check({ force: true });
-  await page.locator('input[name="newsletter"]').check({ force: true });
+  const isian = [
+    { selector: 'input[name="email"]', nilai: email },
+    { selector: 'input[name="password"]', nilai: PASSWORD },
+    { selector: 'input[name="confirmPassword"]', nilai: PASSWORD },
+    { selector: 'input[name="terms"]', nilai: true, kind: "check" },
+    { selector: 'input[name="newsletter"]', nilai: true, kind: "check" },
+  ];
 
-  const tombol = page.getByRole("button", { name: /create an account/i });
-  await tombol.waitFor({ state: "visible", timeout: 30000 });
-  await tombol.click();
-  await page.waitForTimeout(3000);
+  for (let percobaan = 1; percobaan <= 3; percobaan += 1) {
+    await page.goto(`${APP_URL}/register`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('input[name="email"]', { timeout: 60000 });
+    await tungguHydrate(page, "form");
+    await isiHinggaUtuh(page, isian);
+
+    const tombol = page.getByRole("button", { name: /create an account/i });
+    await tombol.waitFor({ state: "visible", timeout: 30000 });
+    await tombol.click();
+    await page.waitForTimeout(3000);
+
+    // Bukti berhasil: `RegisterForm` melakukan `router.push("/")` setelah
+    // akun dibuat. Cookie sesi TIDAK bisa dipakai sebagai penanda — kalau
+    // `signIn` gagal setelah registrasi, akunnya tetap ada dan login
+    // berikutnya berhasil.
+    if (!page.url().includes("/register")) return;
+
+    const galat = (
+      await page.locator('[role="alert"]').allInnerTexts().catch(() => [])
+    )
+      .join(" | ")
+      .trim();
+    // Email sudah terdaftar berarti percobaan sebelumnya sebenarnya sukses.
+    if (/sudah terdaftar|already/i.test(galat)) return;
+
+    info(
+      `daftar ${email}: belum berhasil${galat ? ` (${galat})` : ""}, ` +
+        `ulangi (${percobaan}/3)`,
+    );
+  }
 }
 
 /**
@@ -185,78 +247,114 @@ async function masuk(page, email, password, tujuan) {
     ? `${APP_URL}/login?callbackUrl=${encodeURIComponent(tujuan)}`
     : `${APP_URL}/login`;
 
-  await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('input[name="email"]', { timeout: 60000 });
+  const isian = [
+    { selector: 'input[name="email"]', nilai: email },
+    { selector: 'input[name="password"]', nilai: password },
+  ];
 
-  // TUNGGU HYDRATE DULU, baru isi form.
-  //
-  // Tombol "Login" dirender `disabled` oleh server dan baru aktif setelah
-  // React hydrate. Kalau form diisi sebelum itu, React mengambil alih DOM
-  // dan nilai yang sudah diketik HILANG — submit lalu mengirim kredensial
-  // kosong, server membalas 200 dalam ~5 ms tanpa memasang cookie sesi, dan
-  // gejalanya terlihat seperti "password salah" padahal bukan. Ini yang
-  // membuat uji ini flaky saat dev server sedang lambat.
-  const tombolMasuk = page.locator('form button[type="submit"]').first();
-  await tombolMasuk.waitFor({ state: "visible", timeout: 60000 });
-  await tungguHydrate(page, "form");
-  await page.waitForFunction(
-    () => {
-      const b = document.querySelector("form button[type=submit]");
-      return b instanceof HTMLButtonElement && !b.disabled;
-    },
-    { timeout: 60000 },
-  );
+  let pesanForm = "";
 
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', password);
+  for (let percobaan = 1; percobaan <= 3; percobaan += 1) {
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('input[name="email"]', { timeout: 60000 });
 
-  // Nilai yang BENAR-BENAR ada di form saat dikirim (bukan yang kita kira).
-  const emailTerkirim = await page.inputValue('input[name="email"]');
-  const sandiTerkirim = await page.inputValue('input[name="password"]');
+    // TUNGGU HYDRATE DULU, baru isi form.
+    //
+    // Tombol "Login" dirender `disabled` oleh server dan baru aktif setelah
+    // React hydrate. Kalau form diisi sebelum itu, React mengambil alih DOM
+    // dan nilai yang sudah diketik HILANG — submit lalu mengirim kredensial
+    // kosong, server membalas 200 tanpa memasang cookie sesi, dan gejalanya
+    // terlihat seperti "password salah" padahal bukan.
+    const tombolMasuk = page.locator('form button[type="submit"]').first();
+    await tombolMasuk.waitFor({ state: "visible", timeout: 60000 });
+    await tungguHydrate(page, "form");
+    await page.waitForFunction(
+      () => {
+        const b = document.querySelector("form button[type=submit]");
+        return b instanceof HTMLButtonElement && !b.disabled;
+      },
+      { timeout: 60000 },
+    );
 
-  // Tunggu respons POST kredensialnya, BUKAN kemunculan `[role="alert"]`:
-  // form login punya elemen alert kosong yang selalu ada, jadi menunggu
-  // selector itu selesai seketika dan langkah berikutnya menavigasi pergi
-  // sebelum login selesai — permintaannya ikut dibatalkan.
-  const posKredensial = page
-    .waitForResponse((r) => r.url().includes("/api/auth/callback/credentials"), {
-      timeout: 45000,
-    })
-    .catch(() => null);
+    await isiHinggaUtuh(page, isian);
 
+    // Nilai yang BENAR-BENAR ada di form saat dikirim (bukan yang kita kira).
+    const emailTerkirim = await page.inputValue('input[name="email"]');
+    const sandiTerkirim = await page.inputValue('input[name="password"]');
 
-  await tombolMasuk.click();
-  const resKredensial = await posKredensial;
+    // Reload HMR dev bisa menghapus isian di antara verifikasi dan klik.
+    // Kirim form kosong = diagnosa menyesatkan; ulangi dari halaman baru.
+    if (emailTerkirim !== email || sandiTerkirim !== password) {
+      info(
+        `login ${email.split("@")[0]}: isian terhapus reload dev, ulangi ` +
+          `(${percobaan}/3)`,
+      );
+      continue;
+    }
 
-  await page
-    .waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 45000 })
-    .catch(() => {});
-  await page.waitForTimeout(1500);
+    // Tunggu respons POST kredensialnya, BUKAN kemunculan `[role="alert"]`:
+    // form login punya elemen alert KOSONG yang selalu ada, jadi menunggu
+    // selector itu selesai seketika dan langkah berikutnya menavigasi pergi
+    // sebelum login selesai — permintaannya ikut dibatalkan.
+    const posKredensial = page
+      .waitForResponse(
+        (r) => r.url().includes("/api/auth/callback/credentials"),
+        { timeout: 45000 },
+      )
+      .catch(() => null);
 
-  // Pesan form DIBACA SEBELUM navigasi — kalau dibaca setelahnya, halaman
-  // sudah berganti dan buktinya hilang.
-  const pesanForm = (
-    await page.locator('[role="alert"]').allInnerTexts().catch(() => [])
-  )
-    .map((t) => t.trim())
-    .filter(Boolean)
-    .join(" | ");
+    await tombolMasuk.click();
+    const resKredensial = await posKredensial;
 
-  const cookies = (await page.context().cookies()).map((c) => c.name).join(",");
-  info(
-    `login ${email.split("@")[0]}: POST ${resKredensial?.status() ?? "—"} → ` +
-      `${page.url()} | form=${JSON.stringify(emailTerkirim)}/${sandiTerkirim.length} ` +
-      `| cookie=[${cookies}]`,
-  );
+    await page
+      .waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 45000 })
+      .catch(() => {});
+    await page.waitForTimeout(1500);
 
-  if (tujuan) {
-    await page.goto(`${APP_URL}${tujuan}`, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(1200);
+    // Pesan form DIBACA SEBELUM navigasi — kalau dibaca setelahnya, halaman
+    // sudah berganti dan buktinya hilang.
+    pesanForm = (
+      await page.locator('[role="alert"]').allInnerTexts().catch(() => [])
+    )
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .join(" | ");
+
+    const cookies = (await page.context().cookies()).map((c) => c.name).join(",");
+    // URL saja tidak cukup: redirect ke callbackUrl juga terjadi saat cookie
+    // sesi gagal dipasang (reload dev mengabort POST di tengah jalan).
+    const sesi = await page
+      .evaluate(async () => {
+        const r = await fetch("/api/auth/session");
+        const data = await r.json().catch(() => null);
+        return data?.user?.id ?? null;
+      })
+      .catch(() => null);
+    info(
+      `login ${email.split("@")[0]}: POST ${resKredensial?.status() ?? "—"} → ` +
+        `${page.url()} | form=${JSON.stringify(emailTerkirim)}/${sandiTerkirim.length} ` +
+        `| cookie=[${cookies}] | sesi=${sesi ? "ada" : "TIDAK ADA"}`,
+    );
+
+    if (sesi) {
+      if (tujuan) {
+        await page.goto(`${APP_URL}${tujuan}`, { waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(1200);
+      }
+      return { ok: true, pesan: pesanForm };
+    }
+
+    // Pesan error di form = kredensialnya memang ditolak server; mengulang
+    // hanya memperlambat. Tanpa pesan, kemungkinan besar POST-nya terabort
+    // reload → ulangi dari halaman baru.
+    if (pesanForm) break;
+    info(
+      `login ${email.split("@")[0]}: sesi tidak terbentuk, ulangi ` +
+        `(${percobaan}/3)`,
+    );
   }
 
-  const pesan = pesanForm;
-  const ok = !page.url().includes("/login");
-  if (!ok) {
+  {
     // Diagnosa di tempat: kegagalan login kalau dibiarkan akan muncul
     // belakangan sebagai "halaman admin kosong" yang menyesatkan.
     const nama = email.split("@")[0].slice(0, 20);
@@ -273,55 +371,94 @@ async function masuk(page, email, password, tujuan) {
       .catch(() => null);
     info(
       `login gagal → email="${isiEmail}" sandi=${isiSandi.length} karakter, ` +
-        `tombol disabled=${nonaktif}, pesan="${pesan}"`,
+        `tombol disabled=${nonaktif}, pesan="${pesanForm}"`,
     );
   }
 
-  return { ok, pesan };
+  return { ok: false, pesan: pesanForm };
 }
 
-/** Isi form pembuatan petisi dan kirim. Mengembalikan judulnya. */
-async function buatPetisi(page, judul, { cekTombolNonaktif = false } = {}) {
+/**
+ * Isi WIZARD pembuatan petisi (satu langkah per layar) lalu kirim.
+ * Mengembalikan judulnya.
+ */
+async function buatPetisi(page, judul, { cekLangkah = false } = {}) {
   await page.goto(`${APP_URL}/petisi/buat`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".ProseMirror", { timeout: 60000 });
-  await tungguHydrate(page, "form");
 
-  const tombol = page.getByRole("button", { name: /kirim petisi/i });
+  const lanjut = page.getByRole("button", { name: /^lanjut$/i });
+  await lanjut.waitFor({ state: "visible", timeout: 60000 });
+  // Hydrate: tombol "Lanjut" sudah dikelola React (punya __reactFiber$).
+  await page.waitForFunction(
+    () => {
+      const btns = [...document.querySelectorAll("button")];
+      const b = btns.find((x) => /lanjut/i.test(x.textContent || ""));
+      return !!b && Object.keys(b).some((k) => k.startsWith("__reactFiber$"));
+    },
+    { timeout: 60000 },
+  );
 
-  await page.getByLabel(/^Judul petisi/).fill(judul);
-  await page.getByLabel(/^Pengambil keputusan/).fill("Menteri Pendidikan");
-  await page.getByLabel(/^Kategori \/ topik/).selectOption({ index: 1 });
-  await page.getByLabel(/^Lokasi/).fill("Bandung, Jawa Barat");
-  await page.getByLabel(/^Target tanda tangan/).fill("1000");
+  // Langkah 1 — judul.
+  if (cekLangkah) {
+    cek(
+      "langkah 1: 'Lanjut' NONAKTIF sebelum judul cukup panjang",
+      await lanjut.isDisabled(),
+    );
+  }
+  await page.getByPlaceholder(/Stop penggunaan gas air mata/i).fill(judul);
+  await page.waitForTimeout(200);
+  if (cekLangkah) {
+    cek("langkah 1: 'Lanjut' AKTIF setelah judul diisi", await lanjut.isEnabled());
+    await shot(page, "01-wizard-langkah-1");
+  }
+  await lanjut.click();
 
-  // Editor rich-text (Tiptap) — diketik seperti di MS Word.
+  // Langkah 2 — pengambil keputusan.
+  await page.getByPlaceholder(/Menteri Pendidikan/i).fill("Menteri Pendidikan");
+  await page.waitForTimeout(150);
+  await lanjut.click();
+
+  // Langkah 3 — topik & lokasi.
+  await page.locator("select").first().selectOption({ index: 1 });
+  await page.getByPlaceholder(/Bandung, Jawa Barat/i).fill("Bandung, Jawa Barat");
+  await lanjut.click();
+
+  // Langkah 4 — target.
+  await page.locator('input[type="number"]').first().fill("1000");
+  await page.waitForTimeout(150);
+  await lanjut.click();
+
+  // Langkah 5 — sampul (opsional, lewati).
+  await page.waitForTimeout(200);
+  await lanjut.click();
+
+  // Langkah 6 — cerita (rich text).
+  await page.waitForSelector(".ProseMirror", { timeout: 30000 });
   await page.locator(".ProseMirror").click();
   await page.keyboard.type(BODY_TEXT, { delay: 0 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
+  await lanjut.click();
 
-  if (cekTombolNonaktif) {
+  // Langkah 7 — tinjau & kirim.
+  const kirim = page.getByRole("button", { name: /kirim petisi/i });
+  await kirim.waitFor({ state: "visible", timeout: 30000 });
+  if (cekLangkah) {
     cek(
-      "tombol 'Kirim petisi' NONAKTIF sebelum pernyataan dicentang",
-      await tombol.isDisabled(),
+      "langkah 7: 'Kirim' NONAKTIF sebelum pernyataan dicentang",
+      await kirim.isDisabled(),
     );
-    await shot(page, "01-form-sebelum-centang");
+    await shot(page, "02-wizard-tinjau");
   }
-
-  // Checkbox pernyataan kebenaran data.
   await page.locator('input[type="checkbox"]').last().check({ force: true });
-  await page.waitForTimeout(300);
-
-  if (cekTombolNonaktif) {
+  await page.waitForTimeout(200);
+  if (cekLangkah) {
     cek(
-      "tombol 'Kirim petisi' AKTIF setelah pernyataan dicentang",
-      await tombol.isEnabled(),
+      "langkah 7: 'Kirim' AKTIF setelah pernyataan dicentang",
+      await kirim.isEnabled(),
     );
-    await shot(page, "02-form-setelah-centang");
   }
+  await kirim.click();
 
-  await tombol.click();
   await page.waitForURL(/\/akun\/petisi/, { timeout: 45000 });
-  // Halaman akun dirender di dalam <Suspense>, jadi tunggu isinya muncul.
   await page.waitForSelector(`li:has-text(${JSON.stringify(judul)})`, {
     timeout: 30000,
   });
@@ -329,10 +466,60 @@ async function buatPetisi(page, judul, { cekTombolNonaktif = false } = {}) {
 }
 
 /**
+ * Uji "tahan tutup": isi 2 langkah, reload, pastikan mendarat di langkah 2
+ * dengan isian utuh. Dijalankan pada context tersendiri supaya tidak
+ * mengganggu alur utama.
+ */
+async function ujiDraftBertahan(context) {
+  const page = await context.newPage();
+  pantauError(page, "draft");
+  try {
+    const judulDraft = `Draft uji ${RUN} yang harus bertahan setelah reload`;
+    await page.goto(`${APP_URL}/petisi/buat`, { waitUntil: "domcontentloaded" });
+    const lanjut = page.getByRole("button", { name: /^lanjut$/i });
+    await lanjut.waitFor({ state: "visible", timeout: 60000 });
+    await page.waitForTimeout(500);
+
+    await page.getByPlaceholder(/Stop penggunaan gas air mata/i).fill(judulDraft);
+    await lanjut.click();
+    await page.getByPlaceholder(/Menteri Pendidikan/i).fill("Gubernur");
+    await page.waitForTimeout(400); // beri waktu localStorage tersimpan
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1200);
+
+    cek(
+      "tahan tutup: mendarat di langkah 2 setelah reload",
+      (await page.getByText(/Langkah 2 dari/i).count()) > 0,
+    );
+    cek(
+      "tahan tutup: isian langkah 2 utuh",
+      (await page.getByPlaceholder(/Menteri Pendidikan/i).inputValue()) === "Gubernur",
+    );
+    // Mundur: isian langkah 1 juga harus utuh (tidak hilang saat Kembali).
+    await page.getByRole("button", { name: /kembali/i }).click();
+    await page.waitForTimeout(300);
+    cek(
+      "tahan tutup: isian langkah 1 utuh setelah Kembali",
+      (await page.getByPlaceholder(/Stop penggunaan gas air mata/i).inputValue()) ===
+        judulDraft,
+    );
+  } finally {
+    // Bersihkan draft supaya tidak mengganggu run berikutnya di browser sama.
+    await page.evaluate(() => {
+      try {
+        localStorage.removeItem("petisi-draft-v1");
+      } catch {}
+    });
+    await page.close();
+  }
+}
+
+/**
  * Klik tombol aksi admin lalu tunggu pesan flash-nya.
  *
- * Server action di dev bisa butuh puluhan detik (kompilasi + revalidate),
- * jadi JANGAN menunggu dengan timer tetap — tunggu buktinya muncul.
+ * Server action di dev bisa butuh puluhan detik, jadi JANGAN menunggu dengan
+ * timer tetap — tunggu buktinya muncul.
  */
 async function aksiAdmin(page, tombol, teksFlash, nama) {
   await tombol.click();
@@ -345,11 +532,8 @@ async function aksiAdmin(page, tombol, teksFlash, nama) {
 }
 
 /**
- * Buka URL berulang sampai statusnya sesuai harapan.
- *
- * Halaman petisi publik di-cache (`"use cache"` + tag "petisi") dan
- * invalidasinya dari server action tidak selalu terlihat pada permintaan
- * berikutnya persis. Memeriksa sekali saja membuat uji ini flaky.
+ * Buka URL berulang sampai statusnya sesuai harapan (halaman publik bisa
+ * perlu sesaat setelah invalidasi cache).
  */
 async function tungguStatus(page, url, status, batasMs = 45000) {
   const mulai = Date.now();
@@ -406,7 +590,9 @@ async function main() {
     const loginPembuat = await masuk(pembuat, AUTHOR_EMAIL, PASSWORD, "/petisi/buat");
     cek("pembuat berhasil masuk", loginPembuat.ok, loginPembuat.pesan || pembuat.url());
 
-    await buatPetisi(pembuat, TITLE_1, { cekTombolNonaktif: true });
+    await ujiDraftBertahan(ctxPembuat);
+
+    await buatPetisi(pembuat, TITLE_1, { cekLangkah: true });
     cek(
       "setelah kirim diarahkan ke /akun/petisi",
       pembuat.url().includes("/akun/petisi"),
@@ -571,17 +757,17 @@ async function main() {
     // Animasi terima kasih.
     await penanda.waitForSelector("text=Terima kasih!", { timeout: 45000 });
     cek("animasi 'Terima kasih!' muncul setelah TTD", true);
-    const angkaOverlay = await penanda
+    // Angka di overlay DIANIMASIKAN naik dari 0 → nilai akhir (~900ms),
+    // jadi tunggu sampai menunjukkan "1" sebelum membacanya.
+    const angkaFinal = penanda
       .locator('[role="dialog"]')
-      .getByText(/^\d/)
-      .first()
-      .innerText()
-      .catch(() => "");
-    cek(
-      "overlay menampilkan jumlah TTD terbaru",
-      angkaOverlay.trim().startsWith("1"),
-      angkaOverlay.trim(),
-    );
+      .getByText(/^1\b/)
+      .first();
+    const angkaOk = await angkaFinal
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    cek("overlay menampilkan jumlah TTD terbaru (1)", angkaOk);
     await shot(penanda, "10-animasi-terima-kasih");
 
     await penanda.getByRole("button", { name: /^selesai$/i }).click();

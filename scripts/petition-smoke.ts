@@ -381,10 +381,13 @@ async function main() {
     // 10. komentar terlalu panjang (dihitung per grafem)
     const longComment = "👩‍👩‍👧‍👦".repeat(151);
     info("panjang komentar uji", `${commentLength(longComment)} grafem`);
+    // Pakai jar yang SUDAH ada. Jangan login ulang: login kedua akan
+    // mencabut sesi pertama (satu akun = satu perangkat), dan jar lama
+    // mendadak 401 di langkah berikutnya.
     const tooLong = await postJson(
       `/api/petisi/${slug}/sign`,
       { signatureImage: SIGNATURE_PNG, comment: longComment, affirm: true },
-      await login(authorEmail, password),
+      authorJar,
     );
     log(
       "komentar > batas grafem → 400",
@@ -469,6 +472,45 @@ async function main() {
       "throttle petisi per hari → 429",
       throttled === 429,
       throttled ? "HTTP 429" : "tidak pernah kena throttle",
+    );
+
+    // 15. Satu akun = satu perangkat. Login baru mencabut sesi lama —
+    //     bukan hanya di UI, tapi di JWT callback yang memeriksa
+    //     `User.activeSessionId` ke DB.
+    const sesiKedua = await login(signerEmail, password);
+    const sesiLama = await fetch(`${BASE}/api/auth/session`, {
+      headers: { cookie: signerJar.header() },
+      cache: "no-store",
+    });
+    const sesiLamaJson = (await sesiLama.json().catch(() => ({}))) as {
+      user?: { id?: string };
+    };
+    log(
+      "login di perangkat kedua mencabut sesi pertama",
+      !sesiLamaJson?.user?.id,
+      sesiLamaJson?.user?.id ? "sesi lama masih sah" : "",
+    );
+
+    const sesiBaru = await fetch(`${BASE}/api/auth/session`, {
+      headers: { cookie: sesiKedua.header() },
+      cache: "no-store",
+    });
+    const sesiBaruJson = (await sesiBaru.json().catch(() => ({}))) as {
+      user?: { id?: string };
+    };
+    log("sesi perangkat terbaru tetap sah", Boolean(sesiBaruJson?.user?.id));
+
+    // Cookie lama masih bertanda tangan sah secara kriptografis, jadi ini
+    // membuktikan gerbang API tidak bisa dilewati dengan menahan cookie.
+    const stalePost = await postJson(
+      "/api/petisi",
+      { ...payload, title: `${title} sesi dicabut` },
+      signerJar,
+    );
+    log(
+      "cookie sesi lama ditolak API (401)",
+      stalePost.status === 401,
+      `HTTP ${stalePost.status}`,
     );
   } finally {
     // Bersihkan: petisi (TTD ikut lewat Cascade) lalu user uji.
