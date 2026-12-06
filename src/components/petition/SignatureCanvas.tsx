@@ -34,6 +34,8 @@ export default function SignatureCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
   const dirtyRef = useRef(false);
+  /** Lebar kanvas terakhir — pembanding agar resize semu tidak menghapus TTD. */
+  const lebarRef = useRef(0);
   const [hasStroke, setHasStroke] = useState(false);
 
   /** Siapkan ukuran backing store sesuai DPR + gaya garis. */
@@ -43,6 +45,7 @@ export default function SignatureCanvas({
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0) return;
 
+    lebarRef.current = rect.width;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
@@ -58,10 +61,17 @@ export default function SignatureCanvas({
 
   useEffect(() => {
     setupCanvas();
-    // Ukuran kanvas mengikuti lebar kontainer; saat viewport berubah,
-    // backing store harus disiapkan ulang. Goresan lama hilang — itu
-    // disengaja, menskalakan bitmap hanya membuatnya kabur.
+    // Ukuran kanvas mengikuti lebar kontainer; kalau lebarnya berubah,
+    // backing store disiapkan ulang dan goresan lama hilang (menskalakan
+    // bitmap hanya membuatnya kabur).
+    // Hanya setel ulang kalau LEBARNYA benar-benar berubah. Event `resize`
+    // bisa terpicu tanpa perubahan ukuran (mis. bilah alamat browser mobile
+    // muncul/menghilang, atau screenshot full-page) — dan menghapus tanda
+    // tangan yang sudah digores di situasi itu jelas tidak diinginkan.
     const onResize = () => {
+      const lebar = canvasRef.current?.getBoundingClientRect().width ?? 0;
+      if (Math.abs(lebar - lebarRef.current) < 1) return;
+      lebarRef.current = lebar;
       setupCanvas();
       dirtyRef.current = false;
       setHasStroke(false);

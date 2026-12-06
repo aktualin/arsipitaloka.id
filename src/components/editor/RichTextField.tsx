@@ -58,6 +58,7 @@ export default function RichTextField({
   allowAudio = false,
   maxImages,
   onBusyChange,
+  onChange,
 }: {
   name: string;
   label: string;
@@ -79,6 +80,16 @@ export default function RichTextField({
    * isi petisi bisa tersimpan sambil merujuk URL yang belum ada.
    */
   onBusyChange?: (busy: boolean) => void;
+  /**
+   * Dipanggil tiap isi editor berubah.
+   *
+   * Form yang disubmit secara native (admin) cukup membaca `<input
+   * type="hidden" name={name}>`. Tapi form terkendali yang mengirim JSON
+   * (mis. form petisi) menyimpan isinya di state-nya sendiri dan TIDAK
+   * pernah membaca hidden input itu — tanpa callback ini, isinya selalu
+   * kosong dan tombol kirimnya tidak pernah aktif.
+   */
+  onChange?: (html: string) => void;
 }) {
   const [html, setHtml] = useState(value ?? "");
   const [uploading, setUploading] = useState(0);
@@ -92,6 +103,11 @@ export default function RichTextField({
    * handler-nya hanya dipanggil oleh interaksi user (selalu setelah effect).
    */
   const insertImagesRef = useRef<(files: File[]) => void>(() => {});
+  /** `onUpdate` ditangkap sekali saat editor dibuat — lihat insertImagesRef. */
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     onBusyChange?.(uploading > 0);
@@ -156,7 +172,11 @@ export default function RichTextField({
       ...(allowAudio && uploadEndpoint ? [Audio] : []),
     ],
     content: value ?? "",
-    onUpdate: ({ editor }) => setHtml(editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      const next = editor.getHTML();
+      setHtml(next);
+      onChangeRef.current?.(next);
+    },
     editorProps: {
       // Paste gambar dari clipboard.
       handlePaste: (_view, event) => {

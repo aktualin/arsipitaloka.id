@@ -10,6 +10,7 @@ import {
   hashSignature,
   validateSignatureImage,
 } from "@/lib/petition-signature";
+import { isStorageConfigured, putSignaturePng } from "@/lib/storage/supabase-s3";
 
 /**
  * POST /api/petisi/<slug>/sign — tanda tangani petisi.
@@ -126,12 +127,34 @@ export async function POST(
   const now = new Date();
   const comment = commentCheck.value;
 
+  // Goresan disimpan di Supabase (folder `signature/`), bukan di kolom DB.
+  // Kalau storage belum siap, jangan sampai menandatangani gagal diam-diam.
+  if (!isStorageConfigured()) {
+    return Response.json(
+      { error: "Penyimpanan tanda tangan belum dikonfigurasi." },
+      { status: 503 },
+    );
+  }
+
+  let signatureUrl: string;
+  try {
+    const uploaded = await putSignaturePng(petition.id, imageCheck.value);
+    signatureUrl = uploaded.url;
+  } catch (error) {
+    console.error("[api/petisi/sign] unggah tanda tangan gagal", error);
+    return Response.json(
+      { error: "Gagal menyimpan tanda tangan. Coba lagi." },
+      { status: 502 },
+    );
+  }
+
+  // Hash dihitung atas URL yang DISIMPAN (sama dengan yang diverifikasi admin).
   const signatureHash = hashSignature({
     petitionId: petition.id,
     userId,
     signerEmail: user.email,
     comment,
-    signatureImage: imageCheck.value,
+    signatureImage: signatureUrl,
     createdAtIso: now.toISOString(),
   });
 
@@ -144,7 +167,7 @@ export async function POST(
           signerName: user.name,
           signerEmail: user.email,
           comment: comment || null,
-          signatureImage: imageCheck.value,
+          signatureImage: signatureUrl,
           signatureHash,
           createdAt: now,
         },

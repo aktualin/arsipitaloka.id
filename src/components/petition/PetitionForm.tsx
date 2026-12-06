@@ -246,6 +246,7 @@ export default function PetitionForm({
           name="body"
           label="Isi petisi"
           value={body}
+          onChange={setBody}
           uploadEndpoint="/api/uploads"
           allowAudio
           maxImages={20}

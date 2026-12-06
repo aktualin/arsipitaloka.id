@@ -227,3 +227,27 @@ export function buildObjectKey(args: {
   const ext = args.ext.replace(/^\.+/, "");
   return `${args.prefix}/${args.userId}/${year}/${month}/${randomUUID()}.${ext}`;
 }
+
+/** Folder penyimpanan goresan tanda tangan petisi (bisa diubah lewat env). */
+export const SIGNATURE_PREFIX =
+  process.env.SUPABASE_S3_SIGNATURE_PREFIX?.trim() || "signature";
+
+/**
+ * Unggah goresan tanda tangan (PNG data URL dari kanvas) ke Supabase.
+ *
+ * Disimpan di folder `signature/<petitionId>/<uuid>.png`. Mengembalikan URL
+ * publiknya.
+ *
+ * CATATAN: bucket ini baca-publik, jadi URL tanda tangan bisa diakses siapa
+ * saja yang menebaknya. Halaman publik tetap TIDAK menampilkan tanda tangan —
+ * hanya admin — tapi URL-nya sendiri tidak rahasia.
+ */
+export async function putSignaturePng(
+  petitionId: string,
+  dataUrl: string,
+): Promise<UploadResult> {
+  const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+  const body = Buffer.from(base64, "base64");
+  const key = `${SIGNATURE_PREFIX}/${petitionId}/${randomUUID()}.png`;
+  return putObject({ key, body, contentType: "image/png" });
+}

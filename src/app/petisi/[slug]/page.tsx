@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { cacheTag } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -37,10 +36,8 @@ import { sanitizeRichText } from "@/lib/sanitize-html";
  * sana lemparan itu menghasilkan **HTTP 200** dengan halaman 404 (shell-nya
  * sudah ter-flush). Syarat fitur ini mengharuskan slug yang belum tayang
  * membalas **404 sungguhan**, jadi pencarian barisnya dilakukan di **luar**
- * boundary lewat `getPublishedPetition()` yang ber-`"use cache"`.
- *
- * Karena fungsi itu hanya menerima `slug` (tanpa cookie/searchParams),
- * `cacheComponents` tetap bisa mem-prerender shell halaman.
+ * boundary lewat `getPublishedPetition()`, dan route ini di-set blocking
+ * (`instant = false`, lihat di bawah).
  *
  * ## Konsekuensi: tidak ada `?preview=1`
  *
@@ -66,18 +63,27 @@ import { sanitizeRichText } from "@/lib/sanitize-html";
  *   bisa (lihat `getPublishedPetition`).
  * - **block** → pilihan ini.
  *
- * Biayanya kecil: query-nya tetap di-cache lewat `"use cache"` + tag
- * "petisi", jadi yang hilang hanya shell instan, bukan kecepatan query.
+ * Biayanya kecil: satu query ber-indeks per permintaan, dan yang hilang
+ * hanya shell instan.
  */
 export const instant = false;
 
-/** Ambil petisi yang SUDAH TAYANG. Hanya `slug` yang jadi cache key. */
+/**
+ * Ambil petisi yang SUDAH TAYANG.
+ *
+ * SENGAJA TIDAK di-cache. Sebelumnya fungsi ini memakai `"use cache"` +
+ * `cacheTag("petisi")`, dan hasilnya: begitu seorang pengunjung membuka slug
+ * yang belum tayang, hasil "tidak ditemukan" ikut tersimpan di cache — lalu
+ * setelah admin menyetujui petisinya, halaman publik **tetap 404** meskipun
+ * statusnya sudah PUBLISHED di admin. Uji browser (`test:petition:browser`)
+ * menangkap persis kasus itu.
+ *
+ * Route ini memang sudah blocking (`instant = false`) karena harus bisa
+ * membalas 404 sungguhan, jadi men-cache query-nya tidak memberi banyak
+ * keuntungan: satu query ber-indeks per permintaan, dengan imbalan status
+ * tayang yang selalu benar.
+ */
 async function getPublishedPetition(slug: string) {
-  "use cache";
-  // Diinvalidasi oleh `updateTag("petisi")` saat admin menyetujui/menghapus
-  // dan saat ada tanda tangan baru (supaya angkanya segar).
-  cacheTag("petisi", `petisi:${slug}`);
-
   const petition = await prisma.petition.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
@@ -100,10 +106,9 @@ async function getPublishedPetition(slug: string) {
 
   if (!petition) return null;
 
-  // Sanitasi DI DALAM boundary cache. `isomorphic-dompurify` memanggil
-  // `new Date()`, nilai tidak stabil yang membuat Next.js menolak
-  // mem-prerender kalau dipanggil di luar cache/boundary dinamis. Bonus:
-  // DOMPurify jalan sekali per entri cache, bukan tiap request.
+  // Sanitasi di sini (bukan di komponen) supaya `PetitionBody` menerima HTML
+  // yang sudah bersih. `isomorphic-dompurify` memanggil `new Date()`; itu
+  // aman karena route ini blocking, bukan di-prerender.
   return { ...petition, bodySafe: sanitizeRichText(petition.body) };
 }
 
@@ -318,8 +323,7 @@ export default async function PetitionDetailPage({
  * Formulir tanda tangan / status sudah menandatangani / CTA masuk.
  *
  * `auth()` membaca cookie, jadi komponen ini WAJIB di dalam `<Suspense>`
- * dan memanggil `await connection()` — dan tidak boleh ikut masuk ke fungsi
- * ber-`"use cache"`.
+ * dan memanggil `await connection()`.
  */
 async function SignatureSlot({
   petitionId,
