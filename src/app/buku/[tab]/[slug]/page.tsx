@@ -47,10 +47,13 @@ async function buildBookMetadata(
   const book = await getBookSeoData(slug);
 
   if (!book) {
-    return {
+    return buildMetadata({
       title: "Buku tidak ditemukan",
-      robots: { index: false, follow: false },
-    };
+      description:
+        "Buku yang Anda cari tidak tersedia atau sudah dihapus dari katalog Arsip Pitaloka.",
+      path: `/buku/${BOOK_TAB_SLUG}/${slug}`,
+      noIndex: true,
+    });
   }
 
   return buildMetadata({

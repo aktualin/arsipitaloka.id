@@ -3,10 +3,15 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireUser } from "@/lib/library";
 import AccountNav from "@/components/account/AccountNav";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Akun Saya — Arsip Pitaloka",
-};
+/** Area pembeli = privat → selalu `noindex` untuk semua `/akun/**`. */
+export const metadata = buildPrivateMetadata({
+  title: "Akun Saya",
+  description:
+    "Pustaka, order, profil, dan petisi milik akun Anda di Arsip Pitaloka.",
+  path: "/akun",
+});
 
 /**
  * Sama seperti area admin: guard di dalam boundary ini melempar `redirect()`

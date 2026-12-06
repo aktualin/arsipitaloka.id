@@ -1,8 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Baloo_2, Inter } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/site-url";
-import { DEFAULT_OG_IMAGE, SITE_LOCALE, SITE_NAME } from "@/lib/seo";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TITLE,
+  SITE_KEYWORDS,
+  SITE_LOCALE,
+  SITE_NAME,
+} from "@/lib/seo";
 import SiteJsonLd from "@/components/seo/SiteJsonLd";
 
 const baloo = Baloo_2({
@@ -28,41 +35,47 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `${SITE_NAME} — Arsip, Dokumentasi & E-Book`,
+    default: DEFAULT_TITLE,
     template: `%s — ${SITE_NAME}`,
   },
-  description:
-    "Arsip Pitaloka — arsip, dokumentasi, dan e-book karya Rieke Diah Pitaloka: buku, berita, blog, UMKM, video, dan dokumentasi dalam satu genggaman.",
+  description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: "Rieke Diah Pitaloka" }],
+  authors: [{ name: "Rieke Diah Pitaloka", url: siteUrl() }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   category: "books",
+  keywords: SITE_KEYWORDS,
+  alternates: {
+    canonical: "/",
+  },
   formatDetection: {
     telephone: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
   },
   openGraph: {
     type: "website",
     locale: SITE_LOCALE,
     url: "/",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Arsip, Dokumentasi & E-Book`,
-    description:
-      "Arsip, dokumentasi, dan e-book karya Rieke Diah Pitaloka dalam satu genggaman.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: [
       {
         url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Arsip, Dokumentasi & E-Book`,
+        alt: DEFAULT_TITLE,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Arsip, Dokumentasi & E-Book`,
-    description:
-      "Arsip, dokumentasi, dan e-book karya Rieke Diah Pitaloka dalam satu genggaman.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
   robots: {
@@ -80,6 +93,27 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     apple: "/images/logo-mark.png",
   },
+  ...(process.env.GOOGLE_SITE_VERIFICATION ||
+  process.env.BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.GOOGLE_SITE_VERIFICATION
+            ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+            : {}),
+          ...(process.env.BING_SITE_VERIFICATION
+            ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+            : {}),
+        },
+      }
+    : {}),
+};
+
+/** Pengaturan viewport & warna tema (dipisah dari metadata di Next.js 16). */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#561a1a",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

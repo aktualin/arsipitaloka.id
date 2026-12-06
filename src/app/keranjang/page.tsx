@@ -11,10 +11,13 @@ import Footer from "@/components/home/Footer";
 import RemoveFromCartButton from "@/components/cart/RemoveFromCartButton";
 import CartCheckoutButton from "@/components/cart/CartCheckoutButton";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Keranjang — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Keranjang",
+  description: "Keranjang belanja buku Arsip Pitaloka Anda.",
+  path: "/keranjang",
+});
 
 function formatIdr(n: number): string {
   return new Intl.NumberFormat("id-ID", {

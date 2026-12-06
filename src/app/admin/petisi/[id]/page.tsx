@@ -15,7 +15,7 @@ import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
 import { sanitizeRichText, RICH_TEXT_CLASS } from "@/lib/sanitize-html";
 
 export const metadata = {
-  title: "Ubah Petisi — Arsip Pitaloka",
+  title: "Ubah Petisi",
 };
 
 type Props = {

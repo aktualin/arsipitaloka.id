@@ -6,10 +6,12 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, ACCESS_STATUSES } from "@/lib/library";
 import PaymentStatusChecker from "@/components/books/PaymentStatusChecker";
 import PageLoader from "@/components/PageLoader";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Detail Order — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Detail Order",
+  description: "Detail pembayaran dan buku pada order akun Anda.",
+});
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",

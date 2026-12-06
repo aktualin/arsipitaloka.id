@@ -10,6 +10,7 @@ export const metadata = buildMetadata({
   title: "Lupa Password",
   description:
     "Atur ulang kata sandi akun Arsip Pitaloka melalui kode OTP yang dikirim ke surel Anda.",
+  path: "/forgot-password",
   noIndex: true,
 });
 

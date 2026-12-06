@@ -59,10 +59,13 @@ async function buildDocumentationMetadata(
   });
 
   if (!doc) {
-    return {
-      title: "Dokumentasi",
-      robots: { index: false, follow: false },
-    };
+    return buildMetadata({
+      title: "Dokumentasi tidak ditemukan",
+      description:
+        "Dokumentasi yang Anda cari tidak tersedia atau belum dipublikasikan.",
+      path: documentationPath(slug),
+      noIndex: true,
+    });
   }
 
   return buildMetadata({

@@ -20,6 +20,7 @@ export const metadata = buildMetadata({
   title: "Daftar",
   description:
     "Daftar akun Arsip Pitaloka untuk akses e-book, pustaka digital, dan konten gerakan #ViralForJustice.",
+  path: "/register",
   noIndex: true,
 });
 

@@ -6,10 +6,14 @@ import { requireUser, ACCESS_STATUSES } from "@/lib/library";
 import Pagination from "@/components/Pagination";
 import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
 import PageLoader from "@/components/PageLoader";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Riwayat Order — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Riwayat Order",
+  description:
+    "Riwayat pembelian buku dan status pembayaran akun Anda di Arsip Pitaloka.",
+  path: "/akun/orders",
+});
 
 const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",

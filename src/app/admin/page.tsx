@@ -25,7 +25,7 @@ import TransactionTable from "@/components/admin/dashboard/TransactionTable";
 import PageLoader from "@/components/PageLoader";
 
 export const metadata = {
-  title: "Dashboard — Arsip Pitaloka",
+  title: "Dashboard",
 };
 
 /**

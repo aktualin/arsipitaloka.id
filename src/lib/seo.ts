@@ -18,6 +18,24 @@ import { siteUrl } from "@/lib/site-url";
 /** Nama situs untuk Open Graph & Twitter. */
 export const SITE_NAME = "Arsip Pitaloka";
 
+/** Judul bawaan (dipakai root layout & fallback `buildMetadata`). */
+export const DEFAULT_TITLE = `${SITE_NAME} — Arsip, Dokumentasi & E-Book`;
+
+/** Deskripsi bawaan seluruh situs. */
+export const DEFAULT_DESCRIPTION =
+  "Arsip Pitaloka — arsip, dokumentasi, dan e-book karya Rieke Diah Pitaloka: buku, berita, blog, UMKM, video, dan dokumentasi dalam satu genggaman.";
+
+/** Kata kunci bawaan seluruh situs. */
+export const SITE_KEYWORDS = [
+  "Arsip Pitaloka",
+  "Rieke Diah Pitaloka",
+  "e-book Pitaloka",
+  "arsip digital",
+  "dokumentasi",
+  "berita terkini",
+  "UMKM",
+];
+
 /** Gambar OG bawaan (1200×630). */
 export const DEFAULT_OG_IMAGE = "/images/og-default.jpg";
 
@@ -91,20 +109,22 @@ export function buildMetadata({
 }: SeoOptions): Metadata {
   const url = path ? absoluteUrl(path) : undefined;
   const imageUrl = absoluteUrl(image || DEFAULT_OG_IMAGE);
-  const desc = description ? metaDescription(description) : undefined;
+  // Deskripsi SELALU ada: halaman yang tidak menulis deskripsi memakai
+  // deskripsi bawaan situs, jadi metadata tidak pernah setengah kosong.
+  const desc = metaDescription(description || DEFAULT_DESCRIPTION);
 
   return {
     title,
     description: desc,
     ...(url ? { alternates: { canonical: url } } : {}),
-    ...(keywords?.length ? { keywords } : {}),
+    ...(keywords?.length ? { keywords } : { keywords: SITE_KEYWORDS }),
     ...(authors?.length
       ? { authors: authors.map((name) => ({ name })) }
       : {}),
     openGraph: {
       type: type === "book" ? "website" : type,
       title,
-      ...(desc ? { description: desc } : {}),
+      description: desc,
       url,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
@@ -118,7 +138,7 @@ export function buildMetadata({
     twitter: {
       card: "summary_large_image",
       title,
-      ...(desc ? { description: desc } : {}),
+      description: desc,
       images: [imageUrl],
     },
     robots: noIndex
@@ -134,6 +154,42 @@ export function buildMetadata({
             "max-video-preview": -1,
           },
         },
+  };
+}
+
+/**
+ * Metadata area privat (akun pembeli, keranjang, dll).
+ *
+ * Semua field penting tetap lengkap (title, description, canonical, OG,
+ * Twitter) tapi halaman ditandai `noindex` + `nofollow` supaya tidak pernah
+ * masuk hasil mesin pencari.
+ */
+export function buildPrivateMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description?: string;
+  path?: string;
+}): Metadata {
+  return {
+    ...buildMetadata({
+      title,
+      description:
+        description ||
+        `${title} — area privat Arsip Pitaloka. Halaman ini hanya untuk pengguna yang sudah masuk.`,
+      path,
+      noIndex: true,
+    }),
+    robots: {
+      index: false,
+      follow: false,
+      nocache: true,
+      noarchive: true,
+      nosnippet: true,
+      noimageindex: true,
+    },
   };
 }
 

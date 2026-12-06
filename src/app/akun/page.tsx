@@ -9,10 +9,14 @@ import Pagination from "@/components/Pagination";
 import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
 import { sanitizeRichText, RICH_TEXT_CLASS } from "@/lib/sanitize-html";
 import PageLoader from "@/components/PageLoader";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Pustaka Saya — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Pustaka Saya",
+  description:
+    "Daftar buku yang Anda miliki dan unduh di Arsip Pitaloka.",
+  path: "/akun",
+});
 
 const FILTERS = [
   { key: "semua", label: "Semua" },

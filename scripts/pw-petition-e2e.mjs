@@ -607,6 +607,11 @@ async function main() {
       "status awal petisi = 'Menunggu tinjauan'",
       (await badgeTinjau.count()) > 0,
     );
+    // Belum tayang = belum ada URL publik, jadi tombol bagi harus absen.
+    cek(
+      "Petisi Saya: tombol bagi absen selama belum tayang",
+      (await pembuat.locator("[data-petition-share]").count()) === 0,
+    );
     await shot(pembuat, "03-akun-petisi-menunggu");
 
     // ================= ADMIN: ambil slug, cek 404 =================
@@ -689,6 +694,46 @@ async function main() {
       (await anon.getByText(/^0$/).count()) > 0 ||
         (await anon.getByText(/0\s*kali ditandatangani/i).count()) > 0,
     );
+
+    // Tombol bagi hanya untuk petisi tayang. Halaman publik di atas hanya ada
+    // setelah ACC; di "Petisi Saya" pun tidak boleh muncul sebelum itu.
+    const jumlahBagikan = await anon
+      .locator("[data-petition-share]")
+      .count();
+    cek(
+      "halaman publik: 6 platform bagikan + salin link",
+      jumlahBagikan === 7,
+      `${jumlahBagikan} tombol`,
+    );
+    const hrefBagikan = await anon
+      .locator('[data-petition-share="whatsapp"]')
+      .first()
+      .getAttribute("href");
+    cek(
+      "tautan bagikan memakai URL petisi tayang",
+      decodeURIComponent(hrefBagikan ?? "").includes(`/petisi/${slug1}`),
+      hrefBagikan ?? "",
+    );
+
+    await anon.locator('[data-petition-share="salin"]').click();
+    const tersalin = await anon
+      .getByText("Tersalin!")
+      .waitFor({ timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    cek("tombol salin link memberi umpan balik 'Tersalin!'", tersalin);
+
+    await pembuat.goto(`${APP_URL}/akun/petisi`, {
+      waitUntil: "domcontentloaded",
+    });
+    await pembuat
+      .waitForSelector(`text=${JSON.stringify(TITLE_1)}`, { timeout: 30000 })
+      .catch(() => {});
+    cek(
+      "Petisi Saya: tombol bagi muncul setelah tayang",
+      (await pembuat.locator("[data-petition-share]").count()) > 0,
+    );
+
     await shot(anon, "07-publik-setelah-acc");
 
     // ================= TANDA TANGAN =================

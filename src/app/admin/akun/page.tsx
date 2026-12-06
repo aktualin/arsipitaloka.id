@@ -6,7 +6,7 @@ import AdminAccountForms from "@/components/admin/AdminAccountForms";
 import PageLoader from "@/components/PageLoader";
 
 export const metadata = {
-  title: "Akun Saya — Admin Arsip Pitaloka",
+  title: "Akun Saya — Admin",
 };
 
 export default function AdminAccountPage() {

@@ -14,6 +14,7 @@ import {
 } from "@/components/petition/PetitionChrome";
 import PetitionBody from "@/components/petition/PetitionBody";
 import PetitionProgress from "@/components/petition/PetitionProgress";
+import PetitionShare from "@/components/petition/PetitionShare";
 import SignPetitionForm from "@/components/petition/SignPetitionForm";
 import SignatureWall from "@/components/petition/SignatureWall";
 import {
@@ -84,6 +85,15 @@ export const instant = false;
  * tayang yang selalu benar.
  */
 async function getPublishedPetition(slug: string) {
+  // Tautan ke halaman ini di-prefetch (`partialPrefetching`), dan prefetch
+  // itu tetap mencoba merender route — di situlah `sanitizeRichText`
+  // (isomorphic-dompurify memanggil `new Date()`) meledak sebagai
+  // "unstable value … while prerendering". `connection()` menandai render
+  // sebagai dinamis, jadi sanitizer hanya jalan saat permintaan sungguhan.
+  // Route ini memang blocking (`instant = false`), jadi tidak ada shell
+  // statis yang hilang.
+  await connection();
+
   const petition = await prisma.petition.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
@@ -249,6 +259,12 @@ export default async function PetitionDetailPage({
           >
             <span className="truncate">Tandatangani Petisi</span>
           </a>
+
+          {/* Halaman ini hanya ada untuk petisi PUBLISHED, jadi tombol bagi
+              otomatis baru muncul setelah admin menyetujui. */}
+          <div className="mt-4 border-t border-neutral-100 pt-3">
+            <PetitionShare slug={petition.slug} title={petition.title} />
+          </div>
         </div>
 
         <section className="mt-8">

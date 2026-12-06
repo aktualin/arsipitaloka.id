@@ -3,10 +3,13 @@ import { connection } from "next/server";
 import { requireUser } from "@/lib/library";
 import ProfileForms from "@/components/account/ProfileForms";
 import PageLoader from "@/components/PageLoader";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Profil — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Profil",
+  description: "Kelola nama dan kata sandi akun Arsip Pitaloka Anda.",
+  path: "/akun/profil",
+});
 
 export default function AccountProfilePage() {
   return (

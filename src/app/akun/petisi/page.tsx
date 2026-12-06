@@ -11,14 +11,18 @@ import PetitionStatusBadge, {
   PETITION_STATUS_SLUG,
 } from "@/components/petition/petition-status";
 import PetitionProgress from "@/components/petition/PetitionProgress";
+import PetitionShare from "@/components/petition/PetitionShare";
 import { petitionTopicLabel } from "@/lib/petition-topics";
 import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
 import { formatSignatureCount } from "@/lib/number-format";
 import type { Prisma } from "../../../../prisma/generated/prisma/client";
+import { buildPrivateMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Petisi Saya — Arsip Pitaloka",
-};
+export const metadata = buildPrivateMetadata({
+  title: "Petisi Saya",
+  description: "Daftar petisi yang Anda buat dan tandatangani di Arsip Pitaloka.",
+  path: "/akun/petisi",
+});
 
 const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
   day: "2-digit",
@@ -207,16 +211,23 @@ async function AccountPetitionsContent({
                 </p>
               ) : null}
 
-              {/* Tautan publik hanya untuk petisi yang sudah tayang — URL
-                  petisi lain memang 404. */}
+              {/* Tautan & tombol bagi publik hanya untuk petisi yang sudah
+                  tayang — URL petisi lain memang 404. */}
               {petition.status === "PUBLISHED" ? (
-                <Link
-                  href={`/petisi/${petition.slug}`}
-                  className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-maroon active:scale-95"
-                >
-                  <ExternalLink size={14} />
-                  <span className="truncate">Lihat petisi</span>
-                </Link>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/petisi/${petition.slug}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-maroon active:scale-95"
+                  >
+                    <ExternalLink size={14} />
+                    <span className="truncate">Lihat petisi</span>
+                  </Link>
+                  <PetitionShare
+                    slug={petition.slug}
+                    title={petition.title}
+                    compact
+                  />
+                </div>
               ) : null}
             </li>
           ))}

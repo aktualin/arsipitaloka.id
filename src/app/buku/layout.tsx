@@ -1,6 +1,21 @@
 import Footer from "@/components/home/Footer";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteNav from "@/components/layout/SiteNav";
+import { buildMetadata } from "@/lib/seo";
+
+/**
+ * Metadata fallback untuk seluruh segmen `/buku/**`.
+ *
+ * Halaman anak (`/buku`, `/buku/[tab]`, detail buku, kategori) selalu
+ * menimpanya dengan metadata spesifik. Nilai di sini memastikan route baru
+ * atau halaman 404 di dalam segmen ini tetap punya metadata SEO lengkap.
+ */
+export const metadata = buildMetadata({
+  title: "Katalog Buku",
+  description:
+    "Katalog buku dan e-book karya Rieke Diah Pitaloka di Arsip Pitaloka — jelajahi semua kanal, kategori, dan judul.",
+  path: "/buku",
+});
 
 /**
  * Layout area katalog `/buku/**`.

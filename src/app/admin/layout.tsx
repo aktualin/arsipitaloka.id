@@ -2,12 +2,28 @@ import SessionRefresh from "@/components/auth/SessionRefresh";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { resolveAdminAccess } from "@/lib/admin/require-admin";
 import { getSettings } from "@/lib/site-settings";
 import AdminNav from "@/components/admin/AdminNav";
 
-export const metadata = {
-  title: "Admin — Arsip Pitaloka",
+/**
+ * Area admin SELALU dikecualikan dari SEO: tidak boleh diindeks, diikuti,
+ * di-cache, atau ditampilkan sebagai snippet. Metadata `robots` di layout ini
+ * otomatis berlaku untuk SEMUA halaman `/admin/**`.
+ */
+export const metadata: Metadata = {
+  title: "Admin",
+  description:
+    "Panel administrasi Arsip Pitaloka. Area privat untuk pengelola situs.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    noarchive: true,
+    nosnippet: true,
+    noimageindex: true,
+  },
 };
 
 /**

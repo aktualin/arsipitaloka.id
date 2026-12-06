@@ -19,6 +19,7 @@ export const metadata = buildMetadata({
   title: "Masuk",
   description:
     "Masuk ke akun Arsip Pitaloka untuk akses pustaka digital, e-book, dan riwayat pembelian Anda.",
+  path: "/login",
   noIndex: true,
 });
 

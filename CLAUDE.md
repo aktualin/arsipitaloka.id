@@ -790,6 +790,16 @@ state** supaya mundur-maju tidak menghapus isian.
 - Transisi antar langkah memakai fade keluar-masuk (`FADE_MS = 200`) dan
   otomatis dilewati saat `prefers-reduced-motion: reduce`.
 
+### Bagikan petisi
+
+`src/components/petition/PetitionShare.tsx` (client) menyediakan WhatsApp,
+Telegram, Facebook, X, LinkedIn, email, dan tombol **Salin link** berikon.
+Komponen ini **hanya dirender untuk petisi `PUBLISHED`**: di `/petisi/<slug>`
+(halaman itu sendiri 404 sebelum disetujui) dan di kartu "Petisi Saya".
+URL lengkap baru ditempel setelah mount (`useEffect`) supaya markup server
+dan render klien pertama identik; tombol salin punya fallback
+`document.execCommand("copy")` untuk konteks non-secure.
+
 ### Status & 404 yang sungguhan
 
 `PetitionStatus` = `ON_REVIEW` | `PUBLISHED` | `DELETED` (soft delete,
@@ -884,6 +894,11 @@ Helper URL publik dipisah ke `src/lib/storage/public-url.ts` supaya
   `isomorphic-dompurify` memanggil `new Date()`, nilai tidak stabil yang
   membuat Next.js menolak mem-prerender kalau dipanggil di luar cache.
   Karena itu `PetitionBody` menerima `safeHtml` yang **sudah** bersih.
+- `getPublishedPetition()` diawali `await connection()`. Tautan ke halaman
+  petisi ikut di-prefetch (`partialPrefetching`), dan prefetch itu tetap
+  mencoba merender route — tanpa `connection()` dev overlay mencatat
+  `unstable value new Date() while prerendering`. Jangan hapus panggilan
+  itu; route ini sudah blocking, jadi tidak ada shell statis yang hilang.
 
 ### Hal lain yang mudah terlewat
 
@@ -907,7 +922,7 @@ Helper URL publik dipisah ke `src/lib/storage/public-url.ts` supaya
 ```bash
 npm run test:petition:unit     # 21 pemeriksaan unit (tanpa dev server)
 npm run test:petition          # 28 pemeriksaan lewat HTTP/API (butuh dev server :3000)
-npm run test:petition:browser  # 42 pemeriksaan end-to-end di browser (Playwright)
+npm run test:petition:browser  # 47 pemeriksaan end-to-end di browser (Playwright)
 npm run probe:storage          # SigV4 + unggah + baca publik + hapus
 npm run db:cleanup:petition-e2e  # hapus sisa akun uji browser (prefiks pw-petisi-)
 npx tsx scripts/petition-fixture.ts create|cleanup   # data contoh untuk cek tampilan
@@ -918,9 +933,9 @@ grafem komentar, hash/validasi tanda tangan, topik, format jumlah, validasi
 isi petisi, dan pembersih HTML.
 
 **`scripts/pw-petition-e2e.mjs`** menjalankan alur lengkap lewat UI sungguhan:
-daftar → masuk → buat petisi → admin setujui → publik 200 → gores kanvas →
-tanda tangan → animasi terima kasih → tolak + alasan → pulihkan → setujui
-lagi. Dijalankan lewat `scripts/pw-petition-e2e.sh` karena Playwright hanya
+daftar → masuk → buat petisi → admin setujui → publik 200 → tombol bagi
+(6 platform + salin link) → gores kanvas → tanda tangan → animasi terima kasih
+→ tolak + alasan → pulihkan → setujui lagi. Dijalankan lewat `scripts/pw-petition-e2e.sh` karena Playwright hanya
 ada di cache npx (pola sama dengan `pw-payment-sim.sh`). Akun admin diambil
 dari `.env`; data uji dibersihkan otomatis (`KEEP=1` untuk menyimpannya,
 `HEADED=1` untuk melihat browsernya).
