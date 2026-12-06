@@ -6,13 +6,13 @@
  *
  *   PENGAJUAN
  *    1. pembuat daftar akun & masuk
- *    2. /petisi/buat — tombol kirim NONAKTIF sebelum pernyataan dicentang
+ *    2. /petitions/new — tombol kirim NONAKTIF sebelum pernyataan dicentang
  *    3. isi form (termasuk editor rich-text) → kirim
- *    4. /akun/petisi menampilkan status "Menunggu tinjauan"
+ *    4. /account/petitions menampilkan status "Menunggu tinjauan"
  *    5. pengunjung anonim membuka slug-nya → HTTP 404 sungguhan
  *
  *   PERSETUJUAN (ACC)
- *    6. admin masuk → /admin/petisi?status=on-review → "Setujui"
+ *    6. admin masuk → /admin/petitions?status=on-review → "Setujui"
  *    7. pengunjung anonim membuka slug-nya → HTTP 200, judul tampil
  *
  *   TANDA TANGAN
@@ -23,7 +23,7 @@
  *   12. setelah ditutup: kartu "Anda sudah menandatangani" menggantikan form
  *   13. muat ulang → tetap tidak bisa menandatangani dua kali
  *   14. komentar muncul di "Alasan menandatangani"
- *   15. jumlah TTD ikut naik di daftar /petisi
+ *   15. jumlah TTD ikut naik di daftar /petitions
  *
  *   PENOLAKAN & PEMULIHAN
  *   16. pembuat mengirim petisi kedua
@@ -383,7 +383,7 @@ async function masuk(page, email, password, tujuan) {
  * Mengembalikan judulnya.
  */
 async function buatPetisi(page, judul, { cekLangkah = false } = {}) {
-  await page.goto(`${APP_URL}/petisi/buat`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${APP_URL}/petitions/new`, { waitUntil: "domcontentloaded" });
 
   const lanjut = page.getByRole("button", { name: /^lanjut$/i });
   await lanjut.waitFor({ state: "visible", timeout: 60000 });
@@ -458,7 +458,7 @@ async function buatPetisi(page, judul, { cekLangkah = false } = {}) {
   }
   await kirim.click();
 
-  await page.waitForURL(/\/akun\/petisi/, { timeout: 45000 });
+  await page.waitForURL(/\/account\/petitions/, { timeout: 45000 });
   await page.waitForSelector(`li:has-text(${JSON.stringify(judul)})`, {
     timeout: 30000,
   });
@@ -475,7 +475,7 @@ async function ujiDraftBertahan(context) {
   pantauError(page, "draft");
   try {
     const judulDraft = `Draft uji ${RUN} yang harus bertahan setelah reload`;
-    await page.goto(`${APP_URL}/petisi/buat`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${APP_URL}/petitions/new`, { waitUntil: "domcontentloaded" });
     const lanjut = page.getByRole("button", { name: /^lanjut$/i });
     await lanjut.waitFor({ state: "visible", timeout: 60000 });
     await page.waitForTimeout(500);
@@ -547,7 +547,7 @@ async function tungguStatus(page, url, status, batasMs = 45000) {
   return terakhir;
 }
 
-/** Baris petisi di /admin/petisi berdasarkan judulnya. */
+/** Baris petisi di /admin/petitions berdasarkan judulnya. */
 function barisAdmin(page, judul) {
   return page.locator("li").filter({ hasText: judul }).first();
 }
@@ -587,15 +587,15 @@ async function main() {
     info("— Pengajuan —");
 
     await daftar(pembuat, AUTHOR_EMAIL);
-    const loginPembuat = await masuk(pembuat, AUTHOR_EMAIL, PASSWORD, "/petisi/buat");
+    const loginPembuat = await masuk(pembuat, AUTHOR_EMAIL, PASSWORD, "/petitions/new");
     cek("pembuat berhasil masuk", loginPembuat.ok, loginPembuat.pesan || pembuat.url());
 
     await ujiDraftBertahan(ctxPembuat);
 
     await buatPetisi(pembuat, TITLE_1, { cekLangkah: true });
     cek(
-      "setelah kirim diarahkan ke /akun/petisi",
-      pembuat.url().includes("/akun/petisi"),
+      "setelah kirim diarahkan ke /account/petitions",
+      pembuat.url().includes("/account/petitions"),
       pembuat.url(),
     );
 
@@ -617,10 +617,10 @@ async function main() {
     // ================= ADMIN: ambil slug, cek 404 =================
     info("— Persetujuan —");
 
-    const loginAdmin = await masuk(admin, ADMIN_EMAIL, ADMIN_PASSWORD, "/admin/petisi");
+    const loginAdmin = await masuk(admin, ADMIN_EMAIL, ADMIN_PASSWORD, "/admin/petitions");
     cek("admin berhasil masuk", loginAdmin.ok, loginAdmin.pesan || admin.url());
 
-    await admin.goto(`${APP_URL}/admin/petisi?status=on-review`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=on-review`, {
       waitUntil: "domcontentloaded",
     });
     await admin
@@ -632,14 +632,14 @@ async function main() {
     );
     await shot(admin, "04-admin-menunggu-tinjauan");
 
-    // Slug dibaca dari halaman ubah (ditampilkan sebagai /petisi/<slug>).
+    // Slug dibaca dari halaman ubah (ditampilkan sebagai /petitions/<slug>).
     await barisAdmin(admin, TITLE_1).getByRole("link", { name: /ubah/i }).click();
-    await admin.waitForURL(/\/admin\/petisi\/[^/]+$/, { timeout: 30000 });
+    await admin.waitForURL(/\/admin\/petitions\/[^/]+$/, { timeout: 30000 });
     const slugTeks = await admin.locator("code").first().innerText();
-    const slug1 = slugTeks.trim().replace(/^\/petisi\//, "");
+    const slug1 = slugTeks.trim().replace(/^\/petitions\//, "");
     cek("slug petisi terbaca & berakhiran 6 angka", /-\d{6}$/.test(slug1), slug1);
 
-    const resSebelumAcc = await anon.goto(`${APP_URL}/petisi/${slug1}`, {
+    const resSebelumAcc = await anon.goto(`${APP_URL}/petitions/${slug1}`, {
       waitUntil: "domcontentloaded",
     });
     cek(
@@ -650,7 +650,7 @@ async function main() {
     await shot(anon, "05-anon-404-sebelum-acc");
 
     // Setujui.
-    await admin.goto(`${APP_URL}/admin/petisi?status=on-review`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=on-review`, {
       waitUntil: "domcontentloaded",
     });
     await aksiAdmin(
@@ -664,7 +664,7 @@ async function main() {
     // Pastikan dulu statusnya benar-benar berubah (bukan sekadar flash):
     // kalau petisi muncul di tab "Tayang" tapi halaman publiknya masih 404,
     // berarti masalahnya invalidasi cache, bukan aksi admin-nya.
-    await admin.goto(`${APP_URL}/admin/petisi?status=published`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=published`, {
       waitUntil: "domcontentloaded",
     });
     await admin
@@ -677,7 +677,7 @@ async function main() {
 
     const statusSetelahAcc = await tungguStatus(
       anon,
-      `${APP_URL}/petisi/${slug1}`,
+      `${APP_URL}/petitions/${slug1}`,
       200,
     );
     cek(
@@ -711,7 +711,7 @@ async function main() {
       .getAttribute("href");
     cek(
       "tautan bagikan memakai URL petisi tayang",
-      decodeURIComponent(hrefBagikan ?? "").includes(`/petisi/${slug1}`),
+      decodeURIComponent(hrefBagikan ?? "").includes(`/petitions/${slug1}`),
       hrefBagikan ?? "",
     );
 
@@ -723,7 +723,7 @@ async function main() {
       .catch(() => false);
     cek("tombol salin link memberi umpan balik 'Tersalin!'", tersalin);
 
-    await pembuat.goto(`${APP_URL}/akun/petisi`, {
+    await pembuat.goto(`${APP_URL}/account/petitions`, {
       waitUntil: "domcontentloaded",
     });
     await pembuat
@@ -740,9 +740,9 @@ async function main() {
     info("— Tanda tangan —");
 
     await daftar(penanda, SIGNER_EMAIL);
-    const loginPenanda = await masuk(penanda, SIGNER_EMAIL, PASSWORD, `/petisi/${slug1}`);
+    const loginPenanda = await masuk(penanda, SIGNER_EMAIL, PASSWORD, `/petitions/${slug1}`);
     cek("penanda tangan berhasil masuk", loginPenanda.ok, loginPenanda.pesan || penanda.url());
-    await penanda.goto(`${APP_URL}/petisi/${slug1}`, {
+    await penanda.goto(`${APP_URL}/petitions/${slug1}`, {
       waitUntil: "domcontentloaded",
     });
     await penanda.waitForSelector("canvas", { timeout: 30000 });
@@ -837,7 +837,7 @@ async function main() {
     );
 
     // Komentar tampil publik.
-    await anon.goto(`${APP_URL}/petisi/${slug1}`, { waitUntil: "domcontentloaded" });
+    await anon.goto(`${APP_URL}/petitions/${slug1}`, { waitUntil: "domcontentloaded" });
     await anon.waitForTimeout(1500);
     cek(
       "komentar beremoji muncul di 'Alasan menandatangani'",
@@ -849,10 +849,10 @@ async function main() {
     );
     await shot(anon, "12-publik-setelah-ttd");
 
-    await anon.goto(`${APP_URL}/petisi`, { waitUntil: "domcontentloaded" });
+    await anon.goto(`${APP_URL}/petitions`, { waitUntil: "domcontentloaded" });
     await anon.waitForTimeout(1500);
     cek(
-      "kartu di /petisi menampilkan '1 dari 1.000 tanda tangan'",
+      "kartu di /petitions menampilkan '1 dari 1.000 tanda tangan'",
       (await anon.getByText(/1 dari 1\.000 tanda tangan/).count()) > 0,
     );
     await shot(anon, "13-daftar-petisi");
@@ -863,16 +863,16 @@ async function main() {
     await buatPetisi(pembuat, TITLE_2);
     info("petisi kedua dikirim");
 
-    await admin.goto(`${APP_URL}/admin/petisi?status=on-review`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=on-review`, {
       waitUntil: "domcontentloaded",
     });
     await barisAdmin(admin, TITLE_2).getByRole("link", { name: /ubah/i }).click();
-    await admin.waitForURL(/\/admin\/petisi\/[^/]+$/, { timeout: 30000 });
+    await admin.waitForURL(/\/admin\/petitions\/[^/]+$/, { timeout: 30000 });
     const slug2 = (await admin.locator("code").first().innerText())
       .trim()
-      .replace(/^\/petisi\//, "");
+      .replace(/^\/petitions\//, "");
 
-    await admin.goto(`${APP_URL}/admin/petisi?status=on-review`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=on-review`, {
       waitUntil: "domcontentloaded",
     });
     const baris2 = barisAdmin(admin, TITLE_2);
@@ -893,7 +893,7 @@ async function main() {
 
     const statusDitolak = await tungguStatus(
       anon,
-      `${APP_URL}/petisi/${slug2}`,
+      `${APP_URL}/petitions/${slug2}`,
       404,
     );
     cek(
@@ -902,7 +902,7 @@ async function main() {
       `HTTP ${statusDitolak}`,
     );
 
-    await pembuat.goto(`${APP_URL}/akun/petisi`, { waitUntil: "domcontentloaded" });
+    await pembuat.goto(`${APP_URL}/account/petitions`, { waitUntil: "domcontentloaded" });
     await pembuat.waitForTimeout(1200);
     const baris2Pembuat = pembuat.locator("li").filter({ hasText: TITLE_2 });
     cek(
@@ -916,7 +916,7 @@ async function main() {
     await shot(pembuat, "15-akun-petisi-ditolak");
 
     // Pulihkan lalu setujui.
-    await admin.goto(`${APP_URL}/admin/petisi?status=deleted`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=deleted`, {
       waitUntil: "domcontentloaded",
     });
     await aksiAdmin(
@@ -926,7 +926,7 @@ async function main() {
       "admin memulihkan petisi (flash sukses)",
     );
 
-    await admin.goto(`${APP_URL}/admin/petisi?status=on-review`, {
+    await admin.goto(`${APP_URL}/admin/petitions?status=on-review`, {
       waitUntil: "domcontentloaded",
     });
     cek(
@@ -942,7 +942,7 @@ async function main() {
 
     const statusDipulihkan = await tungguStatus(
       anon,
-      `${APP_URL}/petisi/${slug2}`,
+      `${APP_URL}/petitions/${slug2}`,
       200,
     );
     cek(

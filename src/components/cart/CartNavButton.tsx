@@ -10,7 +10,7 @@ import { ShoppingCart } from "lucide-react";
  *
  * Seperti NavAuthChip: tidak menyentuh render `<Image>`, hanya overlay di
  * atasnya. `fetch("/api/cart")` saat mount untuk angka badge; 401 (belum
- * login) → tanpa badge, link tetap ke /keranjang (proxy akan mengarahkan ke
+ * login) → tanpa badge, link tetap ke /cart (proxy akan mengarahkan ke
  * login). Dengar event `cart:changed` agar badge langsung ikut berubah setelah
  * "Tambah ke Keranjang".
  *
@@ -66,7 +66,7 @@ export default function CartNavButton({
   if (variant === "button") {
     return (
       <Link
-        href="/keranjang"
+        href="/cart"
         aria-label={count ? `Keranjang (${count})` : "Keranjang"}
         className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-neutral-100 ${className}`}
       >
@@ -78,7 +78,7 @@ export default function CartNavButton({
 
   return (
     <Link
-      href="/keranjang"
+      href="/cart"
       aria-label={count ? `Keranjang (${count})` : "Keranjang"}
       className="absolute z-10 hidden sm:block"
       style={style}

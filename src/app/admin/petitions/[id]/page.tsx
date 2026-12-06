@@ -10,7 +10,7 @@ import PetitionEditForm from "@/components/admin/petition/PetitionEditForm";
 import SignatureAdminTable from "@/components/admin/petition/SignatureAdminTable";
 import PetitionStatusBadge from "@/components/petition/petition-status";
 import Pagination from "@/components/Pagination";
-import { savePetition } from "@/app/admin/petisi/actions";
+import { savePetition } from "@/app/admin/petitions/actions";
 import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
 import { sanitizeRichText, RICH_TEXT_CLASS } from "@/lib/sanitize-html";
 
@@ -35,7 +35,7 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
   await connection();
 
   const admin = await requireAdmin();
-  if (!admin) redirect("/login?callbackUrl=/admin/petisi");
+  if (!admin) redirect("/login?callbackUrl=/admin/petitions");
 
   const { id } = await params;
   const sp = await searchParams;
@@ -49,7 +49,7 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
   // HTTP 200 dengan shell kosong — pakai redirect.
   if (!petition) {
     redirect(
-      `/admin/petisi?flash=${encodeURIComponent("err:Petisi tidak ditemukan.")}`,
+      `/admin/petitions?flash=${encodeURIComponent("err:Petisi tidak ditemukan.")}`,
     );
   }
 
@@ -74,7 +74,7 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <Link
-          href="/admin/petisi"
+          href="/admin/petitions"
           className="inline-flex h-9 items-center gap-1.5 text-sm text-neutral-500 transition hover:text-maroon"
         >
           <ArrowLeft size={15} />
@@ -166,7 +166,7 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
             total={totalSignatures}
           />
           <Pagination
-            basePath={`/admin/petisi/${petition.id}`}
+            basePath={`/admin/petitions/${petition.id}`}
             page={page}
             perPage={perPage}
             total={totalSignatures}

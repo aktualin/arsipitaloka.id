@@ -91,7 +91,7 @@ export function contentAnnouncementMail(options: {
     `${ctaLabel}: ${url}`,
     "",
     "Beranda: " + siteUrl("/"),
-    "Katalog Buku: " + siteUrl("/buku"),
+    "Katalog Buku: " + siteUrl("/books"),
     unsubscribeUrl ? `Berhenti langganan: ${unsubscribeUrl}` : "",
   ]
     .filter((line) => line !== undefined)
@@ -199,7 +199,7 @@ export function orderConfirmationMail(options: {
   /** Metode pembayaran, mis. "SNAP (midtrans)" atau "FREE". */
   paymentMethod: string;
   paidAt?: Date | string | null;
-  /** URL absolut halaman detail order (/akun/orders/<id>). */
+  /** URL absolut halaman detail order (/account/orders/<id>). */
   orderUrl: string;
   /** True kalau order buku gratis (tanpa pembayaran). */
   isFree?: boolean;
@@ -333,7 +333,7 @@ export function orderConfirmationMail(options: {
     `Total: ${rupiah(total)}`,
     "",
     "Lihat detail order: " + orderUrl,
-    "Pustaka Saya: " + siteUrl("/akun"),
+    "Pustaka Saya: " + siteUrl("/account"),
   ].join("\n");
 
   return { html, text };
@@ -361,7 +361,7 @@ export function welcomeMail(options: {
         Pustaka digital &amp; e-book karya Rieke Diah Pitaloka — disimpan dan lestarkan untuk semua.
       </p>
     `,
-    cta: { label: "Jelajahi katalog", url: siteUrl("/buku") },
+    cta: { label: "Jelajahi katalog", url: siteUrl("/books") },
     footerNote: "Arsip Pitaloka",
     unsubscribeUrl,
   });
@@ -371,8 +371,8 @@ export function welcomeMail(options: {
     "",
     `${greeting} akun Anda sudah aktif.`,
     "",
-    "Jelajahi katalog: " + siteUrl("/buku"),
-    "Pustaka Saya: " + siteUrl("/akun"),
+    "Jelajahi katalog: " + siteUrl("/books"),
+    "Pustaka Saya: " + siteUrl("/account"),
   ].join("\n");
 
   return { html, text };

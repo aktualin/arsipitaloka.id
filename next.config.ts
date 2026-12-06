@@ -21,6 +21,42 @@ function supabaseImageHost(): string | null {
 
 const supabaseHost = supabaseImageHost();
 
+/**
+ * URL lama (bahasa Indonesia) → URL baru (bahasa Inggris), 308 permanen.
+ *
+ * 308 (bukan 301) menjaga method + body, jadi `POST /api/petisi/<slug>/sign`
+ * dari klien lama tetap sampai. Query string ikut terbawa otomatis.
+ * Urutan penting: aturan yang lebih spesifik harus di atas yang umum
+ * (`/buku/kategori` sebelum `/buku/:path*`).
+ *
+ * Jangan dihapus: tautan lama ada di email yang sudah terkirim, indeks mesin
+ * pencari, dan bookmark pengguna.
+ */
+const LEGACY_REDIRECTS: [string, string][] = [
+  ["/buku/kategori/:slug", "/books/category/:slug"],
+  ["/buku", "/books"],
+  ["/buku/:path*", "/books/:path*"],
+  ["/artikel/:path*", "/articles/:path*"],
+  ["/dokumentasi/:path*", "/documentation/:path*"],
+  ["/sosmed", "/social"],
+  ["/sosmed/:path*", "/social/:path*"],
+  ["/cari", "/search"],
+  ["/keranjang", "/cart"],
+  ["/kontak", "/contact"],
+  ["/petisi/buat", "/petitions/new"],
+  ["/petisi", "/petitions"],
+  ["/petisi/:path*", "/petitions/:path*"],
+  ["/akun/petisi", "/account/petitions"],
+  ["/akun/profil", "/account/profile"],
+  ["/akun", "/account"],
+  ["/akun/:path*", "/account/:path*"],
+  ["/admin/akun", "/admin/account"],
+  ["/admin/petisi", "/admin/petitions"],
+  ["/admin/petisi/:path*", "/admin/petitions/:path*"],
+  ["/api/petisi", "/api/petitions"],
+  ["/api/petisi/:path*", "/api/petitions/:path*"],
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   //_distDir bisa diganti lewat env supaya server uji (mock gateway) tidak
@@ -48,6 +84,13 @@ const nextConfig: NextConfig = {
         ? [{ protocol: "https" as const, hostname: supabaseHost }]
         : []),
     ],
+  },
+  async redirects() {
+    return LEGACY_REDIRECTS.map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
   },
   turbopack: {
     rules: {

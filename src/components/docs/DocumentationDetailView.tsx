@@ -17,7 +17,7 @@ const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
 
 /**
  * Halaman detail satu dokumentasi (pola blog).
- * URL: `/dokumentasi/<slug>`.
+ * URL: `/documentation/<slug>`.
  */
 export default async function DocumentationDetailView({
   doc,
@@ -28,7 +28,7 @@ export default async function DocumentationDetailView({
     getDocumentationRelations(doc.id),
     getLatestContent({ excludeKind: "dokumentasi", excludeId: doc.id }),
   ]);
-  const docPath = `/dokumentasi/${doc.slug}`;
+  const docPath = `/documentation/${doc.slug}`;
 
   let eventLabel = "";
   try {

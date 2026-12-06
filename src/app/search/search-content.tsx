@@ -15,13 +15,13 @@ import { loadMoreBooks } from "@/components/books/load-more";
 const MAX_QUERY_LENGTH = 100;
 
 /**
- * Isi halaman `/cari`. Dipanggil di dalam `<Suspense>`.
+ * Isi halaman `/search`. Dipanggil di dalam `<Suspense>`.
  *
  * `await connection()` menandai bagian ini sebagai dinamis — tanpa itu build
  * gagal dengan "uncached data during prerendering" karena `searchParams`
  * tidak bisa di-cache.
  */
-export default async function CariContent({
+export default async function SearchContent({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -89,7 +89,7 @@ export default async function CariContent({
                   {categories.map((category) => (
                     <Link
                       key={category.slug}
-                      href={`/buku/kategori/${category.slug}`}
+                      href={`/books/category/${category.slug}`}
                       className="flex min-h-9 items-center rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 active:scale-95 sm:min-h-10 sm:px-4 sm:py-2 sm:text-sm"
                     >
                       {category.name}
@@ -108,7 +108,7 @@ export default async function CariContent({
                   {tabs.map((tab) => (
                     <Link
                       key={tab.slug}
-                      href={`/buku/${tab.slug}`}
+                      href={`/books/${tab.slug}`}
                       className="flex min-h-9 items-center rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 active:scale-95 sm:min-h-10 sm:px-4 sm:py-2 sm:text-sm"
                     >
                       {tab.label}
@@ -140,7 +140,7 @@ export default async function CariContent({
       </div>
 
       <div className="mt-4">
-        <SortBar basePath="/cari" params={linkParams} sort={filters.sort} />
+        <SortBar basePath="/search" params={linkParams} sort={filters.sort} />
       </div>
 
       <div className="mt-6 sm:mt-8">

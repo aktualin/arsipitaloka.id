@@ -24,7 +24,7 @@ const ITEM_LIMIT = 20;
 
 /**
  * Buku dalam katalog (semua buku, atau satu kategori).
- * Path detail mengikuti pola kanonik: `/buku/e-book/<slug>`.
+ * Path detail mengikuti pola kanonik: `/books/e-book/<slug>`.
  */
 export async function listBookItems(
   options: { categorySlug?: string } = {},
@@ -43,7 +43,7 @@ export async function listBookItems(
 
   return books.map((book) => ({
     name: book.title,
-    path: `/buku/${BOOK_TAB_SLUG}/${book.slug}`,
+    path: `/books/${BOOK_TAB_SLUG}/${book.slug}`,
   }));
 }
 
@@ -60,11 +60,11 @@ export async function listArticleItems(
 
   return articles.map((article) => ({
     name: article.title,
-    path: `/artikel/${article.slug}`,
+    path: `/articles/${article.slug}`,
   }));
 }
 
-/** Video media sosial pada kanal YouTube (halaman detail `/sosmed/<id>`). */
+/** Video media sosial pada kanal YouTube (halaman detail `/social/<id>`). */
 export async function listSocialMediaItems(
   platform: string,
 ): Promise<CatalogLinkItem[]> {
@@ -77,6 +77,6 @@ export async function listSocialMediaItems(
 
   return posts.map((post) => ({
     name: post.title,
-    path: `/sosmed/${post.id}`,
+    path: `/social/${post.id}`,
   }));
 }

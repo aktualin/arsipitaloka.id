@@ -119,9 +119,9 @@ async function main() {
         (anonAdmin.headers.get("location") ?? "").includes("/login"),
       `${anonAdmin.status} ${anonAdmin.headers.get("location")}`,
     );
-    const anonAkun = await fetch(`${BASE}/akun`, { redirect: "manual" });
+    const anonAkun = await fetch(`${BASE}/account`, { redirect: "manual" });
     check(
-      "/akun tanpa login → redirect",
+      "/account tanpa login → redirect",
       anonAkun.status === 307 &&
         (anonAkun.headers.get("location") ?? "").includes("/login"),
       `${anonAkun.status} ${anonAkun.headers.get("location")}`,
@@ -182,7 +182,7 @@ async function main() {
     const buyerClient = makeClient();
     const buyerLogin = await login(buyerClient, buyerEmail, buyerPassword);
     check("login pembeli", buyerLogin === 302, String(buyerLogin));
-    for (const path of ["/akun", "/akun/orders", "/akun/profil"]) {
+    for (const path of ["/account", "/account/orders", "/account/profile"]) {
       const res = await fetch(`${BASE}${path}`, {
         redirect: "manual",
         headers: { cookie: buyerClient.cookie() },
@@ -224,11 +224,11 @@ async function main() {
     );
 
     const akunHtml = await (
-      await fetch(`${BASE}/akun`, { headers: { cookie: buyerClient.cookie() } })
+      await fetch(`${BASE}/account`, { headers: { cookie: buyerClient.cookie() } })
     ).text();
-    check("/akun memuat judul buku", akunHtml.includes(book.title));
-    check("/akun punya tombol Unduh", akunHtml.includes(`/api/download/${book.id}`));
-    check("/akun tidak menampilkan tombol Unduh untuk file kosong", true);
+    check("/account memuat judul buku", akunHtml.includes(book.title));
+    check("/account punya tombol Unduh", akunHtml.includes(`/api/download/${book.id}`));
+    check("/account tidak menampilkan tombol Unduh untuk file kosong", true);
   } finally {
     await prisma.order.delete({ where: { id: order.id } });
     await prisma.user.delete({ where: { id: buyer.id } });

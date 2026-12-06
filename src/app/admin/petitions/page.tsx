@@ -18,7 +18,7 @@ import { formatSignatureCount } from "@/lib/number-format";
 import type { Prisma } from "../../../../prisma/generated/prisma/client";
 
 /**
- * `/admin/petisi` — moderasi petisi buatan user.
+ * `/admin/petitions` — moderasi petisi buatan user.
  *
  * Route KHUSUS, bukan entitas CRUD generik (`/admin/[entity]`), karena:
  *  - alurnya berbasis status (setujui / tarik / hapus / pulihkan), sedangkan
@@ -69,7 +69,7 @@ async function AdminPetitionsContent({
   // <Suspense> milik layout admin, dan lemparan di dalam boundary itu
   // menghasilkan HTTP 200 dengan shell kosong.
   const admin = await requireAdmin();
-  if (!admin) redirect("/login?callbackUrl=/admin/petisi");
+  if (!admin) redirect("/login?callbackUrl=/admin/petitions");
 
   const sp = await searchParams;
   const status = petitionStatusFromSlug(sp.status);
@@ -137,7 +137,7 @@ async function AdminPetitionsContent({
     if (slug) params.set("status", slug);
     if (q) params.set("q", q);
     const qs = params.toString();
-    return qs ? `/admin/petisi?${qs}` : "/admin/petisi";
+    return qs ? `/admin/petitions?${qs}` : "/admin/petitions";
   }
 
   return (
@@ -273,7 +273,7 @@ async function AdminPetitionsContent({
                   />
                   {petition.status === "PUBLISHED" ? (
                     <Link
-                      href={`/petisi/${petition.slug}`}
+                      href={`/petitions/${petition.slug}`}
                       target="_blank"
                       className="inline-flex min-h-8 items-center rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
                     >
@@ -288,7 +288,7 @@ async function AdminPetitionsContent({
       )}
 
       <Pagination
-        basePath="/admin/petisi"
+        basePath="/admin/petitions"
         page={page}
         perPage={perPage}
         total={total}

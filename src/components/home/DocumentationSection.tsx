@@ -38,7 +38,7 @@ export function findDocs(skip: number, take: number) {
 
 /**
  * Daftar dokumentasi sebagai grid kartu ringkas (pola blog). Tiap kartu
- * menautkan ke halaman detailnya `/dokumentasi/<slug>`. 5 kartu pertama
+ * menautkan ke halaman detailnya `/documentation/<slug>`. 5 kartu pertama
  * dirender (dan di-cache) server, sisanya dimuat per 5 saat di-scroll.
  */
 export default async function DocumentationSection() {
@@ -90,7 +90,7 @@ export function DocumentationCard({ doc }: { doc: DocRow }) {
   }
   return (
     <Link
-      href={`/dokumentasi/${doc.slug}`}
+      href={`/documentation/${doc.slug}`}
       className="group flex flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white transition hover:border-neutral-300"
     >
       <div className="relative flex h-44 items-center justify-center bg-[#3d2b2e]">

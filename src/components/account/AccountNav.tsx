@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 
 const MENU = [
-  { href: "/akun", label: "Pustaka Saya" },
-  { href: "/akun/orders", label: "Riwayat Order" },
-  { href: "/akun/petisi", label: "Petisi Saya" },
-  { href: "/akun/profil", label: "Profil" },
+  { href: "/account", label: "Pustaka Saya" },
+  { href: "/account/orders", label: "Riwayat Order" },
+  { href: "/account/petitions", label: "Petisi Saya" },
+  { href: "/account/profile", label: "Profil" },
 ];
 
 export default function AccountNav({
@@ -33,8 +33,8 @@ export default function AccountNav({
         <nav className="-mx-1 flex w-full items-center gap-2 overflow-x-auto px-1 pb-1 sm:w-auto sm:flex-wrap sm:overflow-x-visible sm:pb-0">
           {MENU.map((item) => {
             const active =
-              item.href === "/akun"
-                ? pathname === "/akun"
+              item.href === "/account"
+                ? pathname === "/account"
                 : pathname.startsWith(item.href);
             return (
               <Link

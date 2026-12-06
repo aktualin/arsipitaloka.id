@@ -16,7 +16,7 @@ import { buildPrivateMetadata } from "@/lib/seo";
 export const metadata = buildPrivateMetadata({
   title: "Keranjang",
   description: "Keranjang belanja buku Arsip Pitaloka Anda.",
-  path: "/keranjang",
+  path: "/cart",
 });
 
 function formatIdr(n: number): string {
@@ -85,7 +85,7 @@ async function CartPageContent() {
             Jelajahi katalog dan tambahkan buku ke keranjang.
           </p>
           <Link
-            href="/buku"
+            href="/books"
             className="mt-4 inline-block rounded-full bg-maroon-dark px-5 py-2 text-sm font-medium text-white"
           >
             Lihat Katalog
@@ -97,7 +97,7 @@ async function CartPageContent() {
           <ul className="space-y-4">
             {cart.map((entry) => {
               const { book } = entry;
-              const href = `/buku/e-book/${book.slug}`;
+              const href = `/books/e-book/${book.slug}`;
               const owned = ownedIds.has(book.id);
               return (
                 <li
@@ -133,7 +133,7 @@ async function CartPageContent() {
                       <p className="mt-1 text-xs text-neutral-600">
                         Sudah Anda miliki — tidak bisa dibeli lagi, akan dilewati
                         saat checkout.{" "}
-                        <Link href="/akun" className="underline">
+                        <Link href="/account" className="underline">
                           Buka Pustaka Saya
                         </Link>
                       </p>

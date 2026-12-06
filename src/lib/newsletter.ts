@@ -220,7 +220,7 @@ export function buildContentBroadcast(
       eyebrow: "E-Book Baru",
       title: record.title,
       excerpt: stripHtml(record.excerpt ?? record.description).slice(0, 320),
-      path: `/buku/${BOOK_TAB_SLUG}/${record.slug}`,
+      path: `/books/${BOOK_TAB_SLUG}/${record.slug}`,
       ctaLabel: "Lihat buku",
       coverUrl: absoluteMediaUrl(record.coverUrl),
     };
@@ -238,7 +238,7 @@ export function buildContentBroadcast(
       eyebrow: label,
       title: record.title,
       excerpt: stripHtml(record.excerpt).slice(0, 320),
-      path: `/artikel/${record.slug}`,
+      path: `/articles/${record.slug}`,
       ctaLabel: "Baca artikel",
       coverUrl: absoluteMediaUrl(record.coverUrl),
     };
@@ -250,7 +250,7 @@ export function buildContentBroadcast(
       eyebrow: "Petisi Baru",
       title: record.title,
       excerpt: stripHtml(record.excerpt).slice(0, 320),
-      path: `/petisi/${record.slug}`,
+      path: `/petitions/${record.slug}`,
       ctaLabel: "Dukung petisi ini",
       coverUrl: absoluteMediaUrl(record.coverUrl),
     };
@@ -262,7 +262,7 @@ export function buildContentBroadcast(
       eyebrow: "Dokumentasi Baru",
       title: record.title,
       excerpt: stripHtml(record.lead).slice(0, 320),
-      path: `/dokumentasi/${record.slug}`,
+      path: `/documentation/${record.slug}`,
       ctaLabel: "Lihat dokumentasi",
       coverUrl: absoluteMediaUrl(record.photoUrl ?? record.coverUrl),
     };
@@ -277,7 +277,7 @@ export type BroadcastInput = {
   eyebrow: string;
   title: string;
   excerpt?: string | null;
-  /** Path relatif di situs, mis. "/artikel/judul-artikel". */
+  /** Path relatif di situs, mis. "/articles/judul-artikel". */
   path: string;
   ctaLabel?: string;
   coverUrl?: string | null;

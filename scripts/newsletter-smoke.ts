@@ -115,7 +115,7 @@ async function runChecks() {
       title: "Template email Arsip Pitaloka",
       excerpt:
         "Ini email uji coba. Kalau tampilan di kotak masuk Anda rapi, berarti template dan konfigurasi SMTP sudah benar.",
-      url: "https://arsippitaloka.com/buku",
+      url: "https://arsippitaloka.com/books",
       ctaLabel: "Buka katalog",
     });
 
@@ -147,7 +147,7 @@ async function runChecks() {
     title: "Kabar terbaru dari Arsip Pitaloka",
     excerpt:
       "Kalau email ini masuk, berarti pengumuman otomatis ke daftar pelanggan berjalan.",
-    path: "/buku",
+    path: "/books",
     ctaLabel: "Lihat katalog",
   });
   console.log("Broadcast:", broadcast);

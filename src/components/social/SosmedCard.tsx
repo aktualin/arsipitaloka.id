@@ -4,7 +4,7 @@ import type { findSocialPosts } from "@/components/social/SocialMediaCatalog";
 
 type Row = Awaited<ReturnType<typeof findSocialPosts>>[number];
 
-/** Kartu `/sosmed`: baris `SocialMedia` + relasi → `SocialCard`. */
+/** Kartu `/social`: baris `SocialMedia` + relasi → `SocialCard`. */
 export default function SosmedCard({ row: p }: { row: Row }) {
   const post: SocialPostData = {
     id: p.id, title: p.title, platform: p.platform, videoId: p.videoId,

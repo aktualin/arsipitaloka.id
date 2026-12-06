@@ -149,9 +149,9 @@ export async function createSnapTransaction(
       phone: input.customer?.phone || undefined,
     },
     callbacks: {
-      finish: input.finishUrl || `${baseUrl()}/akun/orders`,
-      cancel: input.cancelUrl || input.finishUrl || `${baseUrl()}/keranjang`,
-      error: input.errorUrl || input.finishUrl || `${baseUrl()}/keranjang`,
+      finish: input.finishUrl || `${baseUrl()}/account/orders`,
+      cancel: input.cancelUrl || input.finishUrl || `${baseUrl()}/cart`,
+      error: input.errorUrl || input.finishUrl || `${baseUrl()}/cart`,
     },
   };
 

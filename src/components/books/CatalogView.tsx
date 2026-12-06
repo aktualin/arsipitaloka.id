@@ -29,13 +29,13 @@ import {
  * Tampilan katalog buku bergaya marketplace.
  *
  * Dipakai bersama oleh:
- * - `/buku`                     → semua buku
- * - `/buku/<slug-tab>`          → katalog per tab
- * - `/buku/kategori/<slug>`     → katalog per kategori
+ * - `/books`                     → semua buku
+ * - `/books/<slug-tab>`          → katalog per tab
+ * - `/books/category/<slug>`     → katalog per kategori
  *
  * Aturan URL:
- * - Tab & kategori memakai PATH (`/buku/berita-terkini`,
- *   `/buku/kategori/biografi`).
+ * - Tab & kategori memakai PATH (`/books/berita-terkini`,
+ *   `/books/category/biografi`).
  * - Pencarian, urutan, dan filter lain memakai query string
  *   (`?q=`, `?sort=`, `?bahasa=`, `?hargaMin=`, `?hargaMax=`, `?rating=`,
  *   `?gratis=1`) supaya bisa ikut dibawa saat paginate.
@@ -179,10 +179,10 @@ export default async function CatalogView({
 
   // Path aktif dipakai sebagai basis link paginasi & filter.
   const basePath = activeCategory
-    ? `/buku/kategori/${activeCategory.slug}`
+    ? `/books/category/${activeCategory.slug}`
     : activeTab
-      ? `/buku/${activeTab.slug}`
-      : "/buku";
+      ? `/books/${activeTab.slug}`
+      : "/books";
 
   // Parameter query yang ikut dibawa di semua link (filter tidak boleh hilang).
   const linkParams = cleanParams(
@@ -210,10 +210,10 @@ export default async function CatalogView({
     : "Menampilkan semua buku";
 
   // "Semua kategori" tetap di tab aktif; "Semua tab" tetap di kategori aktif.
-  const allCategoriesPath = activeTab ? `/buku/${activeTab.slug}` : "/buku";
+  const allCategoriesPath = activeTab ? `/books/${activeTab.slug}` : "/books";
   const allTabsPath = activeCategory
-    ? `/buku/kategori/${activeCategory.slug}`
-    : "/buku";
+    ? `/books/category/${activeCategory.slug}`
+    : "/books";
 
   const sidebar = (
     <FilterSidebar
@@ -257,7 +257,7 @@ export default async function CatalogView({
           </p>
           <SearchBar
             className="mt-3 max-w-lg sm:max-w-xl"
-            basePath="/buku"
+            basePath="/books"
             defaultValue={filters.q}
             placeholder="Cari judul, penulis, atau deskripsi buku…"
           />

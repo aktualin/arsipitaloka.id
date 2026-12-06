@@ -2,8 +2,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 
 /**
- * JSON-LD untuk halaman katalog (`/buku`, `/buku/<tab>`,
- * `/buku/kategori/<slug>`).
+ * JSON-LD untuk halaman katalog (`/books`, `/books/<tab>`,
+ * `/books/category/<slug>`).
  *
  * Setiap halaman katalog menghasilkan tiga skema:
  * - `CollectionPage` — halaman kanal/kategori itu sendiri,
@@ -37,7 +37,7 @@ export default function CatalogJsonLd({
   name: string;
   /** Deskripsi singkat halaman. */
   description: string;
-  /** Path kanonik tanpa query string, mis. "/buku/e-book". */
+  /** Path kanonik tanpa query string, mis. "/books/e-book". */
   path: string;
   /** Jejak breadcrumb halaman ini. */
   breadcrumbs?: CatalogBreadcrumb[];

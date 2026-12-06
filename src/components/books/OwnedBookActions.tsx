@@ -50,7 +50,7 @@ export default function OwnedBookActions({
           </a>
         ) : null}
         <Link
-          href="/akun"
+          href="/account"
           className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-maroon-dark px-3 text-xs font-medium text-maroon-dark"
         >
           <Library size={14} className="shrink-0" />

@@ -49,7 +49,7 @@ export async function generateMetadata({
  *
  * Artikel yang belum dipublikasikan tidak boleh diindeks. Halaman
  * pratinjau (`?preview=1`) juga `noindex` supaya tidak jadi URL duplikat —
- * canonical tetap `/artikel/<slug>` tanpa query string.
+ * canonical tetap `/articles/<slug>` tanpa query string.
  */
 async function buildArticleMetadata(
   { slug }: { slug: string },
@@ -75,7 +75,7 @@ async function buildArticleMetadata(
     return buildMetadata({
       title: "Artikel tidak ditemukan",
       description: "Artikel yang Anda cari tidak tersedia.",
-      path: `/artikel/${slug}`,
+      path: `/articles/${slug}`,
       noIndex: true,
     });
   }
@@ -85,7 +85,7 @@ async function buildArticleMetadata(
   return buildMetadata({
     title: article.title,
     description: articleDescription(article),
-    path: `/artikel/${article.slug}`,
+    path: `/articles/${article.slug}`,
     image: article.coverUrl,
     type: "article",
     publishedTime: article.publishedAt,
@@ -98,7 +98,7 @@ async function buildArticleMetadata(
 }
 
 /**
- * `/artikel/<slug>` — halaman baca artikel (berita/blog/UMKM), pola blog.
+ * `/articles/<slug>` — halaman baca artikel (berita/blog/UMKM), pola blog.
  *
  * Query `?preview=1` membuka mode pratinjau: konten yang belum tayang
  * hanya dirender untuk admin yang sudah login. Pengunjung biasa tetap
@@ -136,7 +136,7 @@ async function ArticleDetailContent({ params, searchParams }: Props) {
 
   const typeSlug = articleTypeSlug(article.type);
   const typeLabel = articleTypeLabel(article.type);
-  const articlePath = `/artikel/${article.slug}`;
+  const articlePath = `/articles/${article.slug}`;
 
   return (
     <>
@@ -156,7 +156,7 @@ async function ArticleDetailContent({ params, searchParams }: Props) {
         data={breadcrumbJsonLd([
           { name: "Beranda", path: "/" },
           { name: "News & Views", path: "/news-and-views" },
-          { name: typeLabel, path: `/buku/${typeSlug}` },
+          { name: typeLabel, path: `/books/${typeSlug}` },
           { name: article.title, path: articlePath },
         ])}
       />

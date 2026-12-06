@@ -22,8 +22,8 @@ const RATING_OPTIONS = [4.5, 4, 3.5, 3, 2];
 /**
  * Sidebar filter katalog (gaya marketplace).
  *
- * - Kategori & tab tetap memakai PATH (`/buku/kategori/<slug>`,
- *   `/buku/<slug>`), sesuai aturan repo. Filter lain memakai query string.
+ * - Kategori & tab tetap memakai PATH (`/books/category/<slug>`,
+ *   `/books/<slug>`), sesuai aturan repo. Filter lain memakai query string.
  * - Setiap perubahan filter selalu mereset `page` ke 1.
  * - Filter lain yang sedang aktif tetap ikut di URL.
  */
@@ -100,7 +100,7 @@ export default function FilterSidebar({
         </h2>
         {hasFilter ? (
           <Link
-            href={buildMarketHref("/buku", {})}
+            href={buildMarketHref("/books", {})}
             className="text-xs font-medium text-maroon hover:underline"
           >
             Hapus semua
@@ -125,7 +125,7 @@ export default function FilterSidebar({
             <li key={category.slug}>
               <FacetLink
                 href={buildMarketHref(
-                  `/buku/kategori/${category.slug}`,
+                  `/books/category/${category.slug}`,
                   params,
                   { page: undefined },
                 )}
@@ -280,7 +280,7 @@ export default function FilterSidebar({
           {tabs.map((tab) => (
             <li key={tab.slug}>
               <FacetLink
-                href={buildMarketHref(`/buku/${tab.slug}`, params, { page: undefined })}
+                href={buildMarketHref(`/books/${tab.slug}`, params, { page: undefined })}
                 label={tab.name}
                 count={tab.count}
                 active={activeTabSlug === tab.slug}

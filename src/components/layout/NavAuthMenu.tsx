@@ -39,7 +39,7 @@ export default function NavAuthMenu() {
   }, []);
 
   if (user?.email) {
-    const href = user.role === "ADMIN" ? "/admin" : "/akun";
+    const href = user.role === "ADMIN" ? "/admin" : "/account";
     return (
       <div className="flex items-center gap-2">
         <Link

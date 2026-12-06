@@ -8,7 +8,7 @@ import { loadMoreSignatures } from "@/components/petition/load-more";
  * Daftar "Alasan menandatangani" — nama penanda tangan + komentarnya.
  *
  * Yang TIDAK pernah muncul di sini: gambar goresan tanda tangan dan alamat
- * email. Goresannya hanya terlihat di `/admin/petisi/<id>`.
+ * email. Goresannya hanya terlihat di `/admin/petitions/<id>`.
  *
  * Komentar adalah TEKS BIASA, bukan rich-text: dirender sebagai `{comment}`
  * sehingga React yang meng-escape-nya. Tidak boleh ada

@@ -42,7 +42,7 @@ export const DEFAULT_OG_IMAGE = "/images/og-default.jpg";
 /** Bahasa utama situs. */
 export const SITE_LOCALE = "id_ID";
 
-/** URL absolut dari path internal ("/buku" → "https://arsippitaloka.com/buku"). */
+/** URL absolut dari path internal ("/books" → "https://arsippitaloka.com/books"). */
 export function absoluteUrl(path: string): string {
   if (!path) return siteUrl();
   if (/^https?:\/\//i.test(path)) return path;
@@ -73,7 +73,7 @@ export type SeoOptions = {
   title: string;
   /** Deskripsi halaman (dipotong otomatis). */
   description?: string;
-  /** Path kanonik, mis. "/buku/e-book/ups". */
+  /** Path kanonik, mis. "/books/e-book/ups". */
   path?: string;
   /** Gambar OG (path internal atau URL absolut). */
   image?: string | null;
@@ -200,7 +200,7 @@ function toIso(value: Date | string): string {
 /** Satu butir breadcrumb. */
 export type BreadcrumbItem = {
   name: string;
-  /** Path internal ("/buku/e-book/ups"). */
+  /** Path internal ("/books/e-book/ups"). */
   path: string;
 };
 
@@ -268,7 +268,7 @@ export function websiteJsonLd(settings: Record<string, string>) {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${siteUrl()}/cari?q={search_term_string}`,
+        urlTemplate: `${siteUrl()}/search?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Eye, EyeOff, ShieldAlert, ShieldCheck } from "lucide-react";
-import { toggleSignatureComment } from "@/app/admin/petisi/actions";
+import { toggleSignatureComment } from "@/app/admin/petitions/actions";
 import { verifySignature } from "@/lib/petition-signature";
 
 /**

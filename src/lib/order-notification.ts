@@ -112,7 +112,7 @@ async function sendOrderConfirmation(
       total: Number(order.total.toString()),
       paymentMethod,
       paidAt: order.paidAt,
-      orderUrl: `${siteUrl()}/akun/orders/${order.id}`,
+      orderUrl: `${siteUrl()}/account/orders/${order.id}`,
       isFree,
     });
 

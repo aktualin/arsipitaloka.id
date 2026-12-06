@@ -210,7 +210,7 @@ export default function PetitionWizard({
     setStatus("sending");
     setError(null);
     try {
-      const res = await fetch("/api/petisi", {
+      const res = await fetch("/api/petitions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -240,7 +240,7 @@ export default function PetitionWizard({
       } catch {
         /* abaikan */
       }
-      router.push(json.redirectUrl ?? "/akun/petisi");
+      router.push(json.redirectUrl ?? "/account/petitions");
     } catch {
       setStatus("error");
       setError("Gagal mengirim petisi. Periksa koneksi.");
@@ -477,7 +477,7 @@ export default function PetitionWizard({
           </button>
         ) : (
           <a
-            href="/petisi"
+            href="/petitions"
             className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-neutral-500 transition hover:bg-neutral-100"
           >
             <ArrowLeft size={16} />

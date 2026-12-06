@@ -33,15 +33,15 @@ export function previewPathForEntity(
   switch (entityKey) {
     // Artikel (berita/blog/UMKM) → pola blog, satu URL untuk semua kanal.
     case "article":
-      return slug ? `/artikel/${slug}?${PREVIEW_QUERY}` : null;
+      return slug ? `/articles/${slug}?${PREVIEW_QUERY}` : null;
     // Semua buku adalah e-book — URL kanonik selalu di bawah tab e-book.
     case "book":
-      return slug ? `/buku/${BOOK_TAB_SLUG}/${slug}?${PREVIEW_QUERY}` : null;
+      return slug ? `/books/${BOOK_TAB_SLUG}/${slug}?${PREVIEW_QUERY}` : null;
     case "documentation":
-      return slug ? `/dokumentasi/${slug}?${PREVIEW_QUERY}` : null;
+      return slug ? `/documentation/${slug}?${PREVIEW_QUERY}` : null;
     // Video media sosial → halaman detail pakai id, bukan slug.
     case "social":
-      return id ? `/sosmed/${id}?${PREVIEW_QUERY}` : null;
+      return id ? `/social/${id}?${PREVIEW_QUERY}` : null;
     default:
       return null;
   }

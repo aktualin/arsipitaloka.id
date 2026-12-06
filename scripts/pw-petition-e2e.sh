@@ -31,7 +31,7 @@ fi
 
 APP_URL="${APP_URL:-http://localhost:3000}"
 
-if ! curl -sf -o /dev/null "$APP_URL/petisi"; then
+if ! curl -sf -o /dev/null "$APP_URL/petitions"; then
   echo "Dev server tidak merespons di $APP_URL — jalankan 'npm run dev' dulu." >&2
   exit 1
 fi

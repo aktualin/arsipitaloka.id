@@ -60,16 +60,16 @@ Teks mengikuti desain apa adanya, termasuk yang terlihat seperti salah tik: **"F
   `null` kalau `sid` tidak lagi sama dengan `activeSessionId` di DB, jadi
   perangkat lama otomatis logout pada request berikutnya. Logout
   (`signOut`) mengosongkan kolom itu; reset password (lewat route publik
-  maupun aksi admin) juga. Ganti password sendiri dari `/akun` sengaja
+  maupun aksi admin) juga. Ganti password sendiri dari `/account` sengaja
   **tidak** mengosongkannya, supaya sesi yang sedang dipakai tidak ikut mati.
 - `token.sessionExpiresAt` menyimpan batas mutlak sesi (30 hari dengan
   "Remember me", 1 hari tanpa) dan dipakai ulang saat JWT diterbitkan
   ulang, jadi sesi tidak bisa diperpanjang tanpa batas hanya karena aktif.
 - `SessionRefresh` (client) memanggil `/api/auth/session` tiap 60 detik di
-  shell `/admin`, `/akun`, dan `/petisi/buat`; sesi yang dicabut langsung
+  shell `/admin`, `/account`, dan `/petitions/new`; sesi yang dicabut langsung
   mengarahkan user ke `/login`.
-- Jalur API petisi ikut dijaga `src/proxy.ts`: `/api/petisi`,
-  `/api/petisi/:path*`, dan `/api/uploads` ada di `config.matcher` dan
+- Jalur API petisi ikut dijaga `src/proxy.ts`: `/api/petitions`,
+  `/api/petitions/:path*`, dan `/api/uploads` ada di `config.matcher` dan
   gerbang area akun. Tanpa sesi balasannya `401` JSON (bukan redirect HTML),
   jadi memanggil endpoint itu langsung lewat curl/Postman sama-sama
   tertutup; validasi tiap route handler tetap lapis kedua.
@@ -117,16 +117,16 @@ jenisnya:
 | Dokumentasi | `Documentation` | Pola blog |
 
 - `Book` **tidak punya** `tabId` lagi — semua buku adalah e-book
-  (`BOOK_TAB_SLUG = "e-book"`). URL detail tetap `/buku/e-book/<slug>`.
-- `Article` dibaca di `/artikel/<slug>` (`src/app/artikel/[slug]`), isinya
+  (`BOOK_TAB_SLUG = "e-book"`). URL detail tetap `/books/e-book/<slug>`.
+- `Article` dibaca di `/articles/<slug>` (`src/app/articles/[slug]`), isinya
   rich-text (Tiptap, `type: "richtext"` = editor seperti MS Word: heading,
   list, gambar, tautan, YouTube).
-- `/buku/<tab>` mengarahkan ke tampilan sesuai jenis kanal
-  (`src/app/buku/[tab]/page.tsx`): katalog buku, `ArticleCatalog`,
+- `/books/<tab>` mengarahkan ke tampilan sesuai jenis kanal
+  (`src/app/books/[tab]/page.tsx`): katalog buku, `ArticleCatalog`,
   `SocialMediaCatalog`/`TikTokCatalog`, atau redirect ke News & Views.
 - `SocialMedia.contentTabId` diganti `articleId` (relasi ke `Article`).
 - Buku **gratis** di kartu → tombol **Download** (`FreeDownloadButton`): klaim
-  via `/api/checkout` (jadi order PAID → tercatat di `/akun`), lalu buka
+  via `/api/checkout` (jadi order PAID → tercatat di `/account`), lalu buka
   `/api/read/<id>` di tab baru (PDF/gambar preview inline; format lain terunduh).
   Buku berbayar → Keranjang + Beli.
 - Admin generik: tambah/ubah dibuka sebagai **halaman tersendiri**
@@ -305,7 +305,7 @@ Berkas seed:
 
 ## Kontak / SMTP
 
-Formulir kontak di `/kontak` (`ContactForm` → `POST /api/contact` →
+Formulir kontak di `/contact` (`ContactForm` → `POST /api/contact` →
 `src/lib/smtp.ts`, pakai `nodemailer`). Bisa di-on/off + dikonfigurasi dari
 `/admin/profile` grup **"Kontak / SMTP"** (host/port/user/pass/from/to),
 fallback ke env `SMTP_*`. Password SMTP bertipe `secret` (tidak pernah ke
@@ -428,14 +428,14 @@ SMOKE_USE_OVERRIDE=1 npx tsx scripts/newsletter-smoke.ts   # pakai sink lokal
 ## Dua area terpisah: admin vs pembeli
 
 - **Area admin (`/admin`)** — back-office untuk mengelola konten: buku, kategori, tab konten, dokumentasi, TikTok, order, user, dan profil perusahaan. Guard: `src/proxy.ts` (lapis 1, JWT) + `requireAdmin()` (lapis 2, cek role ke DB).
-- **Area pembeli (`/akun`)** — untuk user yang login biasa: Pustaka Saya (buku yang sudah dibeli), Riwayat Order, dan Profil. Guard: `src/proxy.ts` mensyaratkan sesi (role apa pun), `requireUser()` memverifikasi user masih aktif.
-- Setelah sign-in, pembeli diarahkan ke `/akun` dan admin ke `/admin`
+- **Area pembeli (`/account`)** — untuk user yang login biasa: Pustaka Saya (buku yang sudah dibeli), Riwayat Order, dan Profil. Guard: `src/proxy.ts` mensyaratkan sesi (role apa pun), `requireUser()` memverifikasi user masih aktif.
+- Setelah sign-in, pembeli diarahkan ke `/account` dan admin ke `/admin`
   (`src/components/auth/LoginForm.tsx`), kecuali ada `?callbackUrl=` eksplisit.
 
 ### Guard area privat: jangan melempar error di dalam `<Suspense>`
 
 Layout admin (`src/app/admin/layout.tsx`) dan layout pembeli
-(`src/app/akun/layout.tsx`) membungkus seluruh shell + guard di dalam
+(`src/app/account/layout.tsx`) membungkus seluruh shell + guard di dalam
 `<Suspense>` (wajib, karena `cacheComponents` aktif dan guard membaca cookie).
 
 **Di dalam boundary itu jangan pernah melempar error** — bukan `notFound()`,
@@ -457,7 +457,7 @@ yang membedakan empat kondisi:
 | Status | Arti | Tindakan |
 | --- | --- | --- |
 | `anonymous` | tidak ada sesi | `redirect("/login?callbackUrl=/admin")` |
-| `forbidden` | user ada, role bukan ADMIN | `redirect("/akun")` |
+| `forbidden` | user ada, role bukan ADMIN | `redirect("/account")` |
 | `stale` | sesi menunjuk user yang sudah tidak ada di DB (mis. setelah `db:reset`) | `redirect("/login")` — **tanpa** `callbackUrl`, supaya tidak berputar antara `/login` dan `/admin` |
 | `admin` | user ada, role ADMIN | render shell admin |
 
@@ -490,7 +490,7 @@ aturan ini; `canAccessBook()` memakainya untuk `/api/read` dan `/api/download`.
 Dua aturan yang ditegakkan **di server** (bukan hanya di UI):
 
 1. **Buku yang sudah dibeli tidak bisa dibeli lagi.**
-   - `POST /api/checkout` → `alreadyOwned: true` + arahkan ke `/akun`.
+   - `POST /api/checkout` → `alreadyOwned: true` + arahkan ke `/account`.
    - `POST /api/cart` → status `owned` (ditolak, tidak ditambahkan).
    - `POST /api/cart/checkout` → item yang sudah dimiliki dibuang dari
      keranjang dan dilewati.
@@ -527,15 +527,15 @@ URL katalog memakai **path**, bukan query string, dan detail buku hidup
 
 | URL | Isi |
 | --- | --- |
-| `/buku` | katalog semua buku |
-| `/buku/<slug-tab>` | katalog per tab (mis. `/buku/berita-terkini`) |
-| `/buku/kategori/<slug>` | katalog per kategori (mis. `/buku/kategori/biografi`) |
-| `/buku/<slug-tab>/<slug-buku>` | detail buku (metadata lengkap, tombol Baca/Unduh bila pemili, CTA Beli bila belum login) |
+| `/books` | katalog semua buku |
+| `/books/<slug-tab>` | katalog per tab (mis. `/books/berita-terkini`) |
+| `/books/category/<slug>` | katalog per kategori (mis. `/books/category/biografi`) |
+| `/books/<slug-tab>/<slug-buku>` | detail buku (metadata lengkap, tombol Baca/Unduh bila pemili, CTA Beli bila belum login) |
 
-Route: `src/app/buku/[tab]/page.tsx` (katalog tab),
-`src/app/buku/[tab]/[slug]/page.tsx` (detail buku),
-`src/app/buku/kategori/[slug]/page.tsx` (katalog kategori).
-Kategori memakai prefiks `/buku/kategori/` karena ada tab dan kategori yang
+Route: `src/app/books/[tab]/page.tsx` (katalog tab),
+`src/app/books/[tab]/[slug]/page.tsx` (detail buku),
+`src/app/books/category/[slug]/page.tsx` (katalog kategori).
+Kategori memakai prefiks `/books/category/` karena ada tab dan kategori yang
 namanya sama ("blog", "e-book").
 
 Tampilan katalog dipakai bersama oleh ketiga route lewat
@@ -544,15 +544,15 @@ dipindah ke `src/components/books/BookDetailView.tsx`. Paginasi tetap memakai
 query `?page=` & `?per=` (aturan pagination proyek).
 
 Tautan kartu buku selalu menyertakan tabnya — `BookCard` memakai field
-`tabSlug` (opsional) untuk membentuk `/buku/<tab>/<slug>`; kalau `tabSlug`
-kosong, jatuh ke `/buku/<slug>`.
+`tabSlug` (opsional) untuk membentuk `/books/<tab>/<slug>`; kalau `tabSlug`
+kosong, jatuh ke `/books/<slug>`.
 
 URL lama ditangani:
 
-- `/buku?tab=…` dan `/buku?kategori=…` → di-redirect (307) oleh
+- `/books?tab=…` dan `/books?kategori=…` → di-redirect (307) oleh
   `src/proxy.ts` ke path barunya (query `page`/`per` tetap dibawa).
-- `/buku/<slug-buku>` (detail buku versi lama) → pengalihan dari sisi klien
-  (`src/components/books/RedirectTo.tsx`) ke `/buku/<tab>/<slug-buku>`.
+- `/books/<slug-buku>` (detail buku versi lama) → pengalihan dari sisi klien
+  (`src/components/books/RedirectTo.tsx`) ke `/books/<tab>/<slug-buku>`.
   **`redirect()` server tidak bisa dipakai di sini** karena halamannya sudah
   mulai di-stream (dynamic API dibaca di dalam Suspense) — hasilnya 404,
   bukan 307.
@@ -563,7 +563,7 @@ URL lama ditangani:
   **Kategori** (`/admin/category`); buku diberi tab lewat field "Tab Konten"
   di `/admin/book`.
 - Kartu kategori di beranda dan tautan "Browse" di footer menuju katalog
-  (`/buku/kategori/<slug>` / `/buku/<slug-tab>`).
+  (`/books/category/<slug>` / `/books/<slug-tab>`).
 - Facet "Kategori" & "Tab Konten" di sidebar menghitung **buku + video**:
   - Buku ikut masuk kategori kalau `Book.category` cocok atau slug tabnya
     sama dengan slug kategori (mis. kategori "e-book" ikut berisi isi tab
@@ -577,9 +577,9 @@ URL lama ditangani:
     hitungan facet — ia hanya memunculkan video sebagai section "Video
     terkait" di halaman katalog & detail buku.
 - Dua kategori punya tampilan sendiri (bukan katalog buku):
-  `/buku/kategori/social-media` → `SocialMediaCatalog`, dan
-  `/buku/kategori/viral-for-justice` → `TikTokCatalog` (curate video TikTok).
-- Overlay nav di `Hero.tsx` memakai href aktif: Home `/`, Books `/buku`,
+  `/books/category/social-media` → `SocialMediaCatalog`, dan
+  `/books/category/viral-for-justice` → `TikTokCatalog` (curate video TikTok).
+- Overlay nav di `Hero.tsx` memakai href aktif: Home `/`, Books `/books`,
   About `/about`, News & Views `/news-and-views`, Sign In `/login`,
   Join Us `/register`. Yang berubah hanya `href` — render gambar tidak
   disentuh.
@@ -599,10 +599,10 @@ tayang, lewat halaman publiknya + `?preview=1`:
 
 | Entitas | URL pratinjau |
 | --- | --- |
-| Artikel (berita/blog/UMKM) | `/artikel/<slug>?preview=1` |
-| Buku (semua e-book) | `/buku/e-book/<slug>?preview=1` |
-| Dokumentasi | `/dokumentasi/<slug>?preview=1` |
-| Video media sosial | `/sosmed/<id>?preview=1` |
+| Artikel (berita/blog/UMKM) | `/articles/<slug>?preview=1` |
+| Buku (semua e-book) | `/books/e-book/<slug>?preview=1` |
+| Dokumentasi | `/documentation/<slug>?preview=1` |
+| Video media sosial | `/social/<id>?preview=1` |
 
 - **Gerbang admin di server.** Isi yang belum tayang (`Article.published`,
   `Documentation.published`, `SocialMedia.published` = false) tetap 404 untuk
@@ -656,7 +656,7 @@ Host/url dasar situs diambil dari `src/lib/site-url.ts` (`siteUrl()`): urutan
   dari Snap. Midtrans mengarahkan pembeli kembali ke sini dan menambah query
   param status. Query param **tidak dipercaya**: status diverifikasi ulang ke
   API Midtrans (server key), lalu order diarahkan ke
-  `/akun/orders/<id>?pembayaran=berhasil|menunggu|gagal`. Kalau Midtrans tidak
+  `/account/orders/<id>?pembayaran=berhasil|menunggu|gagal`. Kalau Midtrans tidak
   bisa dihubungi, order dibiarkan `PENDING` (webhook yang menutupinya).
 - `POST /api/webhook/midtrans` — **notifikasi server-to-server**. Body resmi
   Midtrans (JSON) berisi `order_id`, `status_code`, `gross_amount` (bertitik,
@@ -670,7 +670,7 @@ Host/url dasar situs diambil dari `src/lib/site-url.ts` (`siteUrl()`): urutan
   `status_code` 200 **dan** `fraud_status` = `accept` — kalau `fraud_status`
   lain (`challenge`/`reject`), order dibiarkan `PENDING`.
 - `GET /api/payment/status/[orderId]` — cek status ke Midtrans (dipakai
-  polling di `/akun/orders/[id]`). Order hanya boleh dicek pemiliknya atau admin.
+  polling di `/account/orders/[id]`). Order hanya boleh dicek pemiliknya atau admin.
 
 ### URL webhook
 
@@ -751,7 +751,7 @@ npm run test:midtrans:browser  # jalankan browser: daftar → login → Beli →
 
 `scripts/pw-payment-sim.mjs` menjalankan alur pembeli sungguhan di Chromium:
 daftar akun → login → buka buku berbayar → klik **Beli** → halaman pembayaran
-terbuka → bayar → kembali ke `/akun/orders/<id>?pembayaran=berhasil` (banner
+terbuka → bayar → kembali ke `/account/orders/<id>?pembayaran=berhasil` (banner
 "Pembayaran berhasil diterima", status Lunas) → buku ada di Pustaka Saya.
 Screenshot disimpan ke `/tmp/pitaloka-assets/pw-*.png`.
 
@@ -777,19 +777,19 @@ CRUD admin biasa.
 
 | Route | Isi |
 | --- | --- |
-| `/petisi` | Daftar petisi tayang: filter topik, cari, urut, paginasi 12/24/48 |
-| `/petisi/buat` | Wizard pembuatan 7 langkah (wajib login) |
-| `/petisi/<slug>` | Halaman petisi: putih, **tanpa navbar**, header & footer mini |
-| `/akun/petisi` | "Petisi Saya" — status + catatan admin |
-| `/admin/petisi` | Moderasi: tab Menunggu Tinjauan / Tayang / Dihapus |
-| `/admin/petisi/<id>` | Ubah petisi (editor MS Word) + tabel tanda tangan |
-| `POST /api/petisi` | Buat petisi (status selalu `ON_REVIEW`) |
-| `POST /api/petisi/<slug>/sign` | Tanda tangan |
+| `/petitions` | Daftar petisi tayang: filter topik, cari, urut, paginasi 12/24/48 |
+| `/petitions/new` | Wizard pembuatan 7 langkah (wajib login) |
+| `/petitions/<slug>` | Halaman petisi: putih, **tanpa navbar**, header & footer mini |
+| `/account/petitions` | "Petisi Saya" — status + catatan admin |
+| `/admin/petitions` | Moderasi: tab Menunggu Tinjauan / Tayang / Dihapus |
+| `/admin/petitions/<id>` | Ubah petisi (editor MS Word) + tabel tanda tangan |
+| `POST /api/petitions` | Buat petisi (status selalu `ON_REVIEW`) |
+| `POST /api/petitions/<slug>/sign` | Tanda tangan |
 | `POST /api/uploads` | Unggah gambar/audio user → Supabase Storage |
 
 ### Wizard pembuatan (7 langkah)
 
-`/petisi/buat` merender `src/components/petition/PetitionWizard.tsx`, bukan
+`/petitions/new` merender `src/components/petition/PetitionWizard.tsx`, bukan
 satu form panjang: satu langkah per layar, dan **semua field hidup di satu
 state** supaya mundur-maju tidak menghapus isian.
 
@@ -807,7 +807,7 @@ state** supaya mundur-maju tidak menghapus isian.
 
 `src/components/petition/PetitionShare.tsx` (client) menyediakan WhatsApp,
 Telegram, Facebook, X, LinkedIn, email, dan tombol **Salin link** berikon.
-Komponen ini **hanya dirender untuk petisi `PUBLISHED`**: di `/petisi/<slug>`
+Komponen ini **hanya dirender untuk petisi `PUBLISHED`**: di `/petitions/<slug>`
 (halaman itu sendiri 404 sebelum disetujui) dan di kartu "Petisi Saya".
 URL lengkap baru ditempel setelah mount (`useEffect`) supaya markup server
 dan render klien pertama identik; tombol salin punya fallback
@@ -818,7 +818,7 @@ dan render klien pertama identik; tombol salin punya fallback
 `PetitionStatus` = `ON_REVIEW` | `PUBLISHED` | `DELETED` (soft delete,
 bisa dipulihkan). Petisi baru **selalu** `ON_REVIEW`.
 
-`/petisi/<slug>` **wajib membalas HTTP 404 sungguhan** untuk petisi yang
+`/petitions/<slug>` **wajib membalas HTTP 404 sungguhan** untuk petisi yang
 belum tayang. Supaya itu terjadi, pencarian barisnya ada di **luar**
 `<Suspense>` lewat `getPublishedPetition()` yang ber-`"use cache"`, dan
 route-nya mengekspor **`export const instant = false`**.
@@ -826,13 +826,13 @@ route-nya mengekspor **`export const instant = false`**.
 Itu satu-satunya pengecualian dari larangan `instant = false` di dokumen ini.
 Alasannya: membaca `params` di luar boundary memblokir prerender, sedangkan
 memindahkannya ke dalam boundary membuat `notFound()` menghasilkan **status
-200** dengan halaman 404 (persis seperti `/artikel/<slug>`). Kalau nanti ada
+200** dengan halaman 404 (persis seperti `/articles/<slug>`). Kalau nanti ada
 yang memindahkan lookup itu ke dalam `<Suspense>`, 404-nya diam-diam berubah
 jadi 200.
 
 Konsekuensinya: **petisi tidak punya `?preview=1`**. Mode pratinjau butuh
 `auth()` di luar boundary dan akan merusak 404 di atas. Admin melihat hasil
-akhir di `/admin/petisi/<id>`, yang merender sanitizer & komponen yang sama.
+akhir di `/admin/petitions/<id>`, yang merender sanitizer & komponen yang sama.
 
 ### Tanda tangan
 
@@ -852,7 +852,7 @@ akhir di `/admin/petisi/<id>`, yang merender sanitizer & komponen yang sama.
   `signatureImage` menyimpan URL-nya, bukan data URL. Folder bisa diubah
   lewat `SUPABASE_S3_SIGNATURE_PREFIX` (default `signature`). Catatan: bucket
   `arsippitaloka` baca-publik, jadi URL goresan tidak rahasia — tapi halaman
-  publik tetap tidak menampilkan goresan, hanya `/admin/petisi/<id>`.
+  publik tetap tidak menampilkan goresan, hanya `/admin/petitions/<id>`.
 - Komentar maks **150 grafem** (`Intl.Segmenter`, emoji dihitung 1).
   **Jangan pakai `maxLength` pada `<textarea>`** — atribut itu menghitung
   unit UTF-16 dan memotong emoji di tengah surrogate pair.
@@ -891,16 +891,16 @@ Helper URL publik dipisah ke `src/lib/storage/public-url.ts` supaya
 
 ### Cache & invalidasi
 
-- **`/petisi/<slug>` TIDAK di-cache.** Dulu `getPublishedPetition()` memakai
+- **`/petitions/<slug>` TIDAK di-cache.** Dulu `getPublishedPetition()` memakai
   `"use cache"` + `cacheTag("petisi")`, dan akibatnya: begitu ada pengunjung
   membuka slug yang belum tayang, hasil "tidak ditemukan" ikut tersimpan —
   setelah admin menyetujui, halaman publiknya **tetap 404** padahal status di
   admin sudah Tayang. Route-nya memang sudah blocking (`instant = false`),
   jadi satu query ber-indeks per permintaan adalah harga yang murah untuk
   status tayang yang selalu benar. Jangan tambahkan `"use cache"` di situ.
-- Daftar `/petisi` dan sitemap tetap memakai tag `"petisi"`.
-- **Server action** (`src/app/admin/petisi/actions.ts`) memakai `updateTag("petisi")`.
-- **Route handler** (`/api/petisi`, `/sign`) **harus** memakai
+- Daftar `/petitions` dan sitemap tetap memakai tag `"petisi"`.
+- **Server action** (`src/app/admin/petitions/actions.ts`) memakai `updateTag("petisi")`.
+- **Route handler** (`/api/petitions`, `/sign`) **harus** memakai
   `revalidateTag("petisi", { expire: 0 })` — `updateTag()` hanya sah di
   Server Action dan melempar error di route handler.
 - Sanitasi isi petisi dilakukan **di dalam** `getPublishedPetition()`:
@@ -916,15 +916,15 @@ Helper URL publik dipisah ke `src/lib/storage/public-url.ts` supaya
 ### Hal lain yang mudah terlewat
 
 - **`"petisi"` wajib ada di `ADMIN_PAGES` (`src/proxy.ts`)** — route admin
-  petisi bukan entitas CRUD generik, jadi tanpa entri itu `/admin/petisi`
+  petisi bukan entitas CRUD generik, jadi tanpa entri itu `/admin/petitions`
   di-redirect 307 ke `/admin`.
-- `/petisi/buat` masuk `config.matcher` dan diperlakukan sebagai area akun.
+- `/petitions/new` masuk `config.matcher` dan diperlakukan sebagai area akun.
 - `childActive()` di `AdminNav.tsx` kini membandingkan `platform`, `type`,
   **dan** `status` (`CHILD_PARAMS`). Sebelumnya hanya `platform`, sehingga
   tiga anak menu grup "Konten" menyala bersamaan.
 - Ikon menu admin diambil dari map **tertutup** `ICONS` di `AdminNav.tsx` —
   nama yang tidak terdaftar merender menu tanpa ikon, tanpa error.
-- Petisi **tidak** masuk `SITE_TABS` (itu khusus kanal `/buku/<tab>`).
+- Petisi **tidak** masuk `SITE_TABS` (itu khusus kanal `/books/<tab>`).
 - Topik petisi = daftar statis `src/lib/petition-topics.ts`. Nilai dari form
   selalu dilewatkan `normalizePetitionTopic()` sebelum disimpan.
 - `pruneEmpty()` tidak dipakai di jalur petisi; `savePetition()` menulis
@@ -988,11 +988,38 @@ klik menunggu teks flash-nya muncul, bukan timer tetap.
 dengan slug yang **belum pernah diambil**, supaya yang diukur adalah aturan
 visibilitas, bukan perilaku cache. Tiga pemeriksaan terakhirnya menguji
 **satu akun = satu perangkat**: login kedua mencabut sesi pertama, sesi
-terbaru tetap sah, dan cookie sesi lama ditolak `401` oleh `POST /api/petisi`.
+terbaru tetap sah, dan cookie sesi lama ditolak `401` oleh `POST /api/petitions`.
+
+## Konvensi URL (bahasa Inggris)
+
+Segmen route memakai bahasa Inggris, huruf kecil, kebab-case, kata benda
+jamak untuk koleksi. Pemetaannya:
+
+| Sekarang | Dulu |
+| --- | --- |
+| `/books`, `/books/[tab]`, `/books/[tab]/[slug]`, `/books/category/[slug]` | `/buku`, `/buku/kategori/…` |
+| `/articles/[slug]`, `/documentation/[slug]` | `/artikel`, `/dokumentasi` |
+| `/social`, `/search`, `/cart`, `/contact` | `/sosmed`, `/cari`, `/keranjang`, `/kontak` |
+| `/petitions`, `/petitions/new`, `/petitions/[slug]` | `/petisi`, `/petisi/buat` |
+| `/account`, `/account/orders`, `/account/petitions`, `/account/profile` | `/akun`, `/akun/petisi`, `/akun/profil` |
+| `/admin/account`, `/admin/petitions`, `/api/petitions/…` | `/admin/akun`, `/admin/petisi`, `/api/petisi/…` |
+
+- URL lama **tetap hidup**: `LEGACY_REDIRECTS` di `next.config.ts` mengalihkan
+  semuanya dengan **308** (method + query ikut, jadi `POST` ke API lama tetap
+  sampai). Jangan dihapus — tautan lama ada di email terkirim, indeks mesin
+  pencari, dan bookmark. Aturan yang lebih spesifik harus di atas yang umum.
+- `src/proxy.ts`: `ADMIN_PAGES` memakai `account` dan `petitions`;
+  `config.matcher` memakai path baru.
+- **Bukan bagian rename** (data/slug, bukan route): slug kanal di `SITE_TABS`
+  (`berita-terkini`, `e-book`, `dokumentasi`), nilai query
+  (`?pembayaran=berhasil`), tag cache `"petisi"`, dan copy UI. Jangan
+  disamakan dengan segmen route.
+- Pola 404 sungguhan tetap berlaku untuk `/petitions/<slug>` (lihat bagian
+  Petisi) — pindah folder tidak mengubahnya.
 
 ## Infinite scroll (halaman publik & area pembeli)
 
-Semua daftar data di halaman **publik** dan **area pembeli** (`/akun`) memakai
+Semua daftar data di halaman **publik** dan **area pembeli** (`/account`) memakai
 infinite scroll, **bukan** tombol paginasi: 5 item pertama dirender server,
 lalu tiap scroll memuat 5 lagi (`INFINITE_PAGE_SIZE` di
 `src/lib/pagination.ts`).
@@ -1119,9 +1146,9 @@ Aturan wajib:
   jadi dobel ("… — Arsip Pitaloka — Arsip Pitaloka").
 - **Canonical** selalu absolut (`absoluteUrl(path)`) dan **tanpa query
   string** — filter/paginasi katalog tidak boleh jadi URL terpisah.
-- **Halaman auth, `/cari`, dan 404** → `noIndex: true`.
+- **Halaman auth, `/search`, dan 404** → `noIndex: true`.
 - **`generateMetadata` untuk halaman dinamis** memakai pola `"use cache"`
-  (params-driven) — lihat `src/app/sosmed/[id]/page.tsx`. Halaman yang
+  (params-driven) — lihat `src/app/social/[id]/page.tsx`. Halaman yang
   membaca cookie/searchParams **tidak** boleh memakai `"use cache"`.
 - **JSON-LD per jenis konten**: `Book` (detail buku), `Article` (artikel &
   dokumentasi), `VideoObject` (media sosial), `CollectionPage` + `ItemList`
@@ -1152,10 +1179,10 @@ teks yang digambar ulang sebagai HTML untuk hero/CTA. Yang dipotong hanya
   Header ini **tidak** diletakkan di root layout: `SiteHeader` sengaja tidak
   memakai `usePathname()` (kalau dipakai, `cacheComponents` gagal prerender
   dan seluruh route jadi dynamic). Karena itu header disisipkan per halaman
-  publik: beranda, `/buku`, `/about`, `/news-and-views`, `/kontak`, `/cari`,
-  `/keranjang`, `/artikel/*`, `/dokumentasi/*`, `/sosmed/*`, `/login`,
+  publik: beranda, `/books`, `/about`, `/news-and-views`, `/contact`, `/search`,
+  `/cart`, `/articles/*`, `/documentation/*`, `/social/*`, `/login`,
   `/register`, `/forgot-password`, `not-found`. **Tidak** di `/admin` dan
-  `/akun` (keduanya sudah punya navigasi sendiri).
+  `/account` (keduanya sudah punya navigasi sendiri).
 - **Crop band navbar** — `PdfHero` menerima prop `mobileCropPt` (default 0).
   Nilai standar ada di `src/components/layout/split-nav.ts` →
   `SPLIT_NAVBAR_CROP_PT = 140` (pt; label navbar occupy y 52–110 pt, logo
@@ -1169,8 +1196,8 @@ teks yang digambar ulang sebagai HTML untuk hero/CTA. Yang dipotong hanya
 - **Cari di hero beranda** — kapsul pencarian di dalam gambar tidak bisa
   diketik di HP, jadi `MobileHeroSearch` (`src/components/home/`) menampilkan
   `SearchBar` HTML di bawah hero (hanya `sm:hidden`).
-- Target tap kecil yang sudah diperbaiki: chip filter `/cari`, filter
-  sidebar `/buku`, pill filter `/akun`, tombol Baca/Unduh pustaka, tombol
+- Target tap kecil yang sudah diperbaiki: chip filter `/search`, filter
+  sidebar `/books`, pill filter `/account`, tombol Baca/Unduh pustaka, tombol
   `Ubah`/`Hapus` tabel admin, toolbar rich text, select paginasi,
   link "Fotget password".
 - **Footer tidak menampilkan gambar**: logo perusahaan dihapus dari

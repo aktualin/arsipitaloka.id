@@ -5,19 +5,19 @@ import { requireUser } from "@/lib/library";
 import AccountNav from "@/components/account/AccountNav";
 import { buildPrivateMetadata } from "@/lib/seo";
 
-/** Area pembeli = privat → selalu `noindex` untuk semua `/akun/**`. */
+/** Area pembeli = privat → selalu `noindex` untuk semua `/account/**`. */
 export const metadata = buildPrivateMetadata({
   title: "Akun Saya",
   description:
     "Pustaka, order, profil, dan petisi milik akun Anda di Arsip Pitaloka.",
-  path: "/akun",
+  path: "/account",
 });
 
 /**
  * Sama seperti area admin: guard di dalam boundary ini melempar `redirect()`
  * saat sesi tidak valid, dan lemparan itu dibaca Next.js sebagai "error" saat
  * validasi "instant" (eksperimental) → muncul di console dev:
- *   Route "/akun": Could not validate `instant` because the target segment
+ *   Route "/account": Could not validate `instant` because the target segment
  *   was prevented from rendering.
  * Area pembeli juga sepenuhnya dinamis (butuh cookie), jadi validasinya
  * tidak perlu dijalankan.

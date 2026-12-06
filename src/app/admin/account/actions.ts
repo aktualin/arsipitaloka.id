@@ -29,7 +29,7 @@ export async function updateAdminName(
 
   await prisma.user.update({ where: { id: userId }, data: { name } });
   revalidatePath("/admin");
-  revalidatePath("/admin/akun");
+  revalidatePath("/admin/account");
 
   return { ok: true, message: "Nama berhasil diperbarui" };
 }
@@ -90,7 +90,7 @@ export async function updateAdminPhoto(
   if (!raw) {
     await prisma.user.update({ where: { id: userId }, data: { image: null } });
     revalidatePath("/admin");
-    revalidatePath("/admin/akun");
+    revalidatePath("/admin/account");
     return { ok: true, message: "Foto dihapus" };
   }
 
@@ -103,7 +103,7 @@ export async function updateAdminPhoto(
 
   await prisma.user.update({ where: { id: userId }, data: { image: raw } });
   revalidatePath("/admin");
-  revalidatePath("/admin/akun");
+  revalidatePath("/admin/account");
 
   return { ok: true, message: "Foto berhasil diperbarui" };
 }

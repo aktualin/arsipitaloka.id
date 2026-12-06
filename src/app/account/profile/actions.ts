@@ -25,8 +25,8 @@ export async function updateProfileName(
   }
 
   await prisma.user.update({ where: { id: userId }, data: { name } });
-  revalidatePath("/akun");
-  revalidatePath("/akun/profil");
+  revalidatePath("/account");
+  revalidatePath("/account/profile");
 
   return { ok: true, message: "Nama berhasil diperbarui" };
 }

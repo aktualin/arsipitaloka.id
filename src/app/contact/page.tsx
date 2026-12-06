@@ -20,14 +20,14 @@ export const metadata: Metadata = buildMetadata({
   title: "Kontak",
   description:
     "Hubungi Arsip Pitaloka untuk pertanyaan, kerja sama, atau masukan. Kirim pesan lewat formulir kontak atau melalui surel resmi kami.",
-  path: "/kontak",
+  path: "/contact",
   keywords: ["kontak Arsip Pitaloka", "alamat Pitaloka", "surel Pitaloka"],
 });
 
 /** Breadcrumb statis (data kontak diambil dari pengaturan situs). */
 const KONTAK_BREADCRUMB = breadcrumbJsonLd([
   { name: "Beranda", path: "/" },
-  { name: "Kontak", path: "/kontak" },
+  { name: "Kontak", path: "/contact" },
 ]);
 
 export default function ContactPage() {
@@ -72,7 +72,7 @@ async function ContactPageContent() {
     "@context": "https://schema.org",
     "@type": "ContactPage",
     name: "Kontak — Arsip Pitaloka",
-    url: absoluteUrl("/kontak"),
+    url: absoluteUrl("/contact"),
     mainEntity: contactOrganization,
   };
 

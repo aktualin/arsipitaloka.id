@@ -56,7 +56,7 @@ export default function SignPetitionForm({
 
     try {
       const res = await fetch(
-        `/api/petisi/${encodeURIComponent(slug)}/sign`,
+        `/api/petitions/${encodeURIComponent(slug)}/sign`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

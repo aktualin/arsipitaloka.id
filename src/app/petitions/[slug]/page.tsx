@@ -29,7 +29,7 @@ import { formatSignatureCount } from "@/lib/number-format";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 
 /**
- * `/petisi/<slug>` — halaman petisi publik. Putih, tanpa navbar.
+ * `/petitions/<slug>` — halaman petisi publik. Putih, tanpa navbar.
  *
  * ## Kenapa 404-nya sungguhan
  *
@@ -44,7 +44,7 @@ import { sanitizeRichText } from "@/lib/sanitize-html";
  *
  * Mode pratinjau butuh `auth()` — API dinamis — di luar boundary, dan itu
  * akan merusak 404 di atas. Pratinjau tidak diperlukan di sini: admin
- * melihat hasil akhir di `/admin/petisi/<id>`, yang merender `PetitionBody`
+ * melihat hasil akhir di `/admin/petitions/<id>`, yang merender `PetitionBody`
  * dan sanitizer yang sama persis.
  */
 
@@ -57,7 +57,7 @@ import { sanitizeRichText } from "@/lib/sanitize-html";
  *
  * - **stream** (baca `params` di dalam `<Suspense>`) → shell sudah ter-flush
  *   saat `notFound()` dilempar, jadi statusnya **200** dengan halaman 404.
- *   Itu yang terjadi pada `/artikel/[slug]` dan kawan-kawan, dan itu yang
+ *   Itu yang terjadi pada `/articles/[slug]` dan kawan-kawan, dan itu yang
  *   TIDAK boleh terjadi di sini: petisi yang belum disetujui harus membalas
  *   **404 sungguhan**.
  * - **cache** → `params` tidak bisa di-cache; hanya hasil query-nya yang
@@ -135,7 +135,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return buildMetadata({
       title: "Petisi tidak ditemukan",
       description: "Petisi yang Anda cari tidak tersedia.",
-      path: `/petisi/${slug}`,
+      path: `/petitions/${slug}`,
       noIndex: true,
     });
   }
@@ -144,7 +144,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: petition.title,
     description: petitionDescription(petition),
     // Canonical tanpa query string (paginasi alasan bukan URL terpisah).
-    path: `/petisi/${petition.slug}`,
+    path: `/petitions/${petition.slug}`,
     image: petition.coverUrl,
     type: "article",
     publishedTime: petition.publishedAt,
@@ -196,8 +196,8 @@ export default async function PetitionDetailPage({
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Beranda", path: "/" },
-          { name: "Petisi", path: "/petisi" },
-          { name: petition.title, path: `/petisi/${petition.slug}` },
+          { name: "Petisi", path: "/petitions" },
+          { name: petition.title, path: `/petitions/${petition.slug}` },
         ])}
       />
 
@@ -217,7 +217,7 @@ export default async function PetitionDetailPage({
 
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
           <Link
-            href={`/petisi?topic=${petition.topic}`}
+            href={`/petitions?topic=${petition.topic}`}
             className="rounded-full bg-maroon/10 px-2.5 py-0.5 font-medium text-maroon-dark transition hover:bg-maroon/20"
           >
             {petitionTopicLabel(petition.topic)}
@@ -367,7 +367,7 @@ async function SignatureSlot({
           Masuk dulu untuk menandatangani petisi ini.
         </p>
         <Link
-          href={`/login?callbackUrl=${encodeURIComponent(`/petisi/${slug}`)}`}
+          href={`/login?callbackUrl=${encodeURIComponent(`/petitions/${slug}`)}`}
           className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-maroon-dark px-6 text-sm font-medium text-white transition hover:bg-maroon"
         >
           <span className="truncate">Masuk untuk menandatangani</span>

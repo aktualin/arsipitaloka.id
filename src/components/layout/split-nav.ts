@@ -26,7 +26,7 @@ export const SPLIT_NAVBAR_CROP_PT = 140;
 export const SPLIT_NAV_ZONES: Zone[] = [
   { label: "Pitaloka", href: "/", x: 99, y: 52, w: 202, h: 58, hiddenOnMobile: true },
   { label: "Home", href: "/", x: 714, y: 58, w: 68, h: 48, hiddenOnMobile: true },
-  { label: "Books", href: "/buku", x: 832, y: 58, w: 66, h: 48, hiddenOnMobile: true },
+  { label: "Books", href: "/books", x: 832, y: 58, w: 66, h: 48, hiddenOnMobile: true },
   { label: "About", href: "/about", x: 942, y: 58, w: 72, h: 48, hiddenOnMobile: true },
   { label: "News & Views", href: "/news-and-views", x: 1054, y: 58, w: 152, h: 48, hiddenOnMobile: true },
   { label: "Sign In", href: "/login", x: 1529, y: 60, w: 62, h: 36, hiddenOnMobile: true },

@@ -17,7 +17,7 @@ const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
 
 /** Kartu artikel (berita / blog / UMKM) — tanpa harga, tanpa keranjang. */
 export default function ArticleCard({ article }: { article: ArticleCardData }) {
-  const href = `/artikel/${article.slug}`;
+  const href = `/articles/${article.slug}`;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-maroon/40 hover:shadow-sm">

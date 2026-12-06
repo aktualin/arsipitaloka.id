@@ -62,7 +62,7 @@ export function petitionJsonLd(petition: PetitionSeoInput) {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": absoluteUrl(`/petisi/${petition.slug}`),
+      "@id": absoluteUrl(`/petitions/${petition.slug}`),
     },
     ...(petition.coverUrl ? { image: petition.coverUrl } : {}),
     about: petition.decisionMaker,

@@ -59,7 +59,7 @@ export default function PetitionEditForm({
 
       <p className="rounded-lg bg-neutral-50 px-4 py-2.5 text-xs text-neutral-500">
         Slug (tidak bisa diubah):{" "}
-        <code className="text-neutral-700">/petisi/{petition.slug}</code>
+        <code className="text-neutral-700">/petitions/{petition.slug}</code>
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">

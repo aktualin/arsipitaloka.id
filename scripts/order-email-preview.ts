@@ -23,7 +23,7 @@ function main() {
     total: 146_000,
     paymentMethod: "SNAP (midtrans)",
     paidAt: new Date("2026-03-14T09:30:00.000Z"),
-    orderUrl: "http://localhost:3000/akun/orders/contoh-order-1234",
+    orderUrl: "http://localhost:3000/account/orders/contoh-order-1234",
     isFree: false,
   });
 
@@ -36,7 +36,7 @@ function main() {
     total: 0,
     paymentMethod: "Gratis",
     paidAt: new Date("2026-03-14T09:30:00.000Z"),
-    orderUrl: "http://localhost:3000/akun/orders/contoh-order-gratis",
+    orderUrl: "http://localhost:3000/account/orders/contoh-order-gratis",
     isFree: true,
   });
 

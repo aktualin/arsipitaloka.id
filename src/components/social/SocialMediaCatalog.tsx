@@ -14,7 +14,7 @@ import SocialEmbedPlayer from "./SocialEmbedPlayer";
 import { SocialPlatformBadge } from "./SocialCard";
 
 /**
- * Katalog media sosial di `/buku/kategori/social-media`.
+ * Katalog media sosial di `/books/category/social-media`.
  *
  * Mengganti tampilan katalog buku khusus untuk kategori "social-media":
  * grid kartu video (TikTok/YouTube/Instagram) dengan UI engagement
@@ -146,7 +146,7 @@ export function EngagementCard({
         <div className="min-w-0">
           <SocialPlatformBadge platform={post.platform} />
           <h3 className="mt-2 text-sm font-semibold leading-snug text-black">
-            <Link href={`/sosmed/${post.id}`} className="hover:underline">
+            <Link href={`/social/${post.id}`} className="hover:underline">
               {post.title}
             </Link>
           </h3>
@@ -168,8 +168,8 @@ export function EngagementCard({
             <Link
               href={
                 bookTabSlug
-                  ? `/buku/${bookTabSlug}/${post.book.slug}`
-                  : `/buku/${post.book.slug}`
+                  ? `/books/${bookTabSlug}/${post.book.slug}`
+                  : `/books/${post.book.slug}`
               }
               className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
             >
@@ -188,7 +188,7 @@ export function EngagementCard({
           ) : null}
           {post.article ? (
             <Link
-              href={`/artikel/${post.article.slug}`}
+              href={`/articles/${post.article.slug}`}
               className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
             >
               <PanelsTopLeft size={13} className="shrink-0" />
@@ -196,7 +196,7 @@ export function EngagementCard({
             </Link>
           ) : null}
           <Link
-            href={`/sosmed/${post.id}`}
+            href={`/social/${post.id}`}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-maroon-dark px-3 text-xs font-medium text-white hover:bg-maroon"
           >
             <ExternalLink size={13} className="shrink-0" /> Detail

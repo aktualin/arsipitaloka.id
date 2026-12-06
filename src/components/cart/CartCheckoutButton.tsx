@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
  * Tombol "Lanjut ke Pembayaran" di halaman keranjang.
  *
  * POST /api/cart/checkout → arahkan ke halaman Snap Midtrans (berbayar) atau
- * langsung ke /akun/orders/... (semua gratis). 401 → login.
+ * langsung ke /account/orders/... (semua gratis). 401 → login.
  */
 export default function CartCheckoutButton() {
   const router = useRouter();
@@ -23,7 +23,7 @@ export default function CartCheckoutButton() {
       const res = await fetch("/api/cart/checkout", { method: "POST" });
 
       if (res.status === 401) {
-        router.push("/login?callbackUrl=/keranjang");
+        router.push("/login?callbackUrl=/cart");
         return;
       }
 

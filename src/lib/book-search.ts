@@ -2,11 +2,11 @@
  * Utilitas pencarian & filter katalog buku.
  *
  * Berisi kontrak yang dipakai bersama oleh:
- * - `/buku`, `/buku/<tab>`, `/buku/kategori/<slug>` (katalog marketplace)
- * - `/cari?q=...` (halaman hasil pencarian global)
+ * - `/books`, `/books/<tab>`, `/books/category/<slug>` (katalog marketplace)
+ * - `/search?q=...` (halaman hasil pencarian global)
  *
  * Aturan main:
- * - Tab & kategori tetap memakai PATH (`/buku/<tab>`), bukan query string.
+ * - Tab & kategori tetap memakai PATH (`/books/<tab>`), bukan query string.
  * - Pencarian (`q`), urutan (`sort`), dan filter tambahan memakai query
  *   string, supaya bisa ikut dibawa saat paginasi berubah.
  * - Paginasi memakai `?page=` & `?per=` (lihat `src/lib/pagination.ts`).

@@ -69,8 +69,8 @@ export async function updateOrderStatus(
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
-  revalidatePath("/akun");
-  revalidatePath("/akun/orders");
+  revalidatePath("/account");
+  revalidatePath("/account/orders");
 
   return { ok: true, message: `Status order diubah ke ${status}` };
 }

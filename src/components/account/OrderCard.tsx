@@ -69,7 +69,7 @@ function formatDate(date: Date | null): string {
   });
 }
 
-/** Satu kartu order di `/akun/orders`. */
+/** Satu kartu order di `/account/orders`. */
 export function OrderCard({ order }: { order: OrderRow }) {
     const akses = ACCESS_STATUSES.includes(
       order.status as (typeof ACCESS_STATUSES)[number],
@@ -91,7 +91,7 @@ export function OrderCard({ order }: { order: OrderRow }) {
               {order.items.length} item
               {" · "}
               <Link
-                href={`/akun/orders/${order.id}`}
+                href={`/account/orders/${order.id}`}
                 className="font-medium text-maroon hover:underline"
               >
                 Lihat detail
@@ -192,7 +192,7 @@ export function OrderCard({ order }: { order: OrderRow }) {
 
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
           <Link
-            href="/akun"
+            href="/account"
             className="font-medium text-maroon hover:underline"
           >
             Lihat di Pustaka Saya →

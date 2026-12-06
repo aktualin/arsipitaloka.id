@@ -105,7 +105,7 @@ export default function NewsletterAdminForms() {
           </label>
           <input
             name="path"
-            placeholder="/buku/e-book/contoh-buku"
+            placeholder="/books/e-book/contoh-buku"
             className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
           />
         </div>

@@ -10,7 +10,7 @@ import { RICH_TEXT_CLASS } from "@/lib/sanitize-html";
  * ("encountered the unstable value `new Date()` while prerendering").
  *
  * Karena itu sanitasinya dilakukan di dalam `getPublishedPetition()` yang
- * ber-`"use cache"` (lihat `src/app/petisi/[slug]/page.tsx`). Efek
+ * ber-`"use cache"` (lihat `src/app/petitions/[slug]/page.tsx`). Efek
  * sampingnya bagus: DOMPurify jalan sekali per entri cache, bukan tiap
  * request.
  */

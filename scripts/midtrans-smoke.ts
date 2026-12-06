@@ -99,7 +99,7 @@ async function main() {
         csrfToken,
         email,
         password,
-        callbackUrl: `${BASE}/akun`,
+        callbackUrl: `${BASE}/account`,
       }).toString(),
       redirect: "manual",
     });
@@ -175,7 +175,7 @@ async function main() {
       "GET /api/payment/callback/finish",
       cbRes.status >= 300 &&
         cbRes.status < 400 &&
-        cbLocation.includes(`/akun/orders/${orderId}`),
+        cbLocation.includes(`/account/orders/${orderId}`),
       `${cbRes.status} → ${cbLocation || "-"}`,
     );
 
@@ -289,7 +289,7 @@ async function main() {
     const paid = (await paidRes.json()) as { status?: string };
     log("status setelah lunas = PAID", paid.status === "PAID", paid.status ?? "-");
 
-    const libraryRes = await fetch(`${BASE}/akun`, { headers: { cookie: cookieHeader() } });
+    const libraryRes = await fetch(`${BASE}/account`, { headers: { cookie: cookieHeader() } });
     const libraryHtml = await libraryRes.text();
     log(
       "buku masuk Pustaka Saya",
@@ -297,7 +297,7 @@ async function main() {
       book.title,
     );
 
-    const detailRes = await fetch(`${BASE}/akun/orders/${orderId}`, {
+    const detailRes = await fetch(`${BASE}/account/orders/${orderId}`, {
       headers: { cookie: cookieHeader() },
     });
     log(

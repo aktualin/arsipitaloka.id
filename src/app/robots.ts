@@ -17,16 +17,16 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin",
           "/admin/",
-          "/akun",
-          "/keranjang",
+          "/account",
+          "/cart",
           "/api/",
           "/login",
           "/register",
           "/forgot-password",
-          "/cari",
-          // Halaman beraksi (wajib login); /petisi dan /petisi/<slug>
+          "/search",
+          // Halaman beraksi (wajib login); /petitions dan /petitions/<slug>
           // sengaja TETAP boleh diindeks.
-          "/petisi/buat",
+          "/petitions/new",
         ],
       },
     ],

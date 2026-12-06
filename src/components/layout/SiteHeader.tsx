@@ -32,11 +32,11 @@ type SessionUser = {
 
 const PRIMARY_LINKS = [
   { href: "/", label: "Beranda" },
-  { href: "/buku", label: "Katalog Buku" },
+  { href: "/books", label: "Katalog Buku" },
   { href: "/news-and-views", label: "News & Views" },
-  { href: "/petisi", label: "Petisi" },
+  { href: "/petitions", label: "Petisi" },
   { href: "/about", label: "About" },
-  { href: "/kontak", label: "Kontak" },
+  { href: "/contact", label: "Kontak" },
 ];
 
 export default function SiteHeader() {
@@ -62,7 +62,7 @@ export default function SiteHeader() {
   const accountHref = user?.email
     ? user.role === "ADMIN"
       ? "/admin"
-      : "/akun"
+      : "/account"
     : "/login";
 
   return (
@@ -84,7 +84,7 @@ export default function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-0.5">
           <Link
-            href="/cari"
+            href="/search"
             aria-label="Cari buku"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-neutral-100"
           >
@@ -141,7 +141,7 @@ export default function SiteHeader() {
             {SITE_TABS.map((tab) => (
               <li key={tab.slug}>
                 <Link
-                  href={`/buku/${tab.slug}`}
+                  href={`/books/${tab.slug}`}
                   onClick={() => setOpen(false)}
                   className="flex min-h-9 items-center rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 transition active:scale-95"
                 >

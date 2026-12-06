@@ -24,7 +24,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getSiteTab, BOOK_TAB_SLUG } from "@/lib/site-tabs";
 
 /**
- * `/buku/<slug-tab>` — kanal konten per tab.
+ * `/books/<slug-tab>` — kanal konten per tab.
  *
  * Tab bersifat statis (`src/lib/site-tabs.ts`) dan isinya beragam:
  * - e-book            → katalog buku (produk)
@@ -33,7 +33,7 @@ import { getSiteTab, BOOK_TAB_SLUG } from "@/lib/site-tabs";
  * - dokumentasi       → dialihkan ke News & Views
  *
  * Metadata kanal dibuat per slug tab (cached) — canonical selalu
- * `/buku/<tab>` tanpa query string, jadi paginasi & filter tidak
+ * `/books/<tab>` tanpa query string, jadi paginasi & filter tidak
  * pecah jadi URL terpisah.
  */
 export async function generateMetadata({
@@ -50,7 +50,7 @@ export async function generateMetadata({
     return buildMetadata({
       title: "Katalog Buku",
       description: CATALOG_DESCRIPTION,
-      path: "/buku",
+      path: "/books",
       keywords: catalogKeywords("katalog buku"),
       noIndex: true,
     });
@@ -70,7 +70,7 @@ export async function generateMetadata({
   return buildMetadata({
     title: def.label,
     description: tabDescription(def.slug),
-    path: `/buku/${def.slug}`,
+    path: `/books/${def.slug}`,
     keywords: catalogKeywords(def.label),
   });
 }
@@ -110,7 +110,7 @@ async function TabCatalogContent({
       select: { slug: true },
     });
     if (book) {
-      return <RedirectTo to={`/buku/${BOOK_TAB_SLUG}/${book.slug}`} />;
+      return <RedirectTo to={`/books/${BOOK_TAB_SLUG}/${book.slug}`} />;
     }
     notFound();
   }
@@ -119,11 +119,11 @@ async function TabCatalogContent({
     return <RedirectTo to="/news-and-views" />;
   }
 
-  const basePath = `/buku/${tab}`;
+  const basePath = `/books/${tab}`;
   const description = tabDescription(def.slug);
   const breadcrumbs = [
     { name: "Beranda", path: "/" },
-    { name: "Katalog", path: "/buku" },
+    { name: "Katalog", path: "/books" },
     { name: def.label, path: basePath },
   ];
 

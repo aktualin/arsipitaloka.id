@@ -15,7 +15,7 @@ import { isTrustedMediaUrl } from "@/lib/storage/public-url";
 import { startOfDayWib, todayInput } from "@/lib/admin/date-range";
 
 /**
- * POST /api/petisi — user login membuat petisi baru.
+ * POST /api/petitions — user login membuat petisi baru.
  *
  * Status selalu `ON_REVIEW`: petisi tidak pernah langsung tayang, dan
  * slug-nya memberi 404 sungguhan sampai admin menyetujui.
@@ -180,8 +180,8 @@ export async function POST(request: Request) {
       select: { id: true, slug: true, status: true },
     });
 
-    revalidatePath("/akun/petisi");
-    revalidatePath("/admin/petisi");
+    revalidatePath("/account/petitions");
+    revalidatePath("/admin/petitions");
     // `{ expire: 0 }` = kedaluwarsa segera. `updateTag()` (yang tidak butuh
     // profil) hanya sah di Server Action, bukan di Route Handler.
     revalidateTag("petisi", { expire: 0 });
@@ -192,12 +192,12 @@ export async function POST(request: Request) {
         id: petition.id,
         slug: petition.slug,
         status: petition.status,
-        redirectUrl: "/akun/petisi?flash=ok:Petisi dikirim dan sedang ditinjau admin.",
+        redirectUrl: "/account/petitions?flash=ok:Petisi dikirim dan sedang ditinjau admin.",
       },
       { status: 201 },
     );
   } catch (error) {
-    console.error("[api/petisi]", error);
+    console.error("[api/petitions]", error);
     return Response.json(
       { error: "Gagal menyimpan petisi. Coba lagi." },
       { status: 500 },

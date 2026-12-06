@@ -21,7 +21,7 @@ export type PetitionCardData = Pick<
 >;
 
 /**
- * Kartu petisi di daftar `/petisi`.
+ * Kartu petisi di daftar `/petitions`.
  *
  * Mengikuti aturan kartu proyek: `flex h-full flex-col`, badan
  * `flex flex-1 flex-col`, dan baris aksi `mt-auto` + tombol `h-9` supaya
@@ -32,7 +32,7 @@ export default function PetitionCard({
 }: {
   petition: PetitionCardData;
 }) {
-  const href = `/petisi/${petition.slug}`;
+  const href = `/petitions/${petition.slug}`;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-maroon/40 hover:shadow-sm">

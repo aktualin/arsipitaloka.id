@@ -13,7 +13,7 @@ export const metadata = buildPrivateMetadata({
   title: "Riwayat Order",
   description:
     "Riwayat pembelian buku dan status pembayaran akun Anda di Arsip Pitaloka.",
-  path: "/akun/orders",
+  path: "/account/orders",
 });
 
 export default function AccountOrdersPage() {

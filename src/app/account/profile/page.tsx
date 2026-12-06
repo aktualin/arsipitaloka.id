@@ -8,7 +8,7 @@ import { buildPrivateMetadata } from "@/lib/seo";
 export const metadata = buildPrivateMetadata({
   title: "Profil",
   description: "Kelola nama dan kata sandi akun Arsip Pitaloka Anda.",
-  path: "/akun/profil",
+  path: "/account/profile",
 });
 
 export default function AccountProfilePage() {

@@ -8,12 +8,12 @@ import CatalogIcon from "@/components/icons/CatalogIcon";
  * Kartu "Petisi" di grid kategori beranda.
  *
  * Petisi SENGAJA tidak dibuat sebagai baris `Category` di database: tautannya
- * ke `/petisi`, bukan `/buku/kategori/<slug>`, dan membuatnya jadi kategori
+ * ke `/petitions`, bukan `/books/category/<slug>`, dan membuatnya jadi kategori
  * akan memunculkan kategori buku kosong di katalog serta ikut terhitung di
  * facet. Jadi kartunya disisipkan di sini saja.
  */
 const PETITION_CARD = {
-  href: "/petisi",
+  href: "/petitions",
   label: "Petisi",
   icon: "Megaphone",
 };
@@ -56,7 +56,7 @@ export default async function FeatureCategories() {
           </h2>
         </div>
         <Link
-          href="/buku"
+          href="/books"
           className="rounded-full bg-maroon-dark px-5 py-2 text-sm font-medium text-white"
         >
           {settings["home.categories.button"]}
@@ -90,7 +90,7 @@ export default async function FeatureCategories() {
             return (
               <Link
                 key={category.id}
-                href={`/buku/kategori/${category.slug}`}
+                href={`/books/category/${category.slug}`}
                 className="flex flex-col items-center justify-center gap-2 rounded-xl bg-maroon-dark py-6 text-center transition hover:opacity-90 sm:py-8"
               >
                 <span className="text-[11px] font-black leading-tight text-yellow-400 sm:text-lg">
@@ -110,7 +110,7 @@ export default async function FeatureCategories() {
           return (
             <Link
               key={category.id}
-              href={`/buku/kategori/${category.slug}`}
+              href={`/books/category/${category.slug}`}
               className="flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-50 py-8 transition hover:bg-neutral-100"
             >
               {category.icon ? (

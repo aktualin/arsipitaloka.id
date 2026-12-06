@@ -17,7 +17,7 @@ export const metadata = buildPrivateMetadata({
   title: "Pustaka Saya",
   description:
     "Daftar buku yang Anda miliki dan unduh di Arsip Pitaloka.",
-  path: "/akun",
+  path: "/account",
 });
 
 function rupiah(value: unknown): string {
@@ -96,7 +96,7 @@ async function AccountLibraryPageContent({
         {FILTERS.map((item) => (
           <a
             key={item.key}
-            href={`/akun?filter=${item.key}${
+            href={`/account?filter=${item.key}${
               q ? `&q=${encodeURIComponent(q)}` : ""
             }`}
             className={`flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium active:scale-95 sm:min-h-10 sm:px-4 sm:py-1.5 sm:text-sm ${
@@ -113,7 +113,7 @@ async function AccountLibraryPageContent({
       {/* Pencarian judul/penulis — filter dihitung di server lewat `?q=` */}
       <form
         method="get"
-        action="/akun"
+        action="/account"
         className="flex flex-wrap items-center gap-3"
       >
         {filter !== "semua" ? (
@@ -134,7 +134,7 @@ async function AccountLibraryPageContent({
           Cari
         </button>
         {q ? (
-          <a href="/akun" className="text-sm text-neutral-500 underline">
+          <a href="/account" className="text-sm text-neutral-500 underline">
             Reset
           </a>
         ) : null}

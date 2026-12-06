@@ -11,13 +11,13 @@ import { getPetitionPolicy } from "@/lib/petition-settings";
 import { buildMetadata } from "@/lib/seo";
 
 /**
- * `/petisi/buat` — wizard pembuatan petisi (satu langkah per layar).
+ * `/petitions/new` — wizard pembuatan petisi (satu langkah per layar).
  *
  * TANPA navbar/footer, latar putih — fokus penuh pada pengisian. Chrome
  * cuma header mini (logo → beranda).
  *
  * Gerbang login DUA LAPIS (tidak berubah):
- *  1. `src/proxy.ts` menolak anonim → `/login?callbackUrl=/petisi/buat`;
+ *  1. `src/proxy.ts` menolak anonim → `/login?callbackUrl=/petitions/new`;
  *  2. `requireUser()` memverifikasi user masih ada & aktif.
  *
  * `noIndex` karena ini halaman beraksi, bukan konten.
@@ -26,7 +26,7 @@ export const metadata: Metadata = buildMetadata({
   title: "Mulai petisi",
   description:
     "Buat petisi baru: tulis isinya, tentukan pengambil keputusan dan target tanda tangan.",
-  path: "/petisi/buat",
+  path: "/petitions/new",
   noIndex: true,
 });
 
@@ -47,7 +47,7 @@ async function CreatePetitionContent() {
   const policy = await getPetitionPolicy();
   if (!policy.enabled) redirect("/");
 
-  const user = await requireUser("/petisi/buat");
+  const user = await requireUser("/petitions/new");
 
   return (
     <>

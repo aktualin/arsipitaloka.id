@@ -27,7 +27,7 @@ export const metadata: Metadata = buildMetadata({
   description: DESCRIPTION,
   // Canonical tanpa query string: filter topik/urutan/paginasi bukan URL
   // terpisah (aturan SEO proyek).
-  path: "/petisi",
+  path: "/petitions",
   keywords: ["petisi", "petisi online", "tanda tangan petisi", "petisi warga"],
 });
 
@@ -37,7 +37,7 @@ const JSON_LD = [
     "@type": "CollectionPage",
     name: "Petisi",
     description: DESCRIPTION,
-    url: absoluteUrl("/petisi"),
+    url: absoluteUrl("/petitions"),
     isPartOf: {
       "@type": "WebSite",
       name: SITE_NAME,
@@ -46,7 +46,7 @@ const JSON_LD = [
   },
   breadcrumbJsonLd([
     { name: "Beranda", path: "/" },
-    { name: "Petisi", path: "/petisi" },
+    { name: "Petisi", path: "/petitions" },
   ]),
 ];
 
@@ -59,7 +59,7 @@ type SearchParams = {
 };
 
 /**
- * `/petisi` — daftar petisi yang sudah tayang.
+ * `/petitions` — daftar petisi yang sudah tayang.
  *
  * Shell (navbar, judul, footer) dirender sinkron di luar `<Suspense>` supaya
  * tetap bisa di-prerender dengan `cacheComponents`; isi daftarnya membaca
@@ -115,7 +115,7 @@ async function PetitionListContent({
           {subtitle}
         </p>
         <Link
-          href="/petisi/buat"
+          href="/petitions/new"
           className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-maroon-dark px-6 text-sm font-medium text-white transition hover:bg-maroon active:scale-95"
         >
           <PenLine size={16} />

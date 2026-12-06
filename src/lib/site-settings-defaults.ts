@@ -50,7 +50,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   "home.documentation.eyebrow": "Dokumentasi & Arsip Digital",
   "home.documentation.signature": "Rieke Diah Pitaloka,",
 
-  // Katalog media sosial (/buku/kategori/social-media)
+  // Katalog media sosial (/books/category/social-media)
   "social.catalog.eyebrow": "Media Sosial",
   "social.catalog.title": "Sorotan Media Sosial",
   "social.catalog.subtitle":

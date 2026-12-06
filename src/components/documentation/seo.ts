@@ -1,7 +1,7 @@
 import { absoluteUrl, metaDescription, SITE_NAME } from "@/lib/seo";
 
 /**
- * Helper SEO khusus halaman dokumentasi (`/dokumentasi/<slug>`).
+ * Helper SEO khusus halaman dokumentasi (`/documentation/<slug>`).
  *
  * Dokumentasi adalah catatan kegiatan/archivum: pola isi resembled artikel,
  * jadi JSON-LD memakai `Article` (dengan `CreativeWork` sebagai
@@ -19,7 +19,7 @@ export type DocumentationSeoData = {
 
 /** Path kanonik halaman detail dokumentasi. */
 export function documentationPath(slug: string): string {
-  return `/dokumentasi/${slug}`;
+  return `/documentation/${slug}`;
 }
 
 /** URL absolut logo publisher. */
@@ -88,7 +88,7 @@ export function documentationBreadcrumbItems(doc: {
   return [
     { name: "Beranda", path: "/" },
     { name: "News & Views", path: "/news-and-views" },
-    { name: "Dokumentasi", path: "/buku/dokumentasi" },
+    { name: "Dokumentasi", path: "/books/dokumentasi" },
     { name: doc.title, path: documentationPath(doc.slug) },
   ];
 }

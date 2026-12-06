@@ -62,7 +62,7 @@ async function buildSosmedMetadata(
     return buildMetadata({
       title: "Media Sosial",
       description: "Video media sosial Arsip Pitaloka.",
-      path: "/sosmed",
+      path: "/social",
       noIndex: true,
     });
   }
@@ -78,7 +78,7 @@ async function buildSosmedMetadata(
   const base = buildMetadata({
     title: post.title,
     description,
-    path: `/sosmed/${id}`,
+    path: `/social/${id}`,
     image: post.coverUrl || undefined,
     modifiedTime: post.updatedAt,
     noIndex: !post.published || isPreview,
@@ -90,7 +90,7 @@ async function buildSosmedMetadata(
       type: "video.other" as const,
       title: post.title,
       description,
-      url: absoluteUrl(`/sosmed/${id}`),
+      url: absoluteUrl(`/social/${id}`),
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
       images: [
@@ -157,7 +157,7 @@ async function SosmedDetail({
     dateModified: post.updatedAt.toISOString(),
     ...(embedUrl ? { embedUrl } : {}),
     ...(videoUrl ? { contentUrl: videoUrl } : {}),
-    url: absoluteUrl(`/sosmed/${post.id}`),
+    url: absoluteUrl(`/social/${post.id}`),
     author: post.author
       ? { "@type": "Person", name: post.author }
       : { "@type": "Organization", name: SITE_NAME },
@@ -170,8 +170,8 @@ async function SosmedDetail({
 
   const detailBreadcrumb = breadcrumbJsonLd([
     { name: "Beranda", path: "/" },
-    { name: "Media Sosial", path: "/sosmed" },
-    { name: post.title, path: `/sosmed/${post.id}` },
+    { name: "Media Sosial", path: "/social" },
+    { name: post.title, path: `/social/${post.id}` },
   ]);
 
   return (
@@ -188,7 +188,7 @@ async function SosmedDetail({
         />
       ) : null}
       <PageJsonLd data={[videoJsonLd, detailBreadcrumb]} />
-      <Link href="/sosmed" className="mb-6 inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800">
+      <Link href="/social" className="mb-6 inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800">
         <ArrowLeft size={16} /> Kembali ke Media Sosial
       </Link>
 
@@ -217,7 +217,7 @@ async function SosmedDetail({
           <h2 className="mb-4 text-sm font-semibold text-neutral-600">Konten Terkait</h2>
           <div className="space-y-3">
             {post.book ? (
-              <Link href={`/buku/e-book/${post.book.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
+              <Link href={`/books/e-book/${post.book.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
                 <BookOpen size={20} className="text-maroon" />
                 <div>
                   <p className="text-sm font-medium text-neutral-900">{post.book.title}</p>
@@ -235,7 +235,7 @@ async function SosmedDetail({
               </div>
             ) : null}
             {post.article ? (
-              <Link href={`/artikel/${post.article.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
+              <Link href={`/articles/${post.article.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
                 <PanelsTopLeft size={20} className="text-maroon" />
                 <div>
                   <p className="text-sm font-medium text-neutral-900">{post.article.title}</p>

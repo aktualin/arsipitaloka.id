@@ -4,7 +4,7 @@ import ProductCard, {
 } from "@/components/books/marketplace/ProductCard";
 
 /**
- * Kartu hasil pencarian global (`/cari`).
+ * Kartu hasil pencarian global (`/search`).
  *
  * Sengaja dibuat terpisah dari `src/components/books/**` supaya tidak
  * bentrok dengan kartu produk marketplace yang dikerjakan paralel.
@@ -16,7 +16,7 @@ export type SearchResultItem = {
   title: string;
   author: string;
   coverUrl: string | null;
-  /** Slug tab bukunya — link detail `/buku/<tab>/<slug>`. */
+  /** Slug tab bukunya — link detail `/books/<tab>/<slug>`. */
   tabSlug: string | null;
   priceUsd: number;
   isFree: boolean;
@@ -99,7 +99,7 @@ export function SearchEmptyState({
                 {categories.map((category) => (
                   <Link
                     key={category.slug}
-                    href={`/buku/kategori/${category.slug}`}
+                    href={`/books/category/${category.slug}`}
                     className="rounded-full bg-neutral-100 px-4 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-200"
                   >
                     {category.name}
@@ -116,7 +116,7 @@ export function SearchEmptyState({
                 {tabs.map((tab) => (
                   <Link
                     key={tab.slug}
-                    href={`/buku/${tab.slug}`}
+                    href={`/books/${tab.slug}`}
                     className="rounded-full bg-neutral-100 px-4 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-200"
                   >
                     {tab.label}

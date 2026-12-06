@@ -33,7 +33,7 @@ const VIRAL_FOR_JUSTICE_CATEGORY_SLUG = "viral-for-justice";
 /**
  * Metadata kategori (cached per slug).
  *
- * Canonical selalu `/buku/kategori/<slug>` tanpa query string. Kategori
+ * Canonical selalu `/books/category/<slug>` tanpa query string. Kategori
  * yang tidak ada di database memakai metadata generik + `noIndex`.
  */
 export async function generateMetadata({
@@ -49,7 +49,7 @@ export async function generateMetadata({
       title: "Media Sosial",
       description:
         "Koleksi video media sosial Arsip Pitaloka — ceramah, wawancara, dan dokumentasi karya Rieke Diah Pitaloka di YouTube dan TikTok.",
-      path: `/buku/kategori/${slug}`,
+      path: `/books/category/${slug}`,
       keywords: catalogKeywords("media sosial"),
     });
   }
@@ -59,7 +59,7 @@ export async function generateMetadata({
       title: "#ViralForJustice",
       description:
         "Koleksi video #ViralForJustice di Arsip Pitaloka — bagian dari gerakan Indonesia Bebas Korupsi dan Viral For Justice.",
-      path: `/buku/kategori/${slug}`,
+      path: `/books/category/${slug}`,
       keywords: catalogKeywords("#ViralForJustice"),
     });
   }
@@ -73,7 +73,7 @@ export async function generateMetadata({
     return buildMetadata({
       title: "Kategori Buku",
       description: CATALOG_DESCRIPTION,
-      path: `/buku/kategori/${slug}`,
+      path: `/books/category/${slug}`,
       keywords: catalogKeywords("kategori buku"),
       noIndex: true,
     });
@@ -82,12 +82,12 @@ export async function generateMetadata({
   return buildMetadata({
     title: `Kategori ${category.name}`,
     description: categoryDescription(category.name),
-    path: `/buku/kategori/${slug}`,
+    path: `/books/category/${slug}`,
     keywords: catalogKeywords(category.name),
   });
 }
 
-/** `/buku/kategori/<slug>` — katalog buku per kategori. */
+/** `/books/category/<slug>` — katalog buku per kategori. */
 export default function CategoryCatalogPage({
   params,
   searchParams,
@@ -118,10 +118,10 @@ async function CategoryCatalogContent({
   const category = await prisma.category.findUnique({ where: { slug } });
   if (!category) notFound();
 
-  const basePath = `/buku/kategori/${slug}`;
+  const basePath = `/books/category/${slug}`;
   const breadcrumbs = [
     { name: "Beranda", path: "/" },
-    { name: "Katalog", path: "/buku" },
+    { name: "Katalog", path: "/books" },
     { name: category.name, path: basePath },
   ];
 

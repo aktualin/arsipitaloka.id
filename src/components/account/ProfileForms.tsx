@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import {
   updateProfileName,
   changePassword,
-} from "@/app/akun/profil/actions";
+} from "@/app/account/profile/actions";
 
 export default function ProfileForms({ name }: { name: string }) {
   const [nameState, nameAction, namePending] = useActionState(updateProfileName, {

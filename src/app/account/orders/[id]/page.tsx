@@ -139,7 +139,7 @@ async function AccountOrderDetailContent({
   return (
     <div className="space-y-6">
       <nav className="text-xs text-neutral-500">
-        <Link href="/akun/orders" className="hover:underline">
+        <Link href="/account/orders" className="hover:underline">
           Riwayat Order
         </Link>
         {" · "}
@@ -270,10 +270,10 @@ async function AccountOrderDetailContent({
       </section>
 
       <div className="flex flex-wrap gap-4 text-sm">
-        <Link href="/akun" className="font-medium text-maroon hover:underline">
+        <Link href="/account" className="font-medium text-maroon hover:underline">
           Lihat di Pustaka Saya →
         </Link>
-        <Link href="/buku" className="text-neutral-600 hover:underline">
+        <Link href="/books" className="text-neutral-600 hover:underline">
           Kembali ke katalog
         </Link>
       </div>

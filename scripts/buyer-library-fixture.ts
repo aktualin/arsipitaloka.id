@@ -1,5 +1,5 @@
 /**
- * Fixture untuk menguji area pembeli (/akun).
+ * Fixture untuk menguji area pembeli (/account).
  *
  * Membuat satu pembeli sementara dengan order berstatus Paid, Shipped,
  * Pending, dan Cancelled, plus satu buku gratis yang belum pernah dibeli.

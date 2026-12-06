@@ -23,7 +23,7 @@ const SOSMED_DESCRIPTION =
 export const metadata: Metadata = buildMetadata({
   title: "Media Sosial",
   description: SOSMED_DESCRIPTION,
-  path: "/sosmed",
+  path: "/social",
   keywords: [
     "media sosial Pitaloka",
     "TikTok Pitaloka",
@@ -39,7 +39,7 @@ const SOSMED_JSON_LD = [
     "@type": "CollectionPage",
     name: "Media Sosial",
     description: SOSMED_DESCRIPTION,
-    url: absoluteUrl("/sosmed"),
+    url: absoluteUrl("/social"),
     isPartOf: {
       "@type": "WebSite",
       name: SITE_NAME,
@@ -48,7 +48,7 @@ const SOSMED_JSON_LD = [
   },
   breadcrumbJsonLd([
     { name: "Beranda", path: "/" },
-    { name: "Media Sosial", path: "/sosmed" },
+    { name: "Media Sosial", path: "/social" },
   ]),
 ];
 

@@ -78,7 +78,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   if (access.status === "anonymous") redirect("/login?callbackUrl=/admin");
   // Sudah login tapi bukan admin → ke area akun pembeli (bukan 404, supaya
   // route tetap bisa dirender).
-  if (access.status === "forbidden") redirect("/akun");
+  if (access.status === "forbidden") redirect("/account");
   // Sesi menunjuk user yang sudah tidak ada di DB → login ulang. Tanpa
   // `callbackUrl` supaya tidak berputar antara /login dan /admin.
   if (access.status === "stale") redirect("/login");

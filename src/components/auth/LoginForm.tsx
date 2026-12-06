@@ -47,7 +47,7 @@ export default function LoginForm() {
     const raw = new URLSearchParams(window.location.search).get("callbackUrl");
     const safe = sanitizeCallbackUrl(raw);
     // Kalau tidak ada callbackUrl eksplisit, pembeli diarahkan ke pustakanya
-    // (/akun) dan admin ke dashboard — bukan ke beranda.
+    // (/account) dan admin ke dashboard — bukan ke beranda.
     setCallbackUrl(safe === "/" ? null : safe);
   }, []);
 
@@ -80,7 +80,7 @@ export default function LoginForm() {
 
     if (!target) {
       const session = await getSession();
-      target = session?.user?.role === "ADMIN" ? "/admin" : "/akun";
+      target = session?.user?.role === "ADMIN" ? "/admin" : "/account";
     }
 
     router.push(target ?? "/");

@@ -23,18 +23,18 @@ export type SessionUser = {
  * (admin juga punya akun, jadi bisa memakai pustakanya sendiri).
  *
  * `callbackUrl` menentukan ke mana user dikembalikan setelah login. Default
- * `/akun`; halaman di luar area akun (mis. `/petisi/buat`) harus mengirim
+ * `/account`; halaman di luar area akun (mis. `/petitions/new`) harus mengirim
  * path-nya sendiri, kalau tidak user mendarat di tempat yang salah.
  *
  * Hanya path relatif yang diterima — nilai dari luar tidak boleh dipakai
  * mengarahkan ke host lain (open redirect).
  */
 export async function requireUser(
-  callbackUrl = "/akun",
+  callbackUrl = "/account",
 ): Promise<SessionUser> {
   const safeCallback = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
     ? callbackUrl
-    : "/akun";
+    : "/account";
   const loginUrl = `/login?callbackUrl=${encodeURIComponent(safeCallback)}`;
 
   const session = await auth();

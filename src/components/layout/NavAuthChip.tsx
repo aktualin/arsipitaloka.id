@@ -48,7 +48,7 @@ export default function NavAuthChip({
 
   if (!user?.email) return null;
 
-  const href = user.role === "ADMIN" ? "/admin" : "/akun";
+  const href = user.role === "ADMIN" ? "/admin" : "/account";
 
   return (
     <Link

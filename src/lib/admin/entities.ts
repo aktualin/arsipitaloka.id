@@ -232,7 +232,7 @@ export const ENTITIES: Record<string, EntityDef> = {
         type: "text",
         list: true,
         slugFrom: "title",
-        help: "Dibuat otomatis dari judul. Dipakai di URL /dokumentasi/<slug>.",
+        help: "Dibuat otomatis dari judul. Dipakai di URL /documentation/<slug>.",
       },
       {
         name: "lead",
@@ -259,7 +259,7 @@ export const ENTITIES: Record<string, EntityDef> = {
         type: "text",
         list: true,
         slugFrom: "title",
-        help: "Dibuat otomatis dari judul. Dipakai di URL /artikel/<slug>.",
+        help: "Dibuat otomatis dari judul. Dipakai di URL /articles/<slug>.",
       },
       {
         name: "type",
@@ -485,15 +485,15 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     ],
   },
   // Petisi: konten buatan USER, jadi alurnya moderasi (bukan CRUD biasa).
-  // Route-nya `/admin/petisi` (bukan entitas generik) — karena itu "petisi"
+  // Route-nya `/admin/petitions` (bukan entitas generik) — karena itu "petisi"
   // WAJIB ada di `ADMIN_PAGES` di `src/proxy.ts`.
   {
     label: "Petisi",
     icon: "FileSignature",
     children: [
-      { href: "/admin/petisi?status=on-review", label: "Menunggu Tinjauan" },
-      { href: "/admin/petisi?status=published", label: "Tayang" },
-      { href: "/admin/petisi?status=deleted", label: "Dihapus" },
+      { href: "/admin/petitions?status=on-review", label: "Menunggu Tinjauan" },
+      { href: "/admin/petitions?status=published", label: "Tayang" },
+      { href: "/admin/petitions?status=deleted", label: "Dihapus" },
     ],
   },
   { href: "/admin/users", label: "User", icon: "Users" },

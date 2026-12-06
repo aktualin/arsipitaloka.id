@@ -137,13 +137,13 @@ export function mailLayout(options: {
                     <p style="margin:0 0 8px 0;">
                       <a href="${escapeHtml(siteUrl("/"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">Beranda</a>
                       &nbsp;·&nbsp;
-                      <a href="${escapeHtml(siteUrl("/buku"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">Katalog Buku</a>
+                      <a href="${escapeHtml(siteUrl("/books"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">Katalog Buku</a>
                       &nbsp;·&nbsp;
                       <a href="${escapeHtml(siteUrl("/news-and-views"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">News &amp; Views</a>
                       &nbsp;·&nbsp;
                       <a href="${escapeHtml(siteUrl("/about"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">About</a>
                       &nbsp;·&nbsp;
-                      <a href="${escapeHtml(siteUrl("/kontak"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">Kontak</a>
+                      <a href="${escapeHtml(siteUrl("/contact"))}" target="_blank" style="color:${MAIL_THEME.body};text-decoration:underline;">Kontak</a>
                     </p>
                     ${unsubscribeHtml}
                   </td>

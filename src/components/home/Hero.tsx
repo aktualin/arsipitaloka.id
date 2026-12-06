@@ -11,7 +11,7 @@ import CartNavButton from "@/components/cart/CartNavButton";
 const navZones = [
   { label: "Pitaloka", href: "/", left: "5.2%", width: "10.5%" },
   { label: "Home", href: "/", left: "37.2%", width: "3.5%" },
-  { label: "Books", href: "/buku", left: "43.3%", width: "3.5%" },
+  { label: "Books", href: "/books", left: "43.3%", width: "3.5%" },
   { label: "About", href: "/about", left: "49.1%", width: "3.8%" },
   { label: "News & Views", href: "/news-and-views", left: "54.9%", width: "8%" },
   { label: "Sign In", href: "/login", left: "79.6%", width: "3.3%" },

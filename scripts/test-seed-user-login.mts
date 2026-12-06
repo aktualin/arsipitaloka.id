@@ -29,7 +29,7 @@ async function main() {
   const data = await session.json();
   console.log("sesi:", JSON.stringify(data));
 
-  for (const path of ["/akun", "/akun/orders", "/akun/library"]) {
+  for (const path of ["/account", "/account/orders", "/account/library"]) {
     const page = await fetch(`${BASE}${path}`, { headers: { cookie }, redirect: "manual" });
     console.log(`GET ${path} → ${page.status}`);
   }

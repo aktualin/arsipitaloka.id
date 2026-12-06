@@ -60,7 +60,7 @@ export default function FreeDownloadButton({
       // Buku sudah diklaim / sudah dimiliki → buka file di tab baru.
       window.open(`/api/read/${bookId}`, "_blank", "noopener,noreferrer");
       setLoading(false);
-      // Segarkan supaya status kepemilikan (mis. di /akun) ikut terbarui.
+      // Segarkan supaya status kepemilikan (mis. di /account) ikut terbarui.
       router.refresh();
     } catch {
       setError("Gagal menghubungi server. Coba lagi.");

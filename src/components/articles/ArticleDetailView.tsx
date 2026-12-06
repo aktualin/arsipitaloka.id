@@ -30,7 +30,7 @@ export default async function ArticleDetailView({ article }: { article: Article 
     getLatestContent({ excludeKind: "artikel", excludeId: article.id }),
   ]);
   const tabSlug = TYPE_TAB[article.type] ?? "berita-terkini";
-  const articlePath = `/artikel/${article.slug}`;
+  const articlePath = `/articles/${article.slug}`;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6">
@@ -42,7 +42,7 @@ export default async function ArticleDetailView({ article }: { article: Article 
               News &amp; Views
             </Link>
             {" · "}
-            <Link href={`/buku/${tabSlug}`} className="hover:underline">
+            <Link href={`/books/${tabSlug}`} className="hover:underline">
               {siteTabLabel(tabSlug)}
             </Link>
           </div>

@@ -7,7 +7,7 @@ import {
   updateAdminName,
   changeAdminPassword,
   updateAdminPhoto,
-} from "@/app/admin/akun/actions";
+} from "@/app/admin/account/actions";
 import { fileToDataUrl, isDataUrl } from "@/lib/file-to-data-url";
 
 export default function AdminAccountForms({

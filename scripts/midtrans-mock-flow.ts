@@ -152,7 +152,7 @@ async function main() {
         csrfToken,
         email: buyerEmail,
         password: buyerPassword,
-        callbackUrl: `${APP_URL}/akun`,
+        callbackUrl: `${APP_URL}/account`,
       }).toString(),
       redirect: "manual",
     });
@@ -218,7 +218,7 @@ async function main() {
       "finish callback → halaman order",
       finishRes.status >= 300 &&
         finishRes.status < 400 &&
-        orderLocation.includes(`/akun/orders/${checkout.orderId}`),
+        orderLocation.includes(`/account/orders/${checkout.orderId}`),
       `${finishRes.status} → ${orderLocation}`,
     );
 
@@ -232,7 +232,7 @@ async function main() {
 
     // pustaka + akses baca
     const libraryHtml = await (
-      await fetch(`${APP_URL}/akun`, { headers: { cookie: cookieHeader() } })
+      await fetch(`${APP_URL}/account`, { headers: { cookie: cookieHeader() } })
     ).text();
     log(
       "buku masuk Pustaka Saya",
@@ -258,7 +258,7 @@ async function main() {
     );
 
     // order detail
-    const detailRes = await fetch(`${APP_URL}/akun/orders/${checkout.orderId}`, {
+    const detailRes = await fetch(`${APP_URL}/account/orders/${checkout.orderId}`, {
       headers: { cookie: cookieHeader() },
     });
     log("halaman detail order terbuka", detailRes.status === 200, `HTTP ${detailRes.status}`);

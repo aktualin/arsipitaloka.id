@@ -16,7 +16,7 @@ type Suggestion = {
 /**
  * Form pencarian global.
  *
- * Submit → `/cari?q=<kata kunci>` (atau `basePath` lain). Saran diambil
+ * Submit → `/search?q=<kata kunci>` (atau `basePath` lain). Saran diambil
  * dari `GET /api/search?q=` dengan debounce, dimunculkan sebagai dropdown.
  *
  * Dipakai di navbar/footer/hero beranda, halaman katalog, dan area admin.
@@ -27,7 +27,7 @@ export default function SearchBar({
   size = "md",
   autoFocus = false,
   className = "",
-  basePath = "/cari",
+  basePath = "/search",
   withSuggestions = true,
   inputClassName = "",
   buttonClassName = "",
@@ -154,8 +154,8 @@ export default function SearchBar({
               <Link
                 href={
                   item.tabSlug
-                    ? `/buku/${item.tabSlug}/${item.slug}`
-                    : `/buku/${item.slug}`
+                    ? `/books/${item.tabSlug}/${item.slug}`
+                    : `/books/${item.slug}`
                 }
                 onClick={() => setOpen(false)}
                 className="block px-4 py-3 hover:bg-neutral-50"

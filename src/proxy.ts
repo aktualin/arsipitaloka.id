@@ -7,12 +7,12 @@ import { ENTITIES } from "@/lib/admin/entities";
  * `/admin` sendiri tidak termasuk — segment pertama kosong.
  */
 const ADMIN_PAGES = new Set([
-  "akun",
+  "account",
   "media",
   // Moderasi petisi: route sendiri (status ON_REVIEW/PUBLISHED/DELETED),
-  // bukan entitas CRUD generik. Tanpa entri ini, /admin/petisi akan
+  // bukan entitas CRUD generik. Tanpa entri ini, /admin/petitions akan
   // di-redirect 307 ke /admin oleh isUnknownAdminPath().
-  "petisi",
+  "petitions",
   "newsletter",
   "orders",
   "profile",
@@ -44,22 +44,22 @@ function isUnknownAdminPath(pathname: string): boolean {
  *   2. `requireAdmin()` → cek role ke DB lagi sebelum merender data sensitif,
  *      supaya role yang diubah admin langsung berlaku (JWT bisa basi 7 hari).
  *
- * `/akun` (pustaka pembeli): wajib login, role apa pun boleh masuk.
+ * `/account` (pustaka pembeli): wajib login, role apa pun boleh masuk.
  */
 export default auth((req) => {
   const { pathname } = req.nextUrl;
   const session = req.auth?.user;
 
-  // Katalog sekarang memakai path: /buku/<tab> dan /buku/kategori/<kategori>.
+  // Katalog sekarang memakai path: /books/<tab> dan /books/category/<kategori>.
   // URL lama (?tab= / ?kategori=) diarahkan ke path barunya supaya tautan
   // lama tidak mati.
-  if (pathname === "/buku") {
+  if (pathname === "/books") {
     const tab = req.nextUrl.searchParams.get("tab");
     const kategori = req.nextUrl.searchParams.get("kategori");
     const target = tab
-      ? `/buku/${tab}`
+      ? `/books/${tab}`
       : kategori
-        ? `/buku/kategori/${kategori}`
+        ? `/books/category/${kategori}`
         : null;
 
     if (target) {
@@ -77,14 +77,14 @@ export default auth((req) => {
   // login, role apa pun. Dengan begini pengunjung anonim langsung diarahkan
   // ke /login?callbackUrl=... tanpa halamannya dirender dulu.
   const isAccountArea =
-    pathname.startsWith("/akun") ||
-    pathname.startsWith("/keranjang") ||
-    pathname === "/petisi/buat" ||
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/cart") ||
+    pathname === "/petitions/new" ||
     // Jalur tulis petisi: gerbang pertama di sini (401 JSON untuk anonim),
     // lapis kedua tetap di tiap route handler (`auth()` + validasi). Membuat
     // endpoint ini tidak bisa dipakai tanpa sesi yang sah — tidak bisa
     // "di-hack" lewat memanggil API langsung.
-    pathname.startsWith("/api/petisi") ||
+    pathname.startsWith("/api/petitions") ||
     pathname.startsWith("/api/uploads");
 
   if (isAdminArea) {
@@ -129,12 +129,12 @@ export const config = {
   matcher: [
     "/admin/:path*",
     "/api/admin/:path*",
-    "/akun/:path*",
-    "/keranjang/:path*",
-    "/petisi/buat",
-    "/api/petisi",
-    "/api/petisi/:path*",
+    "/account/:path*",
+    "/cart/:path*",
+    "/petitions/new",
+    "/api/petitions",
+    "/api/petitions/:path*",
     "/api/uploads",
-    "/buku",
+    "/books",
   ],
 };

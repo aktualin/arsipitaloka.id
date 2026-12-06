@@ -217,7 +217,7 @@ export async function importBooksFromCsv(csvText: string): Promise<ImportResult>
   if (created > 0) {
     revalidatePath("/admin/book");
     revalidatePath("/");
-    revalidatePath("/buku");
+    revalidatePath("/books");
     updateTag("content");
   }
 

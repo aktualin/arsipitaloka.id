@@ -20,17 +20,17 @@ export type BookCardData = {
   isFree: boolean;
   /** File e-book tersedia? (kalau ya, kartu yang sudah dimiliki bisa "Baca") */
   hasFile?: boolean;
-  /** Slug tab bukunya — dipakai untuk link detail `/buku/<tab>/<slug>`. */
+  /** Slug tab bukunya — dipakai untuk link detail `/books/<tab>/<slug>`. */
   tabSlug?: string | null;
 };
 
 /**
- * Kartu buku untuk beranda dan katalog (/buku).
+ * Kartu buku untuk beranda dan katalog (/books).
  * Dipakai di Server Component maupun Client Component.
  */
 export default function BookCard({ book }: { book: BookCardData }) {
-  // Detail buku hidup di bawah tab e-book: /buku/e-book/<slug-buku>
-  const href = `/buku/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
+  // Detail buku hidup di bawah tab e-book: /books/e-book/<slug-buku>
+  const href = `/books/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white">

@@ -23,14 +23,14 @@ export default async function Footer() {
   );
 
   /**
-   * Tujuan yang BUKAN tab `/buku/<slug>`.
+   * Tujuan yang BUKAN tab `/books/<slug>`.
    *
    * Tanpa ini, label yang tidak cocok dengan `SITE_TABS` dirender sebagai
    * teks biasa (bukan tautan) — itu yang akan terjadi pada "Petisi", karena
    * petisi punya URL sendiri dan sengaja tidak dimasukkan ke `SITE_TABS`.
    */
   const extraHrefByLabel = new Map<string, string>([
-    ["petisi", "/petisi"],
+    ["petisi", "/petitions"],
   ]);
 
   const browseLinks = toList(settings["footer.browse.links"]);
@@ -46,7 +46,7 @@ export default async function Footer() {
             consentText={settings["footer.subscribe.text"]}
           />
 
-          {/* Pencarian global — submit diarahkan ke /cari?q=… */}
+          {/* Pencarian global — submit diarahkan ke /search?q=… */}
           <div className="w-full max-w-sm">
             <p className="mb-2 text-sm font-semibold text-white/90">
               Cari Buku
@@ -69,7 +69,7 @@ export default async function Footer() {
             {browseLinks.map((l) => {
               const key = l.toLowerCase().replace(/[^a-z0-9]/g, "");
               const slug = slugByLabel.get(key);
-              const href = slug ? `/buku/${slug}` : extraHrefByLabel.get(key);
+              const href = slug ? `/books/${slug}` : extraHrefByLabel.get(key);
               return href ? (
                 <Link key={l} href={href} className="flex min-h-9 items-center hover:text-white">
                   {l}

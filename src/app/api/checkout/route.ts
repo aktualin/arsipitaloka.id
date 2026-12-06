@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   if (await canAccessBook(userId, book.id)) {
     return Response.json({
       alreadyOwned: true,
-      redirectUrl: "/akun",
+      redirectUrl: "/account",
     });
   }
 
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         error:
           "Anda sudah punya order yang menunggu pembayaran untuk buku ini.",
         orderId: pending.id,
-        redirectUrl: `/akun/orders/${pending.id}`,
+        redirectUrl: `/account/orders/${pending.id}`,
       },
       { status: 409 },
     );
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     return Response.json({
       free: true,
       orderId: order.id,
-      redirectUrl: `/akun/orders/${order.id}`,
+      redirectUrl: `/account/orders/${order.id}`,
     });
   }
 

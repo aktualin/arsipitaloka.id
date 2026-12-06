@@ -77,7 +77,7 @@ export async function getBookSeoData(slug: string): Promise<BookSeoData | null> 
 
 /** Path kanonik buku — selalu di bawah tab e-book. */
 export function bookCanonicalPath(slug: string): string {
-  return `/buku/${BOOK_TAB_SLUG}/${slug}`;
+  return `/books/${BOOK_TAB_SLUG}/${slug}`;
 }
 
 /** Buang markup HTML lalu rapikan spasi. */
@@ -199,8 +199,8 @@ export function bookJsonLd(book: BookSeoData) {
 export function bookBreadcrumbJsonLd(book: BookSeoData) {
   return breadcrumbJsonLd([
     { name: "Beranda", path: "/" },
-    { name: "Katalog", path: "/buku" },
-    { name: "E-Book", path: `/buku/${BOOK_TAB_SLUG}` },
+    { name: "Katalog", path: "/books" },
+    { name: "E-Book", path: `/books/${BOOK_TAB_SLUG}` },
     { name: book.title, path: bookCanonicalPath(book.slug) },
   ]);
 }

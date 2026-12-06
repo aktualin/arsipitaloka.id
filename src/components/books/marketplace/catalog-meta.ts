@@ -8,11 +8,11 @@
  * kata kunci yang tidak natural.
  */
 
-/** Deskripsi katalog semua buku (`/buku`). */
+/** Deskripsi katalog semua buku (`/books`). */
 export const CATALOG_DESCRIPTION =
   "Katalog e-book karya Rieke Diah Pitaloka di Arsip Pitaloka. Jelajahi koleksi buku, esai, dan kajian yang bisa dibaca langsung secara online.";
 
-/** Deskripsi per kanal (`/buku/<tab>`), memakai label kanal sebagai kunci. */
+/** Deskripsi per kanal (`/books/<tab>`), memakai label kanal sebagai kunci. */
 export const TAB_DESCRIPTIONS: Record<string, string> = {
   "e-book":
     "Katalog e-book karya Rieke Diah Pitaloka: koleksi buku dan tulisan yang tersedia untuk dibaca online di Arsip Pitaloka.",
@@ -34,7 +34,7 @@ export function tabDescription(slug: string | undefined): string {
   return TAB_DESCRIPTIONS[slug] ?? CATALOG_DESCRIPTION;
 }
 
-/** Deskripsi kategori buku (`/buku/kategori/<slug>`). */
+/** Deskripsi kategori buku (`/books/category/<slug>`). */
 export function categoryDescription(name: string): string {
   return `Katalog buku kategori ${name} di Arsip Pitaloka — kumpulan karya dan tulisan Rieke Diah Pitaloka yang bisa dibaca online.`;
 }

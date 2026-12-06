@@ -7,7 +7,7 @@ import { PrismaClient } from "../prisma/generated/prisma/client";
  *
  * Membuat tiga petisi contoh dengan isi yang realistis — satu tayang (dengan
  * banyak tanda tangan), satu menunggu tinjauan, satu terhapus — supaya
- * halaman `/petisi`, `/petisi/<slug>`, `/akun/petisi`, dan `/admin/petisi`
+ * halaman `/petitions`, `/petitions/<slug>`, `/account/petitions`, dan `/admin/petitions`
  * bisa dilihat dalam keadaan terisi.
  *
  *   npx tsx scripts/petition-fixture.ts create
@@ -127,7 +127,7 @@ async function create() {
         authorId: admin.id,
       },
     });
-    console.log(`${petition.status.padEnd(10)} /petisi/${petition.slug}`);
+    console.log(`${petition.status.padEnd(10)} /petitions/${petition.slug}`);
   }
 
   console.log(

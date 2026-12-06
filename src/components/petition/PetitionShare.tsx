@@ -28,7 +28,7 @@ export default function PetitionShare({
   compact = false,
   className = "",
 }: Props) {
-  const path = `/petisi/${slug}`;
+  const path = `/petitions/${slug}`;
   const [full, setFull] = useState(path);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

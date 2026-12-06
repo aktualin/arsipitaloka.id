@@ -83,7 +83,7 @@ async function buildDocumentationMetadata(
 }
 
 /**
- * `/dokumentasi/<slug>` — halaman detail dokumentasi (pola blog).
+ * `/documentation/<slug>` — halaman detail dokumentasi (pola blog).
  *
  * Query `?preview=1` membuka mode pratinjau: dokumentasi yang belum tayang
  * hanya dirender untuk admin yang sudah login.

@@ -59,7 +59,7 @@ const HOME_JSON_LD = {
       "@type": "ListItem",
       position: index + 1,
       name: tab.label,
-      url: absoluteUrl(`/buku/${tab.slug}`),
+      url: absoluteUrl(`/books/${tab.slug}`),
     })),
   },
 };

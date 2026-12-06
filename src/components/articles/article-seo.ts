@@ -1,5 +1,5 @@
 /**
- * Helper SEO untuk halaman artikel (`/artikel/<slug>`).
+ * Helper SEO untuk halaman artikel (`/articles/<slug>`).
  *
  * Berisi pembuatan JSON-LD `Article` + `BreadcrumbList` dan pemetaan
  * tipe artikel → label kanal. Dipisah dari page supaya halaman tetap
@@ -83,7 +83,7 @@ export type ArticleSeoData = {
 
 /** JSON-LD `Article` untuk satu artikel. */
 export function articleJsonLd(article: ArticleSeoData) {
-  const path = `/artikel/${article.slug}`;
+  const path = `/articles/${article.slug}`;
   const url = absoluteUrl(path);
   const description = articleDescription(article);
   const words = articleWordCount(article.body);

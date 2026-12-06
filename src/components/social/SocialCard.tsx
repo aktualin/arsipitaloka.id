@@ -70,7 +70,7 @@ export default function SocialCard({
           <div className="min-w-0">
             <SocialPlatformBadge platform={post.platform} />
             <h3 className="mt-2 text-sm font-semibold leading-snug text-black">
-              <Link href={`/sosmed/${post.id}`} className="hover:underline">
+              <Link href={`/social/${post.id}`} className="hover:underline">
                 {post.title}
               </Link>
             </h3>
@@ -93,8 +93,8 @@ export default function SocialCard({
             <Link
               href={
                 book.tabSlug
-                  ? `/buku/${book.tabSlug}/${book.slug}`
-                  : `/buku/${book.slug}`
+                  ? `/books/${book.tabSlug}/${book.slug}`
+                  : `/books/${book.slug}`
               }
               className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95"
             >
@@ -113,7 +113,7 @@ export default function SocialCard({
           ) : null}
           {article ? (
             <Link
-              href={`/artikel/${article.slug}`}
+              href={`/articles/${article.slug}`}
               className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95"
             >
               <PanelsTopLeft size={14} className="shrink-0" />
@@ -121,7 +121,7 @@ export default function SocialCard({
             </Link>
           ) : null}
           <Link
-            href={`/sosmed/${post.id}`}
+            href={`/social/${post.id}`}
             className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-maroon-dark px-3 text-xs font-medium text-white hover:bg-maroon active:scale-95"
           >
             <ExternalLink size={14} className="shrink-0" /> Detail

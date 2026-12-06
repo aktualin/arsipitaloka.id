@@ -7,7 +7,7 @@ import { findPetitions, type PetitionListFilters } from "@/components/petition/p
 import { INFINITE_PAGE_SIZE, parseOffset } from "@/lib/pagination";
 import type { InfiniteChunk } from "@/components/InfiniteList";
 
-/** Muat 5 petisi tayang berikutnya untuk infinite scroll `/petisi`. */
+/** Muat 5 petisi tayang berikutnya untuk infinite scroll `/petitions`. */
 export async function loadMorePetitions(
   filters: PetitionListFilters,
   offset: number,

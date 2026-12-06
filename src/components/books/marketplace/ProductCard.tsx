@@ -21,7 +21,7 @@ export type MarketplaceBook = {
   isFree: boolean;
   /** File e-book tersedia? (kalau ya, kartu yang sudah dimiliki bisa "Baca") */
   hasFile?: boolean;
-  /** Slug tab bukunya — link detail `/buku/<tab>/<slug-buku>`. */
+  /** Slug tab bukunya — link detail `/books/<tab>/<slug-buku>`. */
   tabSlug?: string | null;
 };
 
@@ -33,7 +33,7 @@ export type MarketplaceBook = {
  * Warna tetap mengikuti tema Pitaloka (maroon), bukan warna marketplace lain.
  */
 export default function ProductCard({ book }: { book: MarketplaceBook }) {
-  const href = `/buku/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
+  const href = `/books/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-maroon/40 hover:shadow-sm">

@@ -8,7 +8,7 @@ import {
   restorePetition,
   softDeletePetition,
   unpublishPetition,
-} from "@/app/admin/petisi/actions";
+} from "@/app/admin/petitions/actions";
 import type { PetitionStatus } from "../../../../prisma/generated/prisma/client";
 
 /**
@@ -17,7 +17,7 @@ import type { PetitionStatus } from "../../../../prisma/generated/prisma/client"
  * Tiap aksi adalah `<form>` tersendiri yang memanggil server action — jadi
  * tetap jalan tanpa JavaScript dan tidak ada state klien yang bisa
  * kadaluwarsa. Hanya "Hapus" yang butuh langkah tambahan, karena alasannya
- * wajib diisi (dibaca pembuat petisi di /akun/petisi).
+ * wajib diisi (dibaca pembuat petisi di /account/petitions).
  */
 export default function PetitionRowActions({
   id,
@@ -130,7 +130,7 @@ export default function PetitionRowActions({
       )}
 
       <a
-        href={`/admin/petisi/${id}`}
+        href={`/admin/petitions/${id}`}
         className={`${btn} border-neutral-300 text-neutral-700 hover:bg-neutral-50`}
       >
         <Eye size={13} /> Ubah

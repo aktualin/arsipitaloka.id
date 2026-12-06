@@ -29,7 +29,7 @@ type Props = {
  * Judul tanpa nama situs (template root layout yang menambahkannya).
  *
  * Halaman pratinjau (`?preview=1`) diberi `noindex`; canonical tetap
- * `/buku/e-book/<slug>` tanpa query string.
+ * `/books/e-book/<slug>` tanpa query string.
  */
 export async function generateMetadata({
   params,
@@ -51,7 +51,7 @@ async function buildBookMetadata(
       title: "Buku tidak ditemukan",
       description:
         "Buku yang Anda cari tidak tersedia atau sudah dihapus dari katalog Arsip Pitaloka.",
-      path: `/buku/${BOOK_TAB_SLUG}/${slug}`,
+      path: `/books/${BOOK_TAB_SLUG}/${slug}`,
       noIndex: true,
     });
   }
@@ -70,7 +70,7 @@ async function buildBookMetadata(
 }
 
 /**
- * `/buku/<slug-tab>/<slug-buku>` — halaman detail buku.
+ * `/books/<slug-tab>/<slug-buku>` — halaman detail buku.
  *
  * Semua buku adalah e-book; `tab` di URL hanya kosmetik. Kalau tab-nya bukan
  * "e-book", dialihkan ke URL kanonik supaya tidak ada tautan mati.
@@ -84,7 +84,7 @@ export default function BookDetailPage({ params, searchParams }: Props) {
   return (
     <>
       {/* Halaman detail tidak memakai gambar hero — navbarnya HTML
-          (lihat `src/app/buku/layout.tsx`). */}
+          (lihat `src/app/books/layout.tsx`). */}
       <Suspense fallback={<PageLoader />}>
         <BookDetailContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -113,7 +113,7 @@ async function BookDetailContent({ params, searchParams }: Props) {
   if (tab !== BOOK_TAB_SLUG) {
     return (
       <RedirectTo
-        to={`/buku/${BOOK_TAB_SLUG}/${book.slug}${isPreview ? "?preview=1" : ""}`}
+        to={`/books/${BOOK_TAB_SLUG}/${book.slug}${isPreview ? "?preview=1" : ""}`}
       />
     );
   }

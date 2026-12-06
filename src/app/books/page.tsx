@@ -13,23 +13,23 @@ import { buildMetadata } from "@/lib/seo";
 /**
  * Metadata statis: katalog semua buku.
  *
- * Canonical selalu `/buku` (tanpa query string) supaya halaman dengan
+ * Canonical selalu `/books` (tanpa query string) supaya halaman dengan
  * filter/paginasi (`?page=`, `?sort=`, `?q=`, …) tetap terindeks ke satu
  * URL utama. Pencarian (`?q=`) ditangani lewat canonical yang sama.
  */
 export const metadata = buildMetadata({
   title: "Katalog Buku",
   description: CATALOG_DESCRIPTION,
-  path: "/buku",
+  path: "/books",
   keywords: catalogKeywords("katalog buku"),
 });
 
 type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * `/buku` — katalog semua buku.
+ * `/books` — katalog semua buku.
  *
- * Tab & kategori memakai path (`/buku/<tab>`, `/buku/kategori/<slug>`);
+ * Tab & kategori memakai path (`/books/<tab>`, `/books/category/<slug>`);
  * pencarian, urutan, dan filter lain memakai query string (`?q=`, `?sort=`,
  * `?bahasa=`, `?hargaMin=`, `?hargaMax=`, `?rating=`, `?gratis=1`).
  */
@@ -68,10 +68,10 @@ async function CatalogContent({
       <CatalogJsonLd
         name="Katalog Buku"
         description={CATALOG_DESCRIPTION}
-        path="/buku"
+        path="/books"
         breadcrumbs={[
           { name: "Beranda", path: "/" },
-          { name: "Katalog", path: "/buku" },
+          { name: "Katalog", path: "/books" },
         ]}
         items={books}
       />

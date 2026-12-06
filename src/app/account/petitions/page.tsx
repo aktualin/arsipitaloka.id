@@ -22,7 +22,7 @@ import { buildPrivateMetadata } from "@/lib/seo";
 export const metadata = buildPrivateMetadata({
   title: "Petisi Saya",
   description: "Daftar petisi yang Anda buat dan tandatangani di Arsip Pitaloka.",
-  path: "/akun/petisi",
+  path: "/account/petitions",
 });
 
 type SearchParams = {
@@ -49,7 +49,7 @@ async function AccountPetitionsContent({
 }) {
   await connection();
 
-  const user = await requireUser("/akun/petisi");
+  const user = await requireUser("/account/petitions");
   const sp = await searchParams;
 
   const status = petitionStatusFromSlug(sp.status);
@@ -81,7 +81,7 @@ async function AccountPetitionsContent({
           </p>
         </div>
         <Link
-          href="/petisi/buat"
+          href="/petitions/new"
           className="inline-flex h-9 items-center gap-2 rounded-full bg-maroon-dark px-4 text-sm font-medium text-white transition hover:bg-maroon active:scale-95"
         >
           <PenLine size={15} />
@@ -104,8 +104,8 @@ async function AccountPetitionsContent({
         {filters.map((filter) => {
           const active = (sp.status ?? undefined) === filter.value;
           const href = filter.value
-            ? `/akun/petisi?status=${filter.value}`
-            : "/akun/petisi";
+            ? `/account/petitions?status=${filter.value}`
+            : "/account/petitions";
           return (
             <Link
               key={filter.label}

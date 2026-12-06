@@ -6,7 +6,7 @@ import NavAuthMenu from "@/components/layout/NavAuthMenu";
 
 /**
  * Navbar HTML untuk halaman yang navbar desainnya tidak ikut ter-render ke
- * dalam gambar (mis. area `/buku`).
+ * dalam gambar (mis. area `/books`).
  *
  * Sebelumnya navbar di halaman ini ikut tercetak di dalam gambar hero
  * (`books-hero.jpg`), sehingga logo & teksnya ikut jadi piksel gambar — tajam
@@ -24,7 +24,7 @@ import NavAuthMenu from "@/components/layout/NavAuthMenu";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  // { href: "/buku", label: "Books" },
+  // { href: "/books", label: "Books" },
   // { href: "/about", label: "About" },
   // { href: "/news-and-views", label: "News & Views" },
 ];

@@ -7,7 +7,7 @@ import { loadMoreTiktokPosts } from "@/components/infinite/load-more-content";
 import SocialEmbedPlayer from "./SocialEmbedPlayer";
 
 /**
- * Katalog curate TikTok di `/buku/kategori/viral-for-justice`.
+ * Katalog curate TikTok di `/books/category/viral-for-justice`.
  *
  * Kategori "#ViralForJustice" menampilkan kumpulan Posting TikTok
  * (tabel `TiktokPost`) yang sama dipakai di section #ViralForJustice di

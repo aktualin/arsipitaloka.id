@@ -2,22 +2,22 @@
  * Uji coba fitur petisi end-to-end.
  *
  * Yang diuji:
- *    1. POST /api/petisi tanpa sesi            → 401
- *    2. POST /api/petisi tanpa checkbox        → 400 (syarat ditegakkan di server)
- *    3. POST /api/petisi                       → 201, status ON_REVIEW, slug "-<6 angka>"
- *    4. GET  /petisi/<slug> anonim             → 404 SUNGGUHAN (bukan 200)
- *    5. GET  /petisi                           → judul petisi TIDAK muncul
+ *    1. POST /api/petitions tanpa sesi            → 401
+ *    2. POST /api/petitions tanpa checkbox        → 400 (syarat ditegakkan di server)
+ *    3. POST /api/petitions                       → 201, status ON_REVIEW, slug "-<6 angka>"
+ *    4. GET  /petitions/<slug> anonim             → 404 SUNGGUHAN (bukan 200)
+ *    5. GET  /petitions                           → judul petisi TIDAK muncul
  *    6. approve (langsung ke DB)                → PUBLISHED + publishedAt
- *    7. GET  /petisi/<slug> anonim             → 200 + judul muncul
+ *    7. GET  /petitions/<slug> anonim             → 200 + judul muncul
  *    8. POST .../sign oleh user B              → 200, signatureCount = 1, hash sah
  *    9. POST .../sign kedua oleh B             → 409 alreadySigned, count tetap 1
  *   10. komentar melebihi batas grafem          → 400
  *   11. format angka tanda tangan               → "1.000" / "10.000" / "1,2 jt"
- *   12. soft delete                             → /petisi/<slug> 404, TTD masih ada
+ *   12. soft delete                             → /petitions/<slug> 404, TTD masih ada
  *   13. restore + approve                       → 200 lagi
  *   14. throttle petisi per hari                → 429
  *
- * CATATAN SOAL CACHE. Halaman `/petisi/<slug>` memakai `"use cache"` dengan
+ * CATATAN SOAL CACHE. Halaman `/petitions/<slug>` memakai `"use cache"` dengan
  * tag "petisi", jadi mengubah status langsung di DB TIDAK membuat halamannya
  * ikut berubah — invalidasinya datang dari `updateTag()` di server action
  * admin / `revalidateTag()` di route handler. Supaya uji ini mengukur ATURAN
@@ -107,7 +107,7 @@ async function login(email: string, password: string): Promise<Jar> {
       csrfToken,
       email,
       password,
-      callbackUrl: `${BASE}/akun`,
+      callbackUrl: `${BASE}/account`,
     }).toString(),
     redirect: "manual",
   });
@@ -173,25 +173,25 @@ async function main() {
     };
 
     // 1. tanpa sesi → 401
-    const anon = await postJson("/api/petisi", payload);
-    log("POST /api/petisi tanpa sesi → 401", anon.status === 401, `HTTP ${anon.status}`);
+    const anon = await postJson("/api/petitions", payload);
+    log("POST /api/petitions tanpa sesi → 401", anon.status === 401, `HTTP ${anon.status}`);
 
     const authorJar = await login(authorEmail, password);
 
     // 2. tanpa checkbox pernyataan → 400
     const noAffirm = await postJson(
-      "/api/petisi",
+      "/api/petitions",
       { ...payload, affirm: false },
       authorJar,
     );
     log(
-      "POST /api/petisi tanpa checkbox → 400",
+      "POST /api/petitions tanpa checkbox → 400",
       noAffirm.status === 400,
       `HTTP ${noAffirm.status}`,
     );
 
     // 3. buat petisi
-    const created = await postJson("/api/petisi", payload, authorJar);
+    const created = await postJson("/api/petitions", payload, authorJar);
     const createdJson = (await created.json().catch(() => ({}))) as {
       ok?: boolean;
       id?: string;
@@ -200,7 +200,7 @@ async function main() {
       error?: string;
     };
     log(
-      "POST /api/petisi → 201 ON_REVIEW",
+      "POST /api/petitions → 201 ON_REVIEW",
       created.status === 201 && createdJson.status === "ON_REVIEW",
       `HTTP ${created.status} ${createdJson.error ?? createdJson.status ?? ""}`,
     );
@@ -217,20 +217,20 @@ async function main() {
     );
 
     // 4. slug yang belum tayang → 404 SUNGGUHAN
-    const beforeApprove = await fetch(`${BASE}/petisi/${slug}`, {
+    const beforeApprove = await fetch(`${BASE}/petitions/${slug}`, {
       redirect: "manual",
     });
     log(
-      "GET /petisi/<slug> sebelum disetujui → status 404",
+      "GET /petitions/<slug> sebelum disetujui → status 404",
       beforeApprove.status === 404,
       `HTTP ${beforeApprove.status}`,
     );
 
     // 5. tidak muncul di daftar publik
-    const listBefore = await fetch(`${BASE}/petisi`);
+    const listBefore = await fetch(`${BASE}/petitions`);
     const listBeforeHtml = await listBefore.text();
     log(
-      "judul TIDAK muncul di /petisi",
+      "judul TIDAK muncul di /petitions",
       !listBeforeHtml.includes(title),
     );
 
@@ -242,7 +242,7 @@ async function main() {
     ): Promise<{ id: string; slug: string; title: string }> {
       const newTitle = `${title} ${labelSuffix}`;
       const res = await postJson(
-        "/api/petisi",
+        "/api/petitions",
         { ...payload, title: newTitle },
         authorJar,
       );
@@ -281,7 +281,7 @@ async function main() {
     // 7. tanda tangan
     const signerJar = await login(signerEmail, password);
     const signRes = await postJson(
-      `/api/petisi/${slug}/sign`,
+      `/api/petitions/${slug}/sign`,
       {
         signatureImage: SIGNATURE_PNG,
         comment: "Setuju banget 👍🏽 semangat!",
@@ -306,7 +306,7 @@ async function main() {
     );
 
     // 8. setelah invalidasi dari route TTD, halamannya harus tayang.
-    const afterApprove = await fetch(`${BASE}/petisi/${slug}`);
+    const afterApprove = await fetch(`${BASE}/petitions/${slug}`);
     const afterHtml = await afterApprove.text();
     log(
       "setelah TTD (cache ter-invalidasi) → 200 + judul muncul",
@@ -355,7 +355,7 @@ async function main() {
 
     // 9. tanda tangan kedua oleh user yang sama → 409
     const signAgain = await postJson(
-      `/api/petisi/${slug}/sign`,
+      `/api/petitions/${slug}/sign`,
       { signatureImage: SIGNATURE_PNG, comment: "dobel", affirm: true },
       signerJar,
     );
@@ -385,7 +385,7 @@ async function main() {
     // mencabut sesi pertama (satu akun = satu perangkat), dan jar lama
     // mendadak 401 di langkah berikutnya.
     const tooLong = await postJson(
-      `/api/petisi/${slug}/sign`,
+      `/api/petitions/${slug}/sign`,
       { signatureImage: SIGNATURE_PNG, comment: longComment, affirm: true },
       authorJar,
     );
@@ -416,11 +416,11 @@ async function main() {
     // 12. petisi yang DIHAPUS (soft delete) → 404, dan tanda tangannya aman.
     //     Slug baru supaya pengambilannya cache miss.
     const deleted = await makePetition("yang dihapus", "DELETED");
-    const deletedRes = await fetch(`${BASE}/petisi/${deleted.slug}`, {
+    const deletedRes = await fetch(`${BASE}/petitions/${deleted.slug}`, {
       redirect: "manual",
     });
     log(
-      "petisi DELETED → GET /petisi/<slug> 404",
+      "petisi DELETED → GET /petitions/<slug> 404",
       deletedRes.status === 404,
       `HTTP ${deletedRes.status}`,
     );
@@ -441,16 +441,16 @@ async function main() {
 
     // 13. petisi yang dipulihkan & tayang kembali → 200 (slug baru).
     const restored = await makePetition("yang dipulihkan", "PUBLISHED");
-    const restoredRes = await fetch(`${BASE}/petisi/${restored.slug}`);
+    const restoredRes = await fetch(`${BASE}/petitions/${restored.slug}`);
     const restoredHtml = await restoredRes.text();
     log(
-      "petisi PUBLISHED → GET /petisi/<slug> 200 + judul muncul",
+      "petisi PUBLISHED → GET /petitions/<slug> 200 + judul muncul",
       restoredRes.status === 200 && restoredHtml.includes(restored.title),
       `HTTP ${restoredRes.status}`,
     );
     log(
-      "judul petisi tayang MUNCUL di /petisi",
-      (await (await fetch(`${BASE}/petisi?sort=terbaru`)).text()).includes(
+      "judul petisi tayang MUNCUL di /petitions",
+      (await (await fetch(`${BASE}/petitions?sort=terbaru`)).text()).includes(
         restored.title,
       ),
     );
@@ -459,7 +459,7 @@ async function main() {
     let throttled = 0;
     for (let i = 0; i < 6; i += 1) {
       const res = await postJson(
-        "/api/petisi",
+        "/api/petitions",
         { ...payload, title: `${title} bagian ${i + 2}` },
         authorJar,
       );
@@ -503,7 +503,7 @@ async function main() {
     // Cookie lama masih bertanda tangan sah secara kriptografis, jadi ini
     // membuktikan gerbang API tidak bisa dilewati dengan menahan cookie.
     const stalePost = await postJson(
-      "/api/petisi",
+      "/api/petitions",
       { ...payload, title: `${title} sesi dicabut` },
       signerJar,
     );

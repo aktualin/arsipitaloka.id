@@ -11,7 +11,7 @@ import { absoluteUrl } from "@/lib/seo";
  * artikel, dokumentasi, media sosial, dan halaman statis.
  *
  * Halaman yang tidak ikut: area admin/pembeli, halaman auth, hasil pencarian
- * (`/cari`), dan nomor halaman katalog (&gt;1) — semuanya sudah ditandai
+ * (`/search`), dan nomor halaman katalog (&gt;1) — semuanya sudah ditandai
  * `noindex` atau tidak masuk akal untuk diindeks.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -52,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const statis: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/buku"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl("/books"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
     {
       url: absoluteUrl("/news-and-views"),
       lastModified: now,
@@ -60,16 +60,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     { url: absoluteUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    { url: absoluteUrl("/kontak"), lastModified: now, changeFrequency: "yearly", priority: 0.4 },
-    { url: absoluteUrl("/sosmed"), lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-    { url: absoluteUrl("/petisi"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: absoluteUrl("/contact"), lastModified: now, changeFrequency: "yearly", priority: 0.4 },
+    { url: absoluteUrl("/social"), lastModified: now, changeFrequency: "weekly", priority: 0.6 },
+    { url: absoluteUrl("/petitions"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
   ];
 
   // Kanal konten: hanya yang punya URL katalog sendiri.
   const kanal: MetadataRoute.Sitemap = SITE_TABS.filter(
     (tab) => tab.slug !== "dokumentasi",
   ).map((tab) => ({
-    url: absoluteUrl(`/buku/${tab.slug}`),
+    url: absoluteUrl(`/books/${tab.slug}`),
     lastModified: now,
     changeFrequency: "weekly",
     priority: tab.slug === BOOK_TAB_SLUG ? 0.9 : 0.7,
@@ -77,35 +77,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Kategori buku.
   const kategori: MetadataRoute.Sitemap = categories.map((category) => ({
-    url: absoluteUrl(`/buku/kategori/${category.slug}`),
+    url: absoluteUrl(`/books/category/${category.slug}`),
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.6,
   }));
 
   const buku: MetadataRoute.Sitemap = books.map((book) => ({
-    url: absoluteUrl(`/buku/${BOOK_TAB_SLUG}/${book.slug}`),
+    url: absoluteUrl(`/books/${BOOK_TAB_SLUG}/${book.slug}`),
     lastModified: book.updatedAt,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
   const artikel: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: absoluteUrl(`/artikel/${article.slug}`),
+    url: absoluteUrl(`/articles/${article.slug}`),
     lastModified: article.updatedAt,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
   const dokumentasi: MetadataRoute.Sitemap = docs.map((doc) => ({
-    url: absoluteUrl(`/dokumentasi/${doc.slug}`),
+    url: absoluteUrl(`/documentation/${doc.slug}`),
     lastModified: doc.eventDate,
     changeFrequency: "yearly",
     priority: 0.5,
   }));
 
   const mediaSosial: MetadataRoute.Sitemap = socials.map((post) => ({
-    url: absoluteUrl(`/sosmed/${post.id}`),
+    url: absoluteUrl(`/social/${post.id}`),
     lastModified: post.updatedAt,
     changeFrequency: "monthly",
     priority: 0.5,
@@ -114,7 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Petisi: hanya yang sudah tayang. ON_REVIEW & DELETED tidak boleh masuk
   // sitemap — URL-nya memang membalas 404.
   const petisi: MetadataRoute.Sitemap = petitions.map((petition) => ({
-    url: absoluteUrl(`/petisi/${petition.slug}`),
+    url: absoluteUrl(`/petitions/${petition.slug}`),
     lastModified: petition.updatedAt,
     changeFrequency: "daily",
     priority: 0.7,

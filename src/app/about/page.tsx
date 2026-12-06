@@ -67,7 +67,7 @@ const ABOUT_JSON_LD = [
 const MENU_ZONES: Zone[] = [
   {
     label: "Kumpulan Buku Original",
-    href: "/buku",
+    href: "/books",
     x: 1481,
     y: 236,
     w: 271,
@@ -76,7 +76,7 @@ const MENU_ZONES: Zone[] = [
   },
   {
     label: "Biografi Rieke Diah Pitaloka",
-    href: "/buku/kategori/biografi",
+    href: "/books/category/biografi",
     x: 1481,
     y: 298,
     w: 303,
@@ -106,7 +106,7 @@ const MENU_ZONES: Zone[] = [
 /** Tombol "Know Us More >" — teks putih di atas bar maroon. */
 const KNOW_US_MORE_ZONE: Zone = {
   label: "Know Us More",
-  href: "/buku/kategori/biografi",
+  href: "/books/category/biografi",
   x: 1017.6,
   y: 2422.1,
   w: 255.9,

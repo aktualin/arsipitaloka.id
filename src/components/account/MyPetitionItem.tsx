@@ -100,7 +100,7 @@ export function MyPetitionItem({ petition }: { petition: Row }) {
     {petition.status === "PUBLISHED" ? (
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
-          href={`/petisi/${petition.slug}`}
+          href={`/petitions/${petition.slug}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-maroon active:scale-95"
         >
           <ExternalLink size={14} />

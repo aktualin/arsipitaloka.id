@@ -215,7 +215,7 @@ small{color:#666}</style></head><body>
       }
       notifications.push({ orderId: tx.orderId, status, body });
 
-      const finish = new URL(tx.finishUrl ?? "/akun/orders");
+      const finish = new URL(tx.finishUrl ?? "/account/orders");
       finish.searchParams.set("order_id", tx.orderId);
       finish.searchParams.set("transaction_status", "settlement");
       finish.searchParams.set("status_code", "200");
@@ -229,7 +229,7 @@ small{color:#666}</style></head><body>
     if (req.method === "POST" && path.endsWith("/cancel")) {
       const token = path.split("/")[2] ?? "";
       const tx = transactions.get(token);
-      const target = new URL(tx?.cancelUrl ?? "/keranjang");
+      const target = new URL(tx?.cancelUrl ?? "/cart");
       if (tx) target.searchParams.set("order_id", tx.orderId);
       res.writeHead(302, { Location: target.toString() });
       res.end();

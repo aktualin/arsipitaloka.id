@@ -43,7 +43,7 @@ export async function loadMoreTiktokPosts(offset: number): Promise<InfiniteChunk
   return { count: rows.length, items: rows.map((post) => <TikTokCard key={post.id} post={post} />) };
 }
 
-/** `/sosmed` — semua platform, kartu `SocialCard`. */
+/** `/social` — semua platform, kartu `SocialCard`. */
 export async function loadMoreSosmed(offset: number): Promise<InfiniteChunk> {
   const rows = await findSocialPosts(undefined, parseOffset(offset), INFINITE_PAGE_SIZE);
   return { count: rows.length, items: rows.map((p) => <SosmedCard key={p.id} row={p} />) };

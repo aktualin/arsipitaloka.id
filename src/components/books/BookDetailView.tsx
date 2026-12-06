@@ -26,7 +26,7 @@ function formatBytes(bytes: number | null): string {
 
 /**
  * Halaman detail satu buku.
- * URL: `/buku/<slug-tab>/<slug-buku>`.
+ * URL: `/books/<slug-tab>/<slug-buku>`.
  */
 export default async function BookDetailView({
   book,
@@ -42,7 +42,7 @@ export default async function BookDetailView({
   const midtransMode = midtrans.mode;
   const { socialMedia } = await getBookRelations(book.id);
 
-  const bookPath = `/buku/${BOOK_TAB_SLUG}/${book.slug}`;
+  const bookPath = `/books/${BOOK_TAB_SLUG}/${book.slug}`;
 
   const fitur: { label: string; value: string }[] = [
     { label: "Bahasa", value: book.language },
@@ -81,18 +81,18 @@ export default async function BookDetailView({
       <div className="mt-6">
         <div>
           <div className="flex items-center gap-2 overflow-x-auto text-xs text-neutral-500 sm:text-sm">
-          <Link href="/buku" className="shrink-0 hover:underline">
+          <Link href="/books" className="shrink-0 hover:underline">
             Katalog
           </Link>
           {" · "}
-          <Link href={`/buku/${BOOK_TAB_SLUG}`} className="shrink-0 truncate hover:underline">
+          <Link href={`/books/${BOOK_TAB_SLUG}`} className="shrink-0 truncate hover:underline">
             E-Book
           </Link>
           {book.category ? (
             <>
               {" · "}
               <Link
-                href={`/buku/kategori/${book.category.slug}`}
+                href={`/books/category/${book.category.slug}`}
                 className="shrink-0 truncate hover:underline"
               >
                 {book.category.name}
@@ -158,7 +158,7 @@ export default async function BookDetailView({
                   </a>
                 ) : null}
                 <Link
-                  href="/akun"
+                  href="/account"
                   className="text-sm font-medium text-maroon hover:underline"
                 >
                   Lihat di Pustaka Saya →
@@ -173,7 +173,7 @@ export default async function BookDetailView({
                   — hubungi kami bila Anda membutuhkannya.
                 </p>
                 <Link
-                  href="/akun"
+                  href="/account"
                   className="text-sm font-medium text-maroon hover:underline"
                 >
                   Lihat di Pustaka Saya →

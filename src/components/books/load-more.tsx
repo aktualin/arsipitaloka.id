@@ -7,7 +7,7 @@ import type { InfiniteChunk } from "@/components/InfiniteList";
 
 const KEYS = ["q", "sort", "bahasa", "hargaMin", "hargaMax", "rating", "gratis"] as const;
 
-/** Muat 5 buku katalog berikutnya (infinite scroll `/buku`). */
+/** Muat 5 buku katalog berikutnya (infinite scroll `/books`). */
 export async function loadMoreBooks(
   params: { raw: CatalogRawParams; categorySlug: string },
   offset: number,

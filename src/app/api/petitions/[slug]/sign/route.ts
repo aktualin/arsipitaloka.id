@@ -13,7 +13,7 @@ import {
 import { isStorageConfigured, putSignaturePng } from "@/lib/storage/supabase-s3";
 
 /**
- * POST /api/petisi/<slug>/sign — tanda tangani petisi.
+ * POST /api/petitions/<slug>/sign — tanda tangani petisi.
  *
  * Aturan yang ditegakkan DI SINI (bukan hanya di UI):
  *
@@ -141,7 +141,7 @@ export async function POST(
     const uploaded = await putSignaturePng(petition.id, imageCheck.value);
     signatureUrl = uploaded.url;
   } catch (error) {
-    console.error("[api/petisi/sign] unggah tanda tangan gagal", error);
+    console.error("[api/petitions/sign] unggah tanda tangan gagal", error);
     return Response.json(
       { error: "Gagal menyimpan tanda tangan. Coba lagi." },
       { status: 502 },
@@ -179,8 +179,8 @@ export async function POST(
       }),
     ]);
 
-    revalidatePath("/petisi");
-    revalidatePath(`/petisi/${petition.slug}`);
+    revalidatePath("/petitions");
+    revalidatePath(`/petitions/${petition.slug}`);
     // `{ expire: 0 }` = kedaluwarsa segera. `updateTag()` (yang tidak butuh
     // profil) hanya sah di Server Action, bukan di Route Handler.
     revalidateTag("petisi", { expire: 0 });
@@ -203,7 +203,7 @@ export async function POST(
         { status: 409 },
       );
     }
-    console.error("[api/petisi/sign]", error);
+    console.error("[api/petitions/sign]", error);
     return Response.json(
       { error: "Gagal menyimpan tanda tangan. Coba lagi." },
       { status: 500 },

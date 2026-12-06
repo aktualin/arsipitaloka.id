@@ -278,7 +278,7 @@ export async function saveEntity(
 
   revalidatePath("/");
   revalidatePath(`/admin/${key}`);
-  revalidatePath("/akun");
+  revalidatePath("/account");
   updateTag("content");
 
   // Newsletter: kabari pelanggan lewat email begitu konten baru tayang atau
@@ -410,7 +410,7 @@ export async function deleteEntity(
 
   revalidatePath("/");
   revalidatePath(`/admin/${key}`);
-  revalidatePath("/akun");
+  revalidatePath("/account");
   updateTag("content");
 
   return { ok: true, message: `${def.label} berhasil dihapus.` };
@@ -463,7 +463,7 @@ export async function bulkDeleteEntity(
 
   revalidatePath("/");
   revalidatePath(`/admin/${key}`);
-  revalidatePath("/akun");
+  revalidatePath("/account");
   updateTag("content");
 
   const message =

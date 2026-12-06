@@ -15,7 +15,7 @@ export default function RelatedSocialMedia({
       <h3 className="mb-4 text-lg font-semibold text-neutral-900">{heading}</h3>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
-          <Link key={post.id} href={`/sosmed/${post.id}`} className="group block">
+          <Link key={post.id} href={`/social/${post.id}`} className="group block">
             <div className="overflow-hidden rounded-xl border border-neutral-200 transition-shadow group-hover:shadow-md">
               <SocialEmbedPlayer
                 platform={post.platform}

@@ -63,7 +63,7 @@ export function buildPetitionHref(
     search.set(key, value);
   }
   const qs = search.toString();
-  return qs ? `/petisi?${qs}` : "/petisi";
+  return qs ? `/petitions?${qs}` : "/petitions";
 }
 
 export { DEFAULT_PETITION_TOPIC };

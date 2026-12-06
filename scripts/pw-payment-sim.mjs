@@ -81,11 +81,11 @@ async function main() {
   cek("login (akun dibuat & masuk)", !page.url().includes("/login"), page.url());
 
   // 3. cari buku berbayar + buka halamannya
-  await page.goto(`${APP_URL}/buku`, { waitUntil: "domcontentloaded" });
-  const links = await page.locator('a[href*="/buku/"]').evaluateAll((els) =>
+  await page.goto(`${APP_URL}/books`, { waitUntil: "domcontentloaded" });
+  const links = await page.locator('a[href*="/books/"]').evaluateAll((els) =>
     els.map((e) => e.getAttribute("href")).filter(Boolean),
   );
-  // Link detail buku: /buku/<tab>/<slug> — bukan /buku/kategori/<slug>
+  // Link detail buku: /books/<tab>/<slug> — bukan /books/category/<slug>
   const candidates = links.filter((href) => {
     const seg = href.split("?")[0].split("/").filter(Boolean);
     return seg.length >= 3 && seg[0] === "buku" && seg[1] !== "kategori";
@@ -107,7 +107,7 @@ async function main() {
   }
   if (!beli) throw new Error("tidak menemukan buku berbayar di katalog");
   await page.screenshot({ path: `${SHOTS}/pw-2-buku.png`, fullPage: true });
-  cek("halaman buku berbayar terbuka", page.url().includes("/buku/"), page.url());
+  cek("halaman buku berbayar terbuka", page.url().includes("/books/"), page.url());
 
   // 4. klik tombol Beli
   await Promise.all([
@@ -128,7 +128,7 @@ async function main() {
   }
 
   // 6. balik ke situs → halaman order
-  await page.waitForURL(/\/akun\/orders\//, { timeout: 60000 });
+  await page.waitForURL(/\/account\/orders\//, { timeout: 60000 });
   await page.waitForTimeout(2000);
   await page.screenshot({ path: `${SHOTS}/pw-4-order.png`, fullPage: true });
   const isi = await page.locator("body").textContent();
@@ -140,7 +140,7 @@ async function main() {
   cek("status order LUNAS", isi.includes("Lunas"), page.url());
 
   // 7. pustaka saya
-  await page.goto(`${APP_URL}/akun`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${APP_URL}/account`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/pw-5-pustaka.png`, fullPage: true });
   const pustaka = await page.locator("body").textContent();

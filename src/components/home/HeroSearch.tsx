@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
  *   - kapsul input : x 1209–2469 px (30,2 %–61,7 %), y 2078–2222 px
  *   - tombol cari  : x 2566–2755 px (64,2 %–68,9 %), y 2078–2222 px
  *
- * Submit (Enter atau klik tombol) → `/cari?q=<kata kunci>`.
+ * Submit (Enter atau klik tombol) → `/search?q=<kata kunci>`.
  */
 export default function HeroSearch() {
   const router = useRouter();
@@ -25,7 +25,7 @@ export default function HeroSearch() {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const query = value.trim();
-    router.push(query ? `/cari?q=${encodeURIComponent(query)}` : "/cari");
+    router.push(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
   }
 
   return (

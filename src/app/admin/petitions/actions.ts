@@ -29,22 +29,22 @@ function back(message: string, ok: boolean, statusSlug?: string): never {
   const params = new URLSearchParams();
   if (statusSlug) params.set("status", statusSlug);
   params.set("flash", `${ok ? "ok" : "err"}:${message}`);
-  redirect(`/admin/petisi?${params.toString()}`);
+  redirect(`/admin/petitions?${params.toString()}`);
 }
 
 /** Segarkan semua permukaan yang menampilkan petisi. */
 function revalidatePetitions(slug?: string) {
-  revalidatePath("/petisi");
-  if (slug) revalidatePath(`/petisi/${slug}`);
-  revalidatePath("/admin/petisi");
-  revalidatePath("/akun/petisi");
-  // Halaman publik memakai cache bertanda "petisi" (lihat /petisi/[slug]).
+  revalidatePath("/petitions");
+  if (slug) revalidatePath(`/petitions/${slug}`);
+  revalidatePath("/admin/petitions");
+  revalidatePath("/account/petitions");
+  // Halaman publik memakai cache bertanda "petisi" (lihat /petitions/[slug]).
   updateTag("petisi");
 }
 
 async function guard(): Promise<void> {
   const admin = await requireAdmin();
-  if (!admin) redirect("/login?callbackUrl=/admin/petisi");
+  if (!admin) redirect("/login?callbackUrl=/admin/petitions");
 }
 
 function readId(formData: FormData): string {
@@ -234,7 +234,7 @@ export async function savePetition(formData: FormData): Promise<void> {
   const id = readId(formData);
 
   function fail(message: string): never {
-    redirect(`/admin/petisi/${id}?flash=${encodeURIComponent(`err:${message}`)}`);
+    redirect(`/admin/petitions/${id}?flash=${encodeURIComponent(`err:${message}`)}`);
   }
 
   const existing = await prisma.petition.findUnique({
@@ -286,7 +286,7 @@ export async function savePetition(formData: FormData): Promise<void> {
 
   revalidatePetitions(existing.slug);
   redirect(
-    `/admin/petisi/${id}?flash=${encodeURIComponent("ok:Perubahan disimpan.")}`,
+    `/admin/petitions/${id}?flash=${encodeURIComponent("ok:Perubahan disimpan.")}`,
   );
 }
 
@@ -311,7 +311,7 @@ export async function toggleSignatureComment(
   });
   if (!signature) {
     redirect(
-      `/admin/petisi/${petitionId}?flash=${encodeURIComponent("err:Tanda tangan tidak ditemukan.")}`,
+      `/admin/petitions/${petitionId}?flash=${encodeURIComponent("err:Tanda tangan tidak ditemukan.")}`,
     );
   }
 
@@ -322,7 +322,7 @@ export async function toggleSignatureComment(
 
   revalidatePetitions(signature.petition.slug);
   redirect(
-    `/admin/petisi/${petitionId}?flash=${encodeURIComponent(
+    `/admin/petitions/${petitionId}?flash=${encodeURIComponent(
       makePublic
         ? "ok:Komentar ditampilkan kembali."
         : "ok:Komentar disembunyikan.",

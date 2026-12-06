@@ -53,7 +53,7 @@ export default async function PetitionCatalog({
               : "Belum ada petisi yang tayang."}
           </p>
           <Link
-            href="/petisi/buat"
+            href="/petitions/new"
             className="mt-5 inline-flex h-9 items-center gap-2 rounded-full bg-maroon-dark px-5 text-sm font-medium text-white transition hover:bg-maroon active:scale-95"
           >
             <PenLine size={15} />

@@ -47,9 +47,9 @@ function tabKind(slug: string): TabKind {
 
 /** Tujuan tombol "View More" sesuai jenis tab. */
 function viewMoreHref(slug: string, kind: TabKind): string {
-  if (kind === "social") return `/buku/${slug}`;
+  if (kind === "social") return `/books/${slug}`;
   if (kind === "doc") return "/news-and-views";
-  return `/buku/${slug}`;
+  return `/books/${slug}`;
 }
 
 const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
@@ -62,7 +62,7 @@ const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
 function DocCard({ doc }: { doc: DocItemData }) {
   return (
     <Link
-      href={`/dokumentasi/${doc.slug}`}
+      href={`/documentation/${doc.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white transition hover:border-neutral-300"
     >
       <div className="relative flex h-40 items-center justify-center bg-[#3d2b2e]">
@@ -163,7 +163,7 @@ export default function CoursesBrowser({
           </h2>
         </div>
         <Link
-          href={active ? viewMoreHref(active.slug, kind) : "/buku"}
+          href={active ? viewMoreHref(active.slug, kind) : "/books"}
           className="shrink-0 rounded-full bg-maroon-dark px-4 py-2 text-sm font-medium text-white sm:px-5 sm:py-2"
         >
           {buttonLabel}

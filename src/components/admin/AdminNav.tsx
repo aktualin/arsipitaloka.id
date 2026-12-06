@@ -191,7 +191,7 @@ export default function AdminNav({
       {/* Akun */}
       <div className="border-t border-white/10 px-5 py-5">
         <Link
-          href="/admin/akun"
+          href="/admin/account"
           className="flex items-center gap-3 rounded-lg p-1 transition hover:bg-white/10"
         >
           {image ? (

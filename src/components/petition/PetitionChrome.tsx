@@ -28,7 +28,7 @@ export function PetitionMiniHeader() {
           />
         </Link>
         <Link
-          href="/petisi"
+          href="/petitions"
           className="flex min-h-9 items-center text-sm font-medium text-neutral-600 transition hover:text-maroon"
         >
           Semua petisi
@@ -43,7 +43,7 @@ export function PetitionMiniFooter({ copyright }: { copyright?: string }) {
     <footer className="mt-12 border-t border-neutral-200 bg-white">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-neutral-500 sm:px-6">
         <p>{copyright || "© Arsip Pitaloka"}</p>
-        <Link href="/petisi" className="transition hover:text-maroon">
+        <Link href="/petitions" className="transition hover:text-maroon">
           Lihat petisi lainnya
         </Link>
       </div>

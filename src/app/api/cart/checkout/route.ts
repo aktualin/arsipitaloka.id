@@ -92,7 +92,7 @@ export async function POST() {
     return Response.json({
       free: true,
       orderId: order.id,
-      redirectUrl: `/akun/orders/${order.id}`,
+      redirectUrl: `/account/orders/${order.id}`,
     });
   }
 

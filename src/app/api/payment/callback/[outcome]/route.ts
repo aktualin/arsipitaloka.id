@@ -16,8 +16,8 @@ import { applyTransactionStatus } from "@/lib/payment-order";
  * Midtrans tidak bisa dihubungi, order dibiarkan PENDING dan webhook
  *(notifikasi server-to-server) yang menutupi pembayarannya.
  *
- * - `finish` → `/akun/orders/<id>?pembayaran=berhasil|menunggu|gagal`
- * - `cancel` / `error` → `/keranjang?order=<id>&pembayaran=batal`
+ * - `finish` → `/account/orders/<id>?pembayaran=berhasil|menunggu|gagal`
+ * - `cancel` / `error` → `/cart?order=<id>&pembayaran=batal`
  */
 export async function GET(
   request: Request,
@@ -32,14 +32,14 @@ export async function GET(
   // Callback batal/gagal: tidak ada yang perlu diubah di order (status
   // masih PENDING sampai Midtrans menutup transaksi), tinggal arahkan balik.
   if (outcome === "cancel" || outcome === "error") {
-    const target = new URL("/keranjang", base);
+    const target = new URL("/cart", base);
     if (orderId) target.searchParams.set("order", orderId);
     target.searchParams.set("pembayaran", "batal");
     return NextResponse.redirect(target);
   }
 
   if (!orderId) {
-    return NextResponse.redirect(new URL("/keranjang", base));
+    return NextResponse.redirect(new URL("/cart", base));
   }
 
   const order = await prisma.order.findUnique({
@@ -48,10 +48,10 @@ export async function GET(
   });
 
   if (!order) {
-    return NextResponse.redirect(new URL("/keranjang", base));
+    return NextResponse.redirect(new URL("/cart", base));
   }
 
-  const target = new URL(`/akun/orders/${order.id}`, base);
+  const target = new URL(`/account/orders/${order.id}`, base);
 
   // Order gratis / manual tidak pernah lewat gateway.
   if (order.paymentProvider !== "midtrans") {
