@@ -100,10 +100,11 @@ function amzDates(now: Date): { amzDate: string; dateStamp: string } {
  */
 function signedHeaders(args: {
   config: StorageConfig;
-  method: "PUT" | "DELETE" | "HEAD";
+  method: "PUT" | "DELETE" | "HEAD" | "GET";
   objectPath: string;
   payloadHash: string;
   contentType?: string;
+  query?: Record<string, string>;
 }): { url: string; headers: Record<string, string> } {
   const { config, method, objectPath, payloadHash, contentType } = args;
 
@@ -111,7 +112,17 @@ function signedHeaders(args: {
   const host = base.hostname;
   // Tiap segmen di-encode, pemisah "/" tidak.
   const encodedKey = objectPath.split("/").map(encodeURIComponent).join("/");
-  const canonicalUri = `${base.pathname.replace(/\/+$/, "")}/${config.bucket}/${encodedKey}`;
+  const canonicalUri =
+    `${base.pathname.replace(/\/+$/, "")}/${config.bucket}` +
+    (encodedKey ? `/${encodedKey}` : "");
+  // Query kanonik SigV4: urut nama, nama & nilai di-encode RFC 3986.
+  const rfc3986 = (v: string) =>
+    encodeURIComponent(v).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  const canonicalQuery = Object.entries(args.query ?? {})
+    .map(([k, v]) => [rfc3986(k), rfc3986(v)])
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${k}=${v}`)
+    .join("&");
 
   const { amzDate, dateStamp } = amzDates(new Date());
 
@@ -132,7 +143,7 @@ function signedHeaders(args: {
   const canonicalRequest = [
     method,
     canonicalUri,
-    "", // query string kosong
+    canonicalQuery,
     canonicalHeaders,
     signedHeaderNames,
     payloadHash,
@@ -160,7 +171,8 @@ function signedHeaders(args: {
   };
   if (contentType) headers["content-type"] = contentType;
 
-  return { url: `${base.origin}${canonicalUri}`, headers };
+  const qs = canonicalQuery ? `?${canonicalQuery}` : "";
+  return { url: `${base.origin}${canonicalUri}${qs}`, headers };
 }
 
 /** PUT satu objek ke bucket. Melempar `Error` kalau Supabase membalas non-2xx. */
@@ -213,6 +225,59 @@ export async function deleteObject(key: string): Promise<boolean> {
 
   const res = await fetch(url, { method: "DELETE", headers });
   return res.ok || res.status === 404;
+}
+
+export type StoredObject = { key: string; size: number; lastModified: Date };
+
+/**
+ * Daftar objek di bawah `prefix` (ListObjectsV2, mengikuti continuation
+ * token sampai habis). Dipakai halaman /admin/media.
+ */
+export async function listObjects(prefix: string): Promise<StoredObject[]> {
+  const config = readConfig();
+  if (!config) return [];
+  const out: StoredObject[] = [];
+  let token: string | undefined;
+  do {
+    const query: Record<string, string> = { "list-type": "2", prefix };
+    if (token) query["continuation-token"] = token;
+    const { url, headers } = signedHeaders({
+      config,
+      method: "GET",
+      objectPath: "",
+      payloadHash: EMPTY_SHA256,
+      query,
+    });
+    const res = await fetch(url, { headers });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      throw new Error(`Gagal membaca daftar objek (${res.status}): ${detail}`);
+    }
+    const xml = await res.text();
+    const tag = (src: string, name: string) =>
+      src.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1];
+    for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const key = tag(m[1], "Key");
+      if (!key) continue;
+      out.push({
+        key: decodeXml(key),
+        size: Number(tag(m[1], "Size") ?? 0),
+        lastModified: new Date(tag(m[1], "LastModified") ?? 0),
+      });
+    }
+    token = tag(xml, "IsTruncated") === "true" ? tag(xml, "NextContinuationToken") : undefined;
+    if (token) token = decodeXml(token);
+  } while (token);
+  return out;
+}
+
+function decodeXml(v: string): string {
+  return v
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
 /** Key objek: `<prefix>/<userId>/<yyyy>/<mm>/<uuid>.<ext>`. */

@@ -639,4 +639,4 @@ export const BOOK_CSV_TEMPLATE_HEADERS = [
 ];
 
 export const BOOK_CSV_TEMPLATE_ROW =
-  '"Renungan Kloset","Rieke Diah Pitaloka","","Kumpulan renungan di ruang kloset.","Fiksi","/images/seed/cover-renungan-kloset.jpg","Indonesia",248,2003,"978-979-1234-56-7",45000,false,"Yayasan Pitaloka"';
+  '"Renungan Kloset","Rieke Diah Pitaloka","","Kumpulan renungan di ruang kloset.","Fiksi","","Indonesia",248,2003,"978-979-1234-56-7",45000,false,"Yayasan Pitaloka"';

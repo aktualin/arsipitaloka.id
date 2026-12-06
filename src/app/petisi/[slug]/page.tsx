@@ -322,11 +322,7 @@ export default async function PetitionDetailPage({
             <p className="mt-10 text-sm text-neutral-400">Memuat alasan…</p>
           }
         >
-          <SignatureWallSlot
-            petitionId={petition.id}
-            slug={petition.slug}
-            searchParams={searchParams}
-          />
+          <SignatureWallSlot petitionId={petition.id} />
         </Suspense>
       </main>
 
@@ -436,18 +432,8 @@ async function SignatureSlot({
   );
 }
 
-/** Dinding alasan — membaca `?page=`, jadi juga dinamis. */
-async function SignatureWallSlot({
-  petitionId,
-  slug,
-  searchParams,
-}: {
-  petitionId: string;
-  slug: string;
-  searchParams: Promise<{ page?: string }>;
-}) {
+/** Dinding alasan — data selalu terbaru (tidak di-cache), jadi dinamis. */
+async function SignatureWallSlot({ petitionId }: { petitionId: string }) {
   await connection();
-  const sp = await searchParams;
-
-  return <SignatureWall petitionId={petitionId} slug={slug} page={sp.page} />;
+  return <SignatureWall petitionId={petitionId} />;
 }

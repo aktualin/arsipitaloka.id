@@ -1,7 +1,8 @@
 import { MessageSquareQuote } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import Pagination from "@/components/Pagination";
-import { clampPage, parsePage } from "@/lib/pagination";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
+import InfiniteList from "@/components/InfiniteList";
+import { loadMoreSignatures } from "@/components/petition/load-more";
 
 /**
  * Daftar "Alasan menandatangani" — nama penanda tangan + komentarnya.
@@ -14,12 +15,24 @@ import { clampPage, parsePage } from "@/lib/pagination";
  * `dangerouslySetInnerHTML` di sini, dan `sanitizeRichText()` juga salah
  * tempat — ia akan membuang tanda `<` yang user maksudkan sebagai teks.
  *
- * Paginasi memakai query `?page=` (aturan paginasi proyek). Halaman petisi
- * tidak punya daftar lain yang berpaginasi, jadi tidak ada tabrakan.
- * Paginasi dilakukan di server (`skip`/`take` + `count`), bukan di client.
+ * 5 alasan pertama dirender server, sisanya dimuat per 5 saat di-scroll
+ * (`loadMoreSignatures`, yang hanya melayani petisi berstatus PUBLISHED).
  */
 
-const PER_PAGE = 10;
+/** Hanya komentar yang tidak disembunyikan admin, dan yang memang ada. */
+export function publicSignatureWhere(petitionId: string) {
+  return { petitionId, isPublic: true, comment: { not: null } } as const;
+}
+
+export function findPublicSignatures(petitionId: string, skip: number, take: number) {
+  return prisma.petitionSignature.findMany({
+    where: publicSignatureWhere(petitionId),
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
+    select: { id: true, signerName: true, comment: true, createdAt: true },
+  });
+}
 
 const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
   day: "2-digit",
@@ -30,35 +43,16 @@ const DATE_FMT = new Intl.DateTimeFormat("id-ID", {
 
 export default async function SignatureWall({
   petitionId,
-  slug,
-  page: pageParam,
 }: {
   petitionId: string;
-  slug: string;
+  /** @deprecated tidak dipakai lagi (infinite scroll). */
+  slug?: string;
   page?: string;
 }) {
-  // Hanya komentar yang tidak disembunyikan admin, dan yang memang ada.
-  const where = {
-    petitionId,
-    isPublic: true,
-    comment: { not: null },
-  } as const;
-
-  const total = await prisma.petitionSignature.count({ where });
-  const page = clampPage(parsePage(pageParam), total, PER_PAGE);
-
-  const signatures = await prisma.petitionSignature.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    skip: (page - 1) * PER_PAGE,
-    take: PER_PAGE,
-    select: {
-      id: true,
-      signerName: true,
-      comment: true,
-      createdAt: true,
-    },
-  });
+  const [total, signatures] = await Promise.all([
+    prisma.petitionSignature.count({ where: publicSignatureWhere(petitionId) }),
+    findPublicSignatures(petitionId, 0, INFINITE_PAGE_SIZE),
+  ]);
 
   if (total === 0) {
     return (
@@ -82,44 +76,47 @@ export default async function SignatureWall({
         {total} orang menuliskan alasannya.
       </p>
 
-      <ul className="mt-4 space-y-3">
-        {signatures.map((signature) => (
-          <li
-            key={signature.id}
-            className="rounded-xl border border-neutral-200 bg-white p-4"
-          >
-            <div className="flex items-start gap-3">
-              <MessageSquareQuote
-                size={16}
-                className="mt-0.5 shrink-0 text-maroon/60"
-                aria-hidden
-              />
-              <div className="min-w-0">
-                {/* Teks biasa — React meng-escape otomatis. */}
-                <p className="text-sm leading-relaxed text-neutral-800">
-                  {signature.comment}
-                </p>
-                <p className="mt-1.5 text-xs text-neutral-500">
-                  {signature.signerName} · {DATE_FMT.format(signature.createdAt)}
-                </p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {total > PER_PAGE ? (
-        <div className="mt-5">
-          <Pagination
-            basePath={`/petisi/${slug}`}
-            page={page}
-            perPage={PER_PAGE}
-            total={total}
-            params={{}}
-            label="alasan"
-          />
-        </div>
-      ) : null}
+      <div className="mt-4">
+        <InfiniteList
+          className="space-y-3"
+          initialCount={signatures.length}
+          total={total}
+          loadMore={loadMoreSignatures.bind(null, petitionId)}
+          label="alasan"
+        >
+          {signatures.map((signature) => (
+            <SignatureItem key={signature.id} signature={signature} />
+          ))}
+        </InfiniteList>
+      </div>
     </section>
+  );
+}
+
+type SignatureRow = Awaited<ReturnType<typeof findPublicSignatures>>[number];
+
+/** Satu alasan menandatangani (teks biasa, di-escape React). */
+export function SignatureItem({ signature }: { signature: SignatureRow }) {
+  return (
+    <div
+      className="rounded-xl border border-neutral-200 bg-white p-4"
+    >
+      <div className="flex items-start gap-3">
+        <MessageSquareQuote
+          size={16}
+          className="mt-0.5 shrink-0 text-maroon/60"
+          aria-hidden
+        />
+        <div className="min-w-0">
+          {/* Teks biasa — React meng-escape otomatis. */}
+          <p className="text-sm leading-relaxed text-neutral-800">
+            {signature.comment}
+          </p>
+          <p className="mt-1.5 text-xs text-neutral-500">
+            {signature.signerName} · {DATE_FMT.format(signature.createdAt)}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

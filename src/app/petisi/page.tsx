@@ -128,8 +128,6 @@ async function PetitionListContent({
           topic={sp.topic}
           q={sp.q}
           sort={sp.sort}
-          page={sp.page}
-          per={sp.per}
         />
       </div>
     </main>

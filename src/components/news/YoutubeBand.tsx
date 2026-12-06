@@ -2,36 +2,26 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import SocialEmbedPlayer from "@/components/social/SocialEmbedPlayer";
-import { BandPagination } from "@/components/news/BandPagination";
-import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
-
-/** Nama query khusus band ini — terpisah dari band Berita Terkini. */
-const PAGE_PARAM = "ytPage";
-const PER_PARAM = "ytPer";
-
-type NewsSearchParams = {
-  beritaPage?: string;
-  beritaPer?: string;
-  ytPage?: string;
-  ytPer?: string;
-};
+import InfiniteList from "@/components/InfiniteList";
+import { findSocialPosts } from "@/components/social/SocialMediaCatalog";
+import { loadMoreYoutube } from "@/components/infinite/load-more-content";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 
 /**
  * Band video YouTube di halaman News & Views.
  *
  * Menampilkan postingan media sosial berplatform `youtube` yang tayang.
- * Komponen luar (sinkron) membungkus `<Suspense>`; isi dinamis (baca
- * `searchParams` untuk pagination) dipindah ke komponen async + `connection()`.
- * Karena membaca query string, band ini TIDAK bisa `"use cache"`.
+ * 5 video pertama dirender server, sisanya dimuat per 5 saat di-scroll
+ * (`InfiniteList` + `loadMoreYoutube`). Komponen luar (sinkron) membungkus
+ * `<Suspense>`; isi dinamis memakai `connection()`.
+ *
+ * `searchParams` tidak dipakai lagi (dulu `ytPage`/`ytPer`), prop-nya tetap
+ * diterima supaya pemanggil tidak perlu diubah.
  */
-export default function YoutubeBand({
-  searchParams,
-}: {
-  searchParams: Promise<NewsSearchParams>;
-}) {
+export default function YoutubeBand(_props: { searchParams?: Promise<unknown> }) {
   return (
     <Suspense fallback={<YoutubeBandFallback />}>
-      <YoutubeBandContent searchParams={searchParams} />
+      <YoutubeBandContent />
     </Suspense>
   );
 }
@@ -44,40 +34,17 @@ function YoutubeBandFallback() {
   );
 }
 
-async function YoutubeBandContent({
-  searchParams,
-}: {
-  searchParams: Promise<NewsSearchParams>;
-}) {
+async function YoutubeBandContent() {
   await connection();
 
-  const sp = await searchParams;
-  const perPage = parsePerPage(sp.ytPer);
-
   const where = { published: true, platform: "youtube" } as const;
-  const total = await prisma.socialMedia.count({ where });
+  const [total, posts] = await Promise.all([
+    prisma.socialMedia.count({ where }),
+    findSocialPosts("youtube", 0, INFINITE_PAGE_SIZE),
+  ]);
 
   // Kalau belum ada video YouTube, band ini tidak dirender (seperti semula).
   if (total === 0) return null;
-
-  const page = clampPage(parsePage(sp.ytPage), total, perPage);
-
-  const posts = await prisma.socialMedia.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    skip: (page - 1) * perPage,
-    take: perPage,
-    select: {
-      id: true,
-      title: true,
-      platform: true,
-      videoId: true,
-      embedUrl: true,
-      coverUrl: true,
-      caption: true,
-      author: true,
-    },
-  });
 
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
@@ -88,43 +55,56 @@ async function YoutubeBandContent({
         </h2>
       </header>
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => (
-          <div key={post.id} className="min-w-0">
-            <SocialEmbedPlayer
-              platform={post.platform}
-              videoId={post.videoId}
-              embedUrl={post.embedUrl}
-              title={post.title}
-              author={post.author}
-              caption={post.caption}
-              poster={post.coverUrl}
-              defer
-              showOverlay={false}
-            />
-            <h3 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-black">
-              {post.title}
-            </h3>
-            {post.author ? (
-              <p className="mt-1 text-xs text-neutral-500">oleh {post.author}</p>
-            ) : null}
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-8">
-        <BandPagination
-          basePath="/news-and-views"
-          pageParam={PAGE_PARAM}
-          perParam={PER_PARAM}
-          page={page}
-          perPage={perPage}
+      <div className="mt-6">
+        <InfiniteList
+          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          initialCount={posts.length}
           total={total}
+          loadMore={loadMoreYoutube}
           label="video"
-          // Bawa query band Berita Terkini supaya tidak hilang saat pindah halaman.
-          carry={{ beritaPage: sp.beritaPage, beritaPer: sp.beritaPer }}
-        />
+        >
+          {posts.map((post) => (
+            <YoutubeTile key={post.id} post={post} />
+          ))}
+        </InfiniteList>
       </div>
     </section>
+  );
+}
+
+/** Satu video di band YouTube. */
+export function YoutubeTile({
+  post,
+}: {
+  post: {
+    title: string;
+    platform: string;
+    videoId: string;
+    embedUrl: string | null;
+    coverUrl: string | null;
+    caption: string | null;
+    author: string | null;
+  };
+}) {
+  return (
+    <div className="min-w-0">
+      <SocialEmbedPlayer
+        platform={post.platform}
+        videoId={post.videoId}
+        embedUrl={post.embedUrl}
+        title={post.title}
+        author={post.author}
+        caption={post.caption}
+        poster={post.coverUrl}
+        defer
+        showOverlay={false}
+      />
+      <h3 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-black">
+        {post.title}
+      </h3>
+      {post.author ? (
+        <p className="mt-1 text-xs text-neutral-500">oleh {post.author}</p>
+      ) : null}
+    </div>
   );
 }

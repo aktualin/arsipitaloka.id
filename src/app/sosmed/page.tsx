@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import SocialCard from "@/components/social/SocialCard";
-import type { SocialPostData } from "@/components/social/types";
-import Pagination from "@/components/Pagination";
-import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
+import SosmedCard from "@/components/social/SosmedCard";
+import { findSocialPosts } from "@/components/social/SocialMediaCatalog";
+import InfiniteList from "@/components/InfiniteList";
+import { loadMoreSosmed } from "@/components/infinite/load-more-content";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import PageLoader from "@/components/PageLoader";
 import SiteHeader from "@/components/layout/SiteHeader";
 import PageJsonLd from "@/components/seo/PageJsonLd";
@@ -51,65 +52,34 @@ const SOSMED_JSON_LD = [
   ]),
 ];
 
-async function SosmedList({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; per?: string }>;
-}) {
+async function SosmedList() {
   await connection();
 
-  const sp = await searchParams;
-  const perPage = parsePerPage(sp.per);
-  const total = await prisma.socialMedia.count({ where: { published: true } });
-  const page = clampPage(parsePage(sp.page), total, perPage);
-
-  const posts = await prisma.socialMedia.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
-    skip: (page - 1) * perPage,
-    take: perPage,
-    include: {
-      book: { select: { id: true, title: true, slug: true } },
-      documentation: { select: { id: true, title: true } },
-      article: { select: { id: true, title: true, slug: true } },
-    },
-  });
+  const [total, posts] = await Promise.all([
+    prisma.socialMedia.count({ where: { published: true } }),
+    findSocialPosts(undefined, 0, INFINITE_PAGE_SIZE),
+  ]);
 
   if (total === 0) {
     return <p className="py-20 text-center text-neutral-500">Belum ada postingan media sosial.</p>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((p) => {
-          const post: SocialPostData = {
-            id: p.id, title: p.title, platform: p.platform, videoId: p.videoId,
-            embedUrl: p.embedUrl, coverUrl: p.coverUrl, caption: p.caption, author: p.author,
-          };
-          const bookLink = p.book ? { id: p.book.id, title: p.book.title, slug: p.book.slug, tabSlug: "e-book" } : undefined;
-          const docLink = p.documentation ? { id: p.documentation.id, title: p.documentation.title } : undefined;
-          const articleLink = p.article ? { id: p.article.id, title: p.article.title, slug: p.article.slug } : undefined;
-          return <SocialCard key={p.id} post={post} book={bookLink} documentation={docLink} article={articleLink} />;
-        })}
-      </div>
-
-      <Pagination
-        basePath="/sosmed"
-        page={page}
-        perPage={perPage}
-        total={total}
-        label="postingan"
-      />
-    </div>
+    <InfiniteList
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      initialCount={posts.length}
+      total={total}
+      loadMore={loadMoreSosmed}
+      label="postingan"
+    >
+      {posts.map((p) => (
+        <SosmedCard key={p.id} row={p} />
+      ))}
+    </InfiniteList>
   );
 }
 
-export default function SosmedPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; per?: string }>;
-}) {
+export default function SosmedPage() {
   return (
     <>
       <SiteHeader />
@@ -118,7 +88,7 @@ export default function SosmedPage({
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
       <h1 className="mb-6 font-heading text-2xl font-bold text-black sm:mb-8 sm:text-3xl">Media Sosial</h1>
       <Suspense fallback={<PageLoader />}>
-        <SosmedList searchParams={searchParams} />
+        <SosmedList />
       </Suspense>
     </div>
     </>

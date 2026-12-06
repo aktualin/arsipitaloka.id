@@ -2,21 +2,14 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSiteTabs } from "@/lib/site-tabs";
-import {
-  buildBookOrderBy,
-  buildBookWhere,
-  compactParams,
-  parseFilters,
-} from "@/lib/book-search";
-import { clampPage, parsePage, parsePerPage } from "@/lib/pagination";
-import Pagination from "@/components/Pagination";
+import { compactParams, parseFilters } from "@/lib/book-search";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import SortBar from "@/components/books/marketplace/SortBar";
+import ProductGrid from "@/components/books/marketplace/ProductGrid";
 import SearchBar from "@/components/search/SearchBar";
-import SearchResults, {
-  SearchEmptyState,
-  type SearchResultItem,
-} from "@/components/search/SearchResults";
-import type { Prisma } from "../../../prisma/generated/prisma/client";
+import { SearchEmptyState } from "@/components/search/SearchResults";
+import { catalogBookQuery, findCatalogBooks } from "@/components/books/catalog-query";
+import { loadMoreBooks } from "@/components/books/load-more";
 
 /** Panjang maksimum kata kunci yang diproses. */
 const MAX_QUERY_LENGTH = 100;
@@ -39,44 +32,8 @@ export default async function CariContent({
   const filters = parseFilters(sp);
   const query = filters.q.slice(0, MAX_QUERY_LENGTH);
 
-  const perPage = parsePerPage(sp.per);
-  const page = parsePage(sp.page);
-
-  const where = buildBookWhere({ ...filters, q: query }) as Prisma.BookWhereInput;
-  const orderBy = buildBookOrderBy(filters.sort) as Prisma.BookOrderByWithRelationInput[];
-
-  const total = await prisma.book.count({ where });
-  const currentPage = clampPage(page, total, perPage);
-
-  const [books, categories, tabs] = await Promise.all([
-    prisma.book.findMany({
-      where,
-      orderBy,
-      skip: (currentPage - 1) * perPage,
-      take: perPage,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        author: true,
-        coverUrl: true,
-        priceUsd: true,
-        isFree: true,
-        isNew: true,
-        readCount: true,
-        rating: true,
-        language: true,
-        pages: true,
-      },
-    }),
-    prisma.category.findMany({
-      orderBy: { order: "asc" },
-      select: { name: true, slug: true },
-    }),
-    Promise.resolve(getSiteTabs()),
-  ]);
-
-  // Parameter yang diteruskan ke link sort & paginasi supaya filter tidak hilang.
+  // Parameter yang diteruskan ke link sort & muat-berikutnya supaya filter
+  // tidak hilang. Kata kunci sudah dipotong ke MAX_QUERY_LENGTH.
   const linkParams = compactParams({
     q: query,
     sort: filters.sort,
@@ -86,22 +43,18 @@ export default async function CariContent({
     rating: filters.rating?.toString(),
     gratis: filters.gratis ? "1" : undefined,
   });
+  const raw = linkParams as Record<string, string | undefined>;
+  const { where } = catalogBookQuery(raw, "");
 
-  const items: SearchResultItem[] = books.map((book) => ({
-    id: book.id,
-    slug: book.slug,
-    title: book.title,
-    author: book.author,
-    coverUrl: book.coverUrl || null,
-    tabSlug: "e-book",
-    priceUsd: Number(book.priceUsd),
-    isFree: book.isFree,
-    rating: Number(book.rating),
-    language: book.language,
-    pages: book.pages,
-    readCount: book.readCount,
-    isNew: book.isNew,
-  }));
+  const [total, books, categories, tabs] = await Promise.all([
+    prisma.book.count({ where }),
+    findCatalogBooks(raw, "", 0, INFINITE_PAGE_SIZE),
+    prisma.category.findMany({
+      orderBy: { order: "asc" },
+      select: { name: true, slug: true },
+    }),
+    Promise.resolve(getSiteTabs()),
+  ]);
 
   // Tanpa kata kunci → halaman ramah, bukan error.
   if (!query) {
@@ -191,29 +144,24 @@ export default async function CariContent({
       </div>
 
       <div className="mt-6 sm:mt-8">
-        {items.length === 0 ? (
+        {books.length === 0 ? (
           <SearchEmptyState
             query={query}
             categories={categories}
             tabs={tabs}
           />
         ) : (
-          <SearchResults books={items} />
+          <ProductGrid
+            books={books}
+            infinite={{
+              total,
+              resetKey: JSON.stringify(linkParams),
+              loadMore: loadMoreBooks.bind(null, { raw, categorySlug: "" }),
+            }}
+          />
         )}
       </div>
 
-      {total > 0 ? (
-        <div className="mt-6 sm:mt-8">
-          <Pagination
-            basePath="/cari"
-            page={currentPage}
-            perPage={perPage}
-            total={total}
-            params={linkParams}
-            label="buku"
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

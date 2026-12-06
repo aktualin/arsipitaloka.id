@@ -21,13 +21,11 @@ export default function PetitionFilters({
   topic,
   q,
   sort,
-  per,
   total,
 }: {
   topic: string | null;
   q: string;
   sort: PetitionSort;
-  per: number;
   total: number;
 }) {
   const router = useRouter();
@@ -37,13 +35,12 @@ export default function PetitionFilters({
     topic: topic ?? undefined,
     q: q || undefined,
     sort,
-    per: String(per),
   };
 
   function submitSearch(event: React.FormEvent) {
     event.preventDefault();
     router.push(
-      buildPetitionHref(base, { q: draft.trim() || undefined, page: "1" }),
+      buildPetitionHref(base, { q: draft.trim() || undefined }),
     );
   }
 
@@ -74,7 +71,7 @@ export default function PetitionFilters({
 
       <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
         <Link
-          href={buildPetitionHref(base, { topic: undefined, page: "1" })}
+          href={buildPetitionHref(base, { topic: undefined })}
           aria-current={topic === null ? "page" : undefined}
           className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium transition active:scale-95 ${
             topic === null
@@ -89,7 +86,7 @@ export default function PetitionFilters({
           return (
             <Link
               key={item.slug}
-              href={buildPetitionHref(base, { topic: item.slug, page: "1" })}
+              href={buildPetitionHref(base, { topic: item.slug })}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium transition active:scale-95 ${
                 active
@@ -111,7 +108,7 @@ export default function PetitionFilters({
               {" "}
               untuk <strong className="text-neutral-700">“{q}”</strong>{" "}
               <Link
-                href={buildPetitionHref(base, { q: undefined, page: "1" })}
+                href={buildPetitionHref(base, { q: undefined })}
                 className="inline-flex items-center gap-1 text-maroon hover:underline"
               >
                 <X size={12} /> hapus

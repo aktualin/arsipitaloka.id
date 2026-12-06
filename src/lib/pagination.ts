@@ -65,3 +65,15 @@ export function pageWindow(
   }
   return out;
 }
+
+/**
+ * Infinite scroll di halaman publik & area pembeli: 5 item pertama dirender
+ * server, lalu tiap scroll memuat 5 lagi (`src/components/InfiniteList.tsx`).
+ */
+export const INFINITE_PAGE_SIZE = 5;
+
+/** Offset aman dari klien (server action): bilangan bulat ≥ 0. */
+export function parseOffset(value: unknown): number {
+  const n = Number.parseInt(String(value ?? ""), 10);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 100_000) : 0;
+}

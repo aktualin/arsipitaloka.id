@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import BookCard, { type BookCardData } from "@/components/books/BookCard";
 import OwnedBooksProvider from "@/components/books/OwnedBooksProvider";
 import ArticleCard, { type ArticleCardData } from "@/components/articles/ArticleCard";
 import SocialEmbedPlayer from "@/components/social/SocialEmbedPlayer";
+import InfiniteList from "@/components/InfiniteList";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import type { SocialPostData } from "@/components/social/types";
 
 export type CourseTab = { id: string; label: string; slug: string };
@@ -41,11 +43,6 @@ function tabKind(slug: string): TabKind {
   if (slug === "berita-terkini" || slug === "blog" || slug === "umkm")
     return "article";
   return "book";
-}
-
-/** Jumlah item per halaman: video lebih sedikit agar grid rapi. */
-function pageSize(kind: TabKind): number {
-  return kind === "social" ? 3 : 6;
 }
 
 /** Tujuan tombol "View More" sesuai jenis tab. */
@@ -104,7 +101,9 @@ function DocCard({ doc }: { doc: DocItemData }) {
 
 /**
  * Baris tab konten + daftar item di beranda. Tabnya bisa diklik: isi yang
- * ditampilkan mengikuti tab yang dipilih, dan tiap tab dipaginasi di client.
+ * ditampilkan mengikuti tab yang dipilih. Tiap tab menampilkan 5 item, lalu
+ * 5 lagi setiap kali di-scroll (dari data yang sudah dikirim server — beranda
+ * tetap statis/ter-cache). Daftar lengkap ada di tombol "View More".
  * Kelola tabnya di admin → Tab Konten.
  */
 export default function CoursesBrowser({
@@ -121,7 +120,6 @@ export default function CoursesBrowser({
   buttonLabel: string;
 }) {
   const [activeSlug, setActiveSlug] = useState(tabs[0]?.slug ?? "");
-  const [page, setPage] = useState(1);
 
   const active = tabs.find((tab) => tab.slug === activeSlug);
   const kind = tabKind(activeSlug);
@@ -130,15 +128,22 @@ export default function CoursesBrowser({
     [itemsByTab, activeSlug],
   );
 
-  const perPage = pageSize(kind);
-  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * perPage;
-  const visible = items.slice(start, start + perPage);
+  const initial = items.slice(0, INFINITE_PAGE_SIZE);
+
+  // Muat-berikutnya lokal: potong data tab yang sudah ada per 5 item.
+  const loadMore = useCallback(
+    async (offset: number) => {
+      const chunk = items.slice(offset, offset + INFINITE_PAGE_SIZE);
+      return {
+        count: chunk.length,
+        items: chunk.map((item) => <TabItemCard key={itemKey(item)} item={item} />),
+      };
+    },
+    [items],
+  );
 
   function selectTab(slug: string) {
     setActiveSlug(slug);
-    setPage(1); // reset ke halaman 1 saat ganti tab
   }
 
   const emptyText =
@@ -191,74 +196,56 @@ export default function CoursesBrowser({
           </p>
         </div>
       ) : (
-        <>
-          <OwnedBooksProvider>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((item) => {
-                if (item.kind === "book") {
-                  return <BookCard key={item.book.id} book={item.book} />;
-                }
-                if (item.kind === "doc") {
-                  return <DocCard key={item.doc.id} doc={item.doc} />;
-                }
-                if (item.kind === "article") {
-                  return <ArticleCard key={item.article.id} article={item.article} />;
-                }
-                const post = item.social;
-                return (
-                  <div
-                    key={post.id}
-                    className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white p-3"
-                  >
-                    <SocialEmbedPlayer
-                      platform={post.platform}
-                      videoId={post.videoId}
-                      embedUrl={post.embedUrl}
-                      title={post.title}
-                      author={post.author}
-                      poster={post.coverUrl}
-                      defer
-                      showOverlay={false}
-                    />
-                    <h3 className="mt-2 line-clamp-2 px-1 text-sm font-semibold leading-snug text-black">
-                      {post.title}
-                    </h3>
-                    {post.author && !/^https?:\/\//i.test(post.author) ? (
-                      <p className="mt-1 px-1 text-xs text-neutral-500">
-                        oleh {post.author}
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </OwnedBooksProvider>
-
-          {totalPages > 1 ? (
-            <div className="mt-8 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={safePage <= 1}
-                className="inline-flex items-center gap-1 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft size={16} /> Sebelumnya
-              </button>
-              <span className="text-sm text-neutral-600">
-                Halaman {safePage} dari {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage >= totalPages}
-                className="inline-flex items-center gap-1 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Berikutnya <ChevronRight size={16} />
-              </button>
-            </div>
-          ) : null}
-        </>
+        <OwnedBooksProvider>
+          <InfiniteList
+            key={activeSlug}
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            initialCount={initial.length}
+            total={items.length}
+            loadMore={loadMore}
+            label={kind === "social" ? "video" : kind === "book" ? "buku" : "item"}
+          >
+            {initial.map((item) => (
+              <TabItemCard key={itemKey(item)} item={item} />
+            ))}
+          </InfiniteList>
+        </OwnedBooksProvider>
       )}
     </section>
+  );
+}
+
+function itemKey(item: TabItem): string {
+  if (item.kind === "book") return `b-${item.book.id}`;
+  if (item.kind === "doc") return `d-${item.doc.id}`;
+  if (item.kind === "article") return `a-${item.article.id}`;
+  return `s-${item.social.id}`;
+}
+
+/** Satu kartu di grid tab beranda, sesuai jenis item. */
+function TabItemCard({ item }: { item: TabItem }): ReactNode {
+  if (item.kind === "book") return <BookCard book={item.book} />;
+  if (item.kind === "doc") return <DocCard doc={item.doc} />;
+  if (item.kind === "article") return <ArticleCard article={item.article} />;
+  const post = item.social;
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white p-3">
+      <SocialEmbedPlayer
+        platform={post.platform}
+        videoId={post.videoId}
+        embedUrl={post.embedUrl}
+        title={post.title}
+        author={post.author}
+        poster={post.coverUrl}
+        defer
+        showOverlay={false}
+      />
+      <h3 className="mt-2 line-clamp-2 px-1 text-sm font-semibold leading-snug text-black">
+        {post.title}
+      </h3>
+      {post.author && !/^https?:\/\//i.test(post.author) ? (
+        <p className="mt-1 px-1 text-xs text-neutral-500">oleh {post.author}</p>
+      ) : null}
+    </div>
   );
 }

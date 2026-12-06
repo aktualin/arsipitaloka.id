@@ -13,13 +13,9 @@ export const metadata = {
 /**
  * Daftar berkas unggahan (rencana webadmin W17).
  *
- * Folder `public/uploads` berisi gambar yang diunggah dari form admin
- * (sampul buku, cover artikel, dsb). Halaman ini dipakai untuk melihat file
- * apa saja yang ada dan membersihkannya kalau sudah tidak dipakai.
- *
- * Catatan: di Vercel (serverless) folder ini bersifat sementara — file hilang
- * saat instance di-restart. Untuk produksi jangka panjang, file sebaiknya
- * disimpan di object storage (URL di database tetap sama).
+ * Gambar disimpan di Supabase Storage (prefix `uploads/`, `content/`,
+ * `seed/` — lihat `src/lib/admin/media.ts`). Halaman ini dipakai untuk
+ * melihat file apa saja yang ada dan membersihkannya kalau tidak dipakai.
  */
 export default function AdminMediaPage() {
   return (

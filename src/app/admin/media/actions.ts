@@ -8,8 +8,8 @@ import type { ActionState } from "@/lib/admin/action-state";
 /**
  * Hapus satu berkas unggahan (rencana webadmin W17).
  *
- * Nama file comes from browser → `deleteUpload` sudah memeriksa path-nya
- * tetap berada di dalam `public/uploads`.
+ * Key datang dari browser → `deleteUpload` membatasinya ke prefix media
+ * di bucket Supabase.
  */
 export async function deleteMediaFile(
   relPath: string,

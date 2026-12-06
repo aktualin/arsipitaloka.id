@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { parsePdfMeta } from "@/lib/pdf-meta";
+import { isStorageConfigured, putObject } from "@/lib/storage/supabase-s3";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const IMAGE_MAX = 5 * 1024 * 1024; // 5 MB
@@ -19,7 +20,8 @@ const EXT: Record<string, string> = {
 /**
  * POST /api/admin/upload — unggah sampul (image) atau file e-book (PDF).
  *
- * Gambar disimpan di `public/uploads` supaya bisa dipakai `<Image>`.
+ * Gambar disimpan di Supabase Storage (`uploads/<yyyy>/<mm>/<uuid>.<ext>`),
+ * bukan di folder project.
  * PDF disimpan di `storage/private` (TIDAK ikut dilayani Next.js) supaya
  * halamannya hanya bisa diakses lewat route download yang memverifikasi
  * hak akses pembeli.
@@ -78,10 +80,18 @@ export async function POST(request: Request) {
     await writeFile(path.join(dir, filename), buffer);
     url = `/files/${year}/${month}/${filename}`;
   } else {
-    const dir = path.join(process.cwd(), "public", "uploads", year, month);
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, filename), buffer);
-    url = `/uploads/${year}/${month}/${filename}`;
+    if (!isStorageConfigured()) {
+      return Response.json(
+        { error: "Penyimpanan gambar (Supabase) belum dikonfigurasi" },
+        { status: 503 },
+      );
+    }
+    const uploaded = await putObject({
+      key: `uploads/${year}/${month}/${filename}`,
+      body: buffer,
+      contentType: file.type,
+    });
+    url = uploaded.url;
   }
 
   if (kind === "pdf") {

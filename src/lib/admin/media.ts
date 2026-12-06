@@ -1,37 +1,36 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
+import { deleteObject, listObjects, publicUrl } from "@/lib/storage/supabase-s3";
 
 /**
- * Berkas media yang diunggah admin.
+ * Berkas media gambar di Supabase Storage.
  *
- * Gambar disimpan di `public/uploads` (supaya bisa dipakai `<Image>`), PDF
- * e-book disimpan di `storage/private` (TIDAK dilayani Next.js — hanya lewat
- * route `/api/read` & `/api/download`).
+ * Gambar unggahan admin disimpan di bucket (prefix `uploads/`), begitu juga
+ * gambar konten hasil migrasi (`content/`, `seed/`). PDF e-book TIDAK ada di
+ * sini — tetap di `storage/private` karena bucket ini baca-publik, sedangkan
+ * e-book hanya boleh dibuka lewat `/api/read` & `/api/download`.
  *
  * Halaman `/admin/media` memakai daftar ini supaya admin bisa tahu berkas apa
  * yang sudah diunggah dan membersihkannya kalau tidak dipakai lagi.
  */
 
 export type MediaFile = {
-  /** Path relatif terhadap folder uploads, mis. "2026/01/cover-buku.jpg". */
+  /** Key objek di bucket, mis. "uploads/2026/01/<uuid>.jpg". */
   relPath: string;
-  /** URL publik (hanya untuk gambar di `public/uploads`). */
+  /** URL publik Supabase. */
   url: string;
   name: string;
   /** Ukuran berkas dalam byte. */
   size: number;
-  /** Tanggal modifikasi terakhir. */
+  /** Tanggal unggah / ubah terakhir. */
   modifiedAt: Date;
   kind: "image" | "document" | "other";
 };
 
+/** Prefix bucket yang dikelola dari /admin/media. */
+export const MEDIA_PREFIXES = ["uploads/", "content/", "seed/"] as const;
+
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg"]);
 const DOCUMENT_EXT = new Set([".pdf", ".epub", ".doc", ".docx", ".zip"]);
-
-/** Folder tempat berkas unggahan disimpan (relatif terhadap root proyek). */
-export function uploadsDir(): string {
-  return path.join(process.cwd(), "public", "uploads");
-}
 
 function kindOf(fileName: string): MediaFile["kind"] {
   const ext = path.extname(fileName).toLowerCase();
@@ -40,72 +39,31 @@ function kindOf(fileName: string): MediaFile["kind"] {
   return "other";
 }
 
-/**
- * Daftar seluruh berkas di `public/uploads` (rekursif), yang terbaru dulu.
- * Folder yang tidak ada dianggap kosong — bukan error.
- */
+/** Daftar seluruh objek di prefix media, yang terbaru dulu. */
 export async function listUploads(): Promise<MediaFile[]> {
-  const root = uploadsDir();
-  const out: MediaFile[] = [];
-
-  async function walk(dir: string, prefix: string): Promise<void> {
-    let entries;
-    try {
-      entries = await fs.readdir(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      const rel = prefix ? path.posix.join(prefix, entry.name) : entry.name;
-      if (entry.isDirectory()) {
-        await walk(full, rel);
-        continue;
-      }
-      if (!entry.isFile()) continue;
-
-      let stat;
-      try {
-        stat = await fs.stat(full);
-      } catch {
-        continue;
-      }
-
-      out.push({
-        relPath: rel,
-        url: `/uploads/${rel}`,
-        name: entry.name,
-        size: stat.size,
-        modifiedAt: stat.mtime,
-        kind: kindOf(entry.name),
-      });
-    }
-  }
-
-  await walk(root, "");
+  const lists = await Promise.all(MEDIA_PREFIXES.map((p) => listObjects(p)));
+  const out: MediaFile[] = lists.flat().map((o) => ({
+    relPath: o.key,
+    url: publicUrl(o.key),
+    name: o.key.split("/").pop() ?? o.key,
+    size: o.size,
+    modifiedAt: o.lastModified,
+    kind: kindOf(o.key),
+  }));
   out.sort((a, b) => b.modifiedAt.getTime() - a.modifiedAt.getTime());
   return out;
 }
 
 /**
- * Hapus berkas di `public/uploads`.
+ * Hapus satu objek media.
  *
- * `relPath` datang dari browser, jadi harus dicek ulang: path absolut atau
- * `..` di luar folder uploads tidak boleh bisa dihapus.
+ * `relPath` datang dari browser, jadi dibatasi ke prefix media saja — key
+ * tanda tangan petisi atau unggahan user tidak bisa dihapus dari sini.
  */
 export async function deleteUpload(relPath: string): Promise<boolean> {
-  const root = uploadsDir();
-  const target = path.resolve(root, relPath);
-
-  // Harus tetap di dalam folder uploads.
-  if (target !== root && !target.startsWith(root + path.sep)) return false;
-
-  try {
-    await fs.unlink(target);
-    return true;
-  } catch {
-    return false;
-  }
+  if (relPath.includes("..")) return false;
+  if (!MEDIA_PREFIXES.some((p) => relPath.startsWith(p))) return false;
+  return deleteObject(relPath);
 }
 
 /** Ukuran berkas dalam format yang enak dibaca. */

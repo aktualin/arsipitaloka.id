@@ -1,6 +1,8 @@
+> Berkas-berkas ini sekarang disimpan di **Supabase Storage** (bucket `arsippitaloka`, prefix `seed/` dan `content/`), bukan di repo. Dipindahkan dari `public/images/seed/CREDITS.md` lewat `scripts/migrate-assets-to-supabase.ts`.
+
 # Atribusi gambar seed
 
-Seluruh gambar di folder ini berasal dari **Wikimedia Commons** (lisensi bebas),
+Seluruh gambar prefix `seed/` berasal dari **Wikimedia Commons** (lisensi bebas),
 kecuali gambar sampul buku `book-ups.jpg`, `book-kekerasan-negara.jpg`,
 `book-banalitas-kekerasan.jpg`, `book-sumpah-saripah.jpg`, dan
 `book-panduan-arsip.jpg` — sampul e-book yang dibuat khusus untuk Arsip Pitaloka.

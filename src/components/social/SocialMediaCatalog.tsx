@@ -7,9 +7,9 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/site-settings";
-import { clampPage, parsePage } from "@/lib/pagination";
-import MarketPagination from "@/components/books/marketplace/MarketPagination";
-import { parseMarketPer } from "@/components/books/marketplace/market-utils";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
+import InfiniteList from "@/components/InfiniteList";
+import { loadMoreSocialPosts } from "@/components/infinite/load-more-content";
 import SocialEmbedPlayer from "./SocialEmbedPlayer";
 import { SocialPlatformBadge } from "./SocialCard";
 
@@ -22,43 +22,41 @@ import { SocialPlatformBadge } from "./SocialCard";
  * tab konten). Teks judul/subjudul diambil dari SiteSetting supaya bisa
  * diubah dari `/admin/profile` (grup "Media Sosial").
  *
- * CATATAN: membaca `page`/`per` dari URL, jadi komponen ini TIDAK memakai
- * `"use cache"`. Ia dirender di dalam boundary `<Suspense>` + `connection()`
- * milik halaman kategori. Paginasi server-side (skip/take + count).
+ * 5 konten pertama dirender server, sisanya dimuat per 5 saat di-scroll.
  */
-export default async function SocialMediaCatalog({
-  basePath,
-  page: pageParam,
-  per: perParam,
-  platform,
-}: {
-  basePath: string;
-  page?: string;
-  per?: string;
-  platform?: "youtube" | "tiktok" | "instagram";
-}) {
-  const perPage = parseMarketPer(perParam);
-  const page = parsePage(pageParam);
 
-  const settings = await getSettings();
+export type SocialPlatform = "youtube" | "tiktok" | "instagram";
+export const SOCIAL_PLATFORMS: readonly SocialPlatform[] = ["youtube", "tiktok", "instagram"];
 
-  const where = { published: true, ...(platform ? { platform } : {}) } as const;
-  const total = await prisma.socialMedia.count({ where });
-  const currentPage = clampPage(page, total, perPage);
-
-  const posts = await prisma.socialMedia.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    skip: (currentPage - 1) * perPage,
-    take: perPage,
+/** Query konten media sosial tayang — render awal & infinite scroll. */
+export function findSocialPosts(platform: SocialPlatform | undefined, skip: number, take: number) {
+  return prisma.socialMedia.findMany({
+    where: { published: true, ...(platform ? { platform } : {}) },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
     include: {
-      book: {
-        select: { id: true, title: true, slug: true },
-      },
+      book: { select: { id: true, title: true, slug: true } },
       documentation: { select: { id: true, title: true } },
       article: { select: { id: true, title: true, slug: true } },
     },
   });
+}
+export default async function SocialMediaCatalog({
+  platform,
+}: {
+  /** @deprecated tidak dipakai lagi (infinite scroll). */
+  basePath?: string;
+  page?: string;
+  per?: string;
+  platform?: SocialPlatform;
+}) {
+  const settings = await getSettings();
+
+  const [total, posts] = await Promise.all([
+    prisma.socialMedia.count({ where: { published: true, ...(platform ? { platform } : {}) } }),
+    findSocialPosts(platform, 0, INFINITE_PAGE_SIZE),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
@@ -82,8 +80,14 @@ export default async function SocialMediaCatalog({
           Belum ada postingan media sosial.
         </p>
       ) : (
-        <>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6">
+          <InfiniteList
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            initialCount={posts.length}
+            total={total}
+            loadMore={loadMoreSocialPosts.bind(null, platform ?? "")}
+            label="konten"
+          >
             {posts.map((post) => (
               <EngagementCard
                 key={post.id}
@@ -91,19 +95,8 @@ export default async function SocialMediaCatalog({
                 bookTabSlug={post.book ? "e-book" : null}
               />
             ))}
-          </div>
-
-          <div className="mt-8">
-            <MarketPagination
-              basePath={basePath}
-              page={currentPage}
-              perPage={perPage}
-              total={total}
-              params={{ per: String(perPage) }}
-              label="konten"
-            />
-          </div>
-        </>
+          </InfiniteList>
+        </div>
       )}
     </div>
   );
@@ -127,7 +120,7 @@ type EngagementPost = {
  * Satu kartu media sosial: video, judul, dan tautan ke konten terkait
  * (buku/dokumentasi/tab). Pola tombol relasi sama dengan `SocialCard`.
  */
-function EngagementCard({
+export function EngagementCard({
   post,
   bookTabSlug,
 }: {

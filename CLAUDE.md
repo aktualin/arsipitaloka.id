@@ -223,10 +223,13 @@ diarahkan ke `/admin`.
 
 ### Media & import CSV
 
-- `/admin/media` — daftar berkas hasil unggahan admin (`public/uploads`),
-  lengkap dengan pratinjau gambar dan tombol hapus. Berkas **PDF e-book**
-  tidak ada di sini (disimpan di `storage/private`, hanya lewat
-  `/api/read` & `/api/download`).
+- `/admin/media` — daftar gambar di **Supabase Storage** (prefix `uploads/`,
+  `content/`, `seed/`; ListObjectsV2 via `listObjects()` di
+  `src/lib/storage/supabase-s3.ts`), dengan pratinjau dan tombol hapus.
+  `/api/admin/upload` menyimpan gambar ke `uploads/<yyyy>/<mm>/<uuid>.<ext>`
+  di bucket — **tidak ada** lagi `public/uploads`. Berkas **PDF e-book**
+  tetap di `storage/private` (bucket baca-publik, jadi e-book berbayar tidak
+  boleh ditaruh di sana), hanya lewat `/api/read` & `/api/download`.
 - `/admin/book/import` — impor buku dari CSV. Parser CSV sendiri di
   `src/lib/csv.ts` (tanpa dependensi baru): BOM UTF-8, CRLF/LF/CR, kolom
   berkutip, pemisah `,`/`;`/tab. Baris dengan slug yang sudah ada **dilewati**
@@ -264,31 +267,41 @@ Rieke Diah Pitaloka Intan Purnamasari: anggota DPR RI, penulis, dan initiator
 gerakan `#ViralForJustice`. Namanya sering keliru ditulis "Rikeu" atau
 "Rieke Dyah" — pakai ejaan yang benar.
 
+### Konten hidup di DB + Supabase Storage (BUKAN di repo)
+
+Sejak 2026-12-07 **tidak ada** gambar konten maupun JSON data di repo —
+`public/images/content`, `public/images/seed`, dan `prisma/data/` sudah
+dihapus. Sumber kebenaran:
+
+- **Data** (buku, artikel, video, TikTok, dokumentasi) → database.
+  Kelola lewat `/admin`.
+- **Gambar** → Supabase Storage, bucket `arsippitaloka`
+  (`content/…`, `seed/…`, `uploads/…`). Kolom DB menyimpan URL publik
+  Supabase lengkap.
+- Atribusi lisensi gambar Wikimedia: `docs/asset-credits.md` **dan**
+  `<figcaption>` tiap artikel. Jangan pakai gambar tanpa atribusi.
+- `npm run assets:migrate` (`scripts/migrate-assets-to-supabase.ts`) —
+  mengunggah gambar lokal ke bucket lalu menulis ulang semua kolom teks/json
+  yang memuat `/images/content|seed/` ke URL Supabase. Idempotent, ada
+  `--dry-run` dan `--backup=<file>`. Hanya berguna kalau ada yang
+  mengembalikan gambar lokal lagi.
+
+**PERINGATAN:** karena konten tidak lagi di-seed, `npm run db:wipe` /
+`npm run db:reset` **menghapus konten secara permanen** — tidak bisa
+dipulihkan dengan `db:seed`. Cadangkan DB dulu.
+
 Berkas seed:
 
 | Berkas | Isi |
 | --- | --- |
-| `prisma/seed.ts` | Logika seed: upsert, user, order, pengaturan |
-| `prisma/seed-content.ts` | Kategori + 6 buku (5 karya nyata + 1 panduan gratis) |
-| `prisma/seed-articles.ts` | 17 artikel (12 berita + 3 blog + 2 UMKM) |
-| `prisma/seed-media.ts` | 12 video YouTube + 14 video TikTok (id asli) |
-| `scripts/reset-db.ts` | Mengosongkan semua tabel (`npm run db:reset`) |
+| `prisma/seed.ts` | Hanya kategori, pengaturan situs default, akun admin |
+| `scripts/reset-db.ts` | Mengosongkan semua tabel (`npm run db:reset`) — **termasuk konten** |
 
-- **Buku** — 5 karya nyata (ISBN & jumlah halaman dari katalog Open Library):
-  *Renungan Kloset* (2003), *Kekerasan Negara Menular ke Masyarakat* (2004),
-  *Ups!* (2005), *Banalitas Kekerasan* (2010), *Sumpah Saripah* (2011).
-- **Video** — `videoId` YouTube diverifikasi lewat oEmbed; TikTok diambil dari
-  halaman tag resmi + API publik. Cover disimpan lokal di
-  `public/images/seed/` karena URL CDN TikTok bertanda tangan cepat kedaluwarsa.
-- **Gambar artikel** — dari Wikimedia Commons. Atribusi lisensi ada di
-  `public/images/seed/CREDITS.md` **dan** di `<figcaption>` tiap artikel.
-  Jangan pakai gambar tanpa atribusi.
 - **User seed** — 4 pembeli (`rizky.pratama@example.com`, `siti.aminah@example.com`,
   `budi.santoso@example.com`, `dewi.lestari@example.com`) dengan password
   `SEED_USER_PASSWORD` (default `Pitaloka2026!`). Admin tetap dari
   `ADMIN_EMAIL`/`ADMIN_PASSWORD` di `.env`.
-- Seed **idempotent** (upsert id deterministik). Urutan yang benar untuk
-  mengisi ulang database: `npm run db:reset` lalu `npm run db:seed`.
+- Seed **idempotent** (upsert). `db:seed` tidak lagi mengisi konten.
 
 ## Kontak / SMTP
 
@@ -977,9 +990,35 @@ visibilitas, bukan perilaku cache. Tiga pemeriksaan terakhirnya menguji
 **satu akun = satu perangkat**: login kedua mencabut sesi pertama, sesi
 terbaru tetap sah, dan cookie sesi lama ditolak `401` oleh `POST /api/petisi`.
 
-## Pagination
+## Infinite scroll (halaman publik & area pembeli)
 
-Setiap tabel/list di area admin dan area pembeli wajib memakai komponen
+Semua daftar data di halaman **publik** dan **area pembeli** (`/akun`) memakai
+infinite scroll, **bukan** tombol paginasi: 5 item pertama dirender server,
+lalu tiap scroll memuat 5 lagi (`INFINITE_PAGE_SIZE` di
+`src/lib/pagination.ts`).
+
+- Komponen: `src/components/InfiniteList.tsx` (client). `IntersectionObserver`
+  **plus** cek posisi saat event scroll — IO saja tidak terpicu kalau
+  pengguna melompati sentinel (tombol End / scroll cepat). Ada tombol
+  "Muat lagi" sebagai cadangan.
+- Muat-berikutnya = **server action yang mengembalikan kartu yang sudah
+  dirender** (`{ items, count }`), jadi komponen kartu dipakai ulang apa
+  adanya. Action ada di `src/components/{books,petition,account,infinite}/load-more.tsx`.
+- Query untuk render awal & muat-berikutnya **satu sumber** (`findCatalogBooks`,
+  `findPetitions`, `findArticles`, `findSocialPosts`, `findTiktokPosts`,
+  `findDocs`, `findUserOrders`, `findMyPetitions`, `findPublicSignatures`,
+  `filterLibrary`) dengan `id` sebagai pemecah seri supaya offset stabil.
+- Argumen action datang dari klien → **selalu divalidasi** (daftar tertutup,
+  `parseOffset`). Action area pembeli mengambil user dari **sesi**, bukan
+  argumen, dan menolak akun nonaktif. `loadMoreSignatures` hanya melayani
+  petisi `PUBLISHED`.
+- Ganti filter → beri `key` baru pada `InfiniteList` supaya mulai dari awal.
+- Tab beranda (`CoursesBrowser`) memotong data yang sudah dikirim server per
+  5 (beranda tetap statis); daftar lengkap lewat "View More".
+
+## Pagination (admin)
+
+Setiap tabel/list di area **admin** wajib memakai komponen
 `src/components/Pagination.tsx` (query `?page=` dan `?per=`). Ukuran baris per
 halaman: **5, 10, 25, 50** (default 10, minimal 5 — nilai lain diabaikan).
 Helper parsing ada di `src/lib/pagination.ts` (`parsePage`, `parsePerPage`,

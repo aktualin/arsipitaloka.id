@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { clampPage, parsePage } from "@/lib/pagination";
-import MarketPagination from "@/components/books/marketplace/MarketPagination";
-import { parseMarketPer } from "@/components/books/marketplace/market-utils";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
+import InfiniteList from "@/components/InfiniteList";
+import { loadMoreTiktokPosts } from "@/components/infinite/load-more-content";
 import SocialEmbedPlayer from "./SocialEmbedPlayer";
 
 /**
@@ -14,39 +14,31 @@ import SocialEmbedPlayer from "./SocialEmbedPlayer";
  * beranda — jadi kategori ini tidak menampilkan katalog buku, melainkan
  * grid video TikTok.
  *
- * CATATAN: membaca `page`/`per` dari URL, jadi komponen ini tidak memakai
- * `"use cache"`. Paginasi server-side (skip/take + count).
+ * 5 video pertama dirender server, sisanya dimuat per 5 saat di-scroll.
  */
-export default async function TikTokCatalog({
-  basePath,
-  page: pageParam,
-  per: perParam,
-}: {
-  basePath: string;
+
+/** Query TiktokPost tayang — render awal & infinite scroll. */
+export function findTiktokPosts(skip: number, take: number) {
+  return prisma.tiktokPost.findMany({
+    where: { published: true },
+    orderBy: [{ order: "asc" }, { createdAt: "desc" }, { id: "asc" }],
+    skip,
+    take,
+    select: { id: true, videoId: true, embedUrl: true, title: true, caption: true, author: true },
+  });
+}
+
+type TiktokCardData = Awaited<ReturnType<typeof findTiktokPosts>>[number];
+export default async function TikTokCatalog(_props: {
+  /** @deprecated tidak dipakai lagi (infinite scroll). */
+  basePath?: string;
   page?: string;
   per?: string;
 }) {
-  const perPage = parseMarketPer(perParam);
-  const page = parsePage(pageParam);
-
-  const where = { published: true } as const;
-  const total = await prisma.tiktokPost.count({ where });
-  const currentPage = clampPage(page, total, perPage);
-
-  const posts = await prisma.tiktokPost.findMany({
-    where,
-    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-    skip: (currentPage - 1) * perPage,
-    take: perPage,
-    select: {
-      id: true,
-      videoId: true,
-      embedUrl: true,
-      title: true,
-      caption: true,
-      author: true,
-    },
-  });
+  const [total, posts] = await Promise.all([
+    prisma.tiktokPost.count({ where: { published: true } }),
+    findTiktokPosts(0, INFINITE_PAGE_SIZE),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
@@ -69,61 +61,63 @@ export default async function TikTokCatalog({
           Belum ada Posting TikTok. Tambahkan lewat /admin/tiktok.
         </p>
       ) : (
-        <>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6">
+          <InfiniteList
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            initialCount={posts.length}
+            total={total}
+            loadMore={loadMoreTiktokPosts}
+            label="video"
+          >
             {posts.map((post) => (
-              <article
-                key={post.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white"
-              >
-                <div className="relative mx-auto w-full max-w-[420px] p-4">
-                  <SocialEmbedPlayer
-                    platform="tiktok"
-                    videoId={post.videoId}
-                    embedUrl={post.embedUrl}
-                    title={post.title}
-                    author={post.author}
-                    defer
-                    showOverlay={false}
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col gap-2 border-t border-neutral-100 px-4 py-4">
-                  <h2 className="text-sm font-semibold leading-snug text-black">
-                    {post.title}
-                  </h2>
-                  {post.caption ? (
-                    <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600">
-                      {post.caption}
-                    </p>
-                  ) : null}
-                  <div className="mt-auto pt-3">
-                    <Link
-                      href={`https://www.tiktok.com/@i/video/${post.videoId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-maroon-dark px-3 text-xs font-medium text-white hover:bg-maroon"
-                    >
-                      <ExternalLink size={13} /> Lihat di TikTok
-                    </Link>
-                  </div>
-                </div>
-              </article>
+              <TikTokCard key={post.id} post={post} />
             ))}
-          </div>
-
-          <div className="mt-8">
-            <MarketPagination
-              basePath={basePath}
-              page={currentPage}
-              perPage={perPage}
-              total={total}
-              params={{ per: String(perPage) }}
-              label="video"
-            />
-          </div>
-        </>
+          </InfiniteList>
+        </div>
       )}
     </div>
+  );
+}
+
+/** Satu kartu video TikTok di katalog #ViralForJustice. */
+export function TikTokCard({ post }: { post: TiktokCardData }) {
+  return (
+    <article
+      key={post.id}
+      className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+    >
+      <div className="relative mx-auto w-full max-w-[420px] p-4">
+        <SocialEmbedPlayer
+          platform="tiktok"
+          videoId={post.videoId}
+          embedUrl={post.embedUrl}
+          title={post.title}
+          author={post.author}
+          defer
+          showOverlay={false}
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 border-t border-neutral-100 px-4 py-4">
+        <h2 className="text-sm font-semibold leading-snug text-black">
+          {post.title}
+        </h2>
+        {post.caption ? (
+          <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600">
+            {post.caption}
+          </p>
+        ) : null}
+        <div className="mt-auto pt-3">
+          <Link
+            href={`https://www.tiktok.com/@i/video/${post.videoId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-maroon-dark px-3 text-xs font-medium text-white hover:bg-maroon"
+          >
+            <ExternalLink size={13} /> Lihat di TikTok
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }

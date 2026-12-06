@@ -2,19 +2,17 @@ import { prisma } from "@/lib/prisma";
 import SearchBar from "@/components/search/SearchBar";
 import {
   DEFAULT_SORT,
-  buildBookOrderBy,
-  buildBookWhere,
   compactParams,
   languageOptions,
-  parseFilters,
   parseSort,
 } from "@/lib/book-search";
-import { clampPage, parsePage } from "@/lib/pagination";
+import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
+import { catalogBookQuery, findCatalogBooks } from "@/components/books/catalog-query";
+import { loadMoreBooks } from "@/components/books/load-more";
 import FilterSidebar from "@/components/books/marketplace/FilterSidebar";
 import ProductGrid from "@/components/books/marketplace/ProductGrid";
 import OwnedBooksProvider from "@/components/books/OwnedBooksProvider";
 import SortBar from "@/components/books/marketplace/SortBar";
-import MarketPagination from "@/components/books/marketplace/MarketPagination";
 import {
   getCatalogCategories,
   getCatalogTabs,
@@ -25,7 +23,6 @@ import { BOOK_TAB_SLUG } from "@/lib/site-tabs";
 import {
   buildMarketHref,
   cleanParams,
-  parseMarketPer,
 } from "@/components/books/marketplace/market-utils";
 
 /**
@@ -42,7 +39,8 @@ import {
  * - Pencarian, urutan, dan filter lain memakai query string
  *   (`?q=`, `?sort=`, `?bahasa=`, `?hargaMin=`, `?hargaMax=`, `?rating=`,
  *   `?gratis=1`) supaya bisa ikut dibawa saat paginate.
- * - Paginasi memakai `?page=` & `?per=`.
+ * - Tanpa paginasi tombol: 5 buku pertama dirender server, sisanya dimuat
+ *   per 5 saat di-scroll (`InfiniteList` + `loadMoreBooks`).
  *
  * CATATAN: komponen ini membaca `searchParams`, jadi TIDAK boleh memakai
  * `"use cache"`. Semua query dijalankan server-side (skip/take + count).
@@ -50,8 +48,6 @@ import {
 export default async function CatalogView({
   tabSlug = "",
   categorySlug = "",
-  page: pageParam,
-  per: perParam,
   showHeading = true,
   q,
   sort,
@@ -64,7 +60,9 @@ export default async function CatalogView({
 }: {
   tabSlug?: string;
   categorySlug?: string;
+  /** @deprecated diabaikan — katalog memakai infinite scroll. */
   page?: string;
+  /** @deprecated diabaikan — katalog memakai infinite scroll. */
   per?: string;
   showHeading?: boolean;
   /** Filter opsional — boleh diisi route atau lewat `searchParams`. */
@@ -89,9 +87,6 @@ export default async function CatalogView({
     ...(searchParams ?? {}),
   };
 
-  const filters = parseFilters(rawParams);
-  const perPage = parseMarketPer(perParam);
-  const page = parsePage(pageParam);
 
   const [tabs, categories, videoCounts] = await Promise.all([
     getCatalogTabs(),
@@ -103,38 +98,13 @@ export default async function CatalogView({
   const activeCategory = categories.find((category) => category.slug === categorySlug);
 
   // Semua buku adalah e-book; kategori menyaring lewat relasi kategori.
-  const categoryScope = activeCategory
-    ? { category: { slug: activeCategory.slug } }
-    : {};
+  const categoryScopeSlug = activeCategory?.slug ?? "";
+  const { filters, scope, where } = catalogBookQuery(rawParams, categoryScopeSlug);
 
-  const scope = { ...categoryScope };
-
-  const where = buildBookWhere(filters, scope);
-
-  const total = await prisma.book.count({ where });
-  const currentPage = clampPage(page, total, perPage);
-
-  const books = await prisma.book.findMany({
-    where,
-    orderBy: buildBookOrderBy(filters.sort),
-    skip: (currentPage - 1) * perPage,
-    take: perPage,
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      author: true,
-      coverUrl: true,
-      language: true,
-      pages: true,
-      readCount: true,
-      rating: true,
-      priceUsd: true,
-      isNew: true,
-      isFree: true,
-      fileUrl: true,
-    },
-  });
+  const [total, books] = await Promise.all([
+    prisma.book.count({ where }),
+    findCatalogBooks(rawParams, categoryScopeSlug, 0, INFINITE_PAGE_SIZE),
+  ]);
 
   // Video yang tertaut ke buku-buku dalam scope katalog ini.
   const relatedPosts = await prisma.socialMedia.findMany({
@@ -226,7 +196,6 @@ export default async function CatalogView({
         filters.hargaMax !== undefined ? String(filters.hargaMax) : undefined,
       rating: filters.rating !== undefined ? String(filters.rating) : undefined,
       gratis: filters.gratis ? "1" : undefined,
-      per: String(perPage),
     }),
   );
 
@@ -322,22 +291,15 @@ export default async function CatalogView({
 
           <OwnedBooksProvider>
             <ProductGrid
-              books={books.map((book) => ({
-                id: book.id,
-                slug: book.slug,
-                title: book.title,
-                author: book.author,
-                coverUrl: book.coverUrl,
-                language: book.language,
-                pages: book.pages,
-                readCount: book.readCount,
-                rating: String(book.rating),
-                priceUsd: String(book.priceUsd),
-                isNew: book.isNew,
-                isFree: book.isFree,
-                hasFile: Boolean(book.fileUrl),
-                tabSlug: BOOK_TAB_SLUG,
-              }))}
+              books={books}
+              infinite={{
+                total,
+                resetKey: `${categoryScopeSlug}|${JSON.stringify(linkParams)}`,
+                loadMore: loadMoreBooks.bind(null, {
+                  raw: linkParams,
+                  categorySlug: categoryScopeSlug,
+                }),
+              }}
             />
           </OwnedBooksProvider>
 
@@ -348,16 +310,6 @@ export default async function CatalogView({
             />
           ) : null}
 
-          <div className="mt-8">
-            <MarketPagination
-              basePath={basePath}
-              page={currentPage}
-              perPage={perPage}
-              total={total}
-              params={linkParams}
-              label="buku"
-            />
-          </div>
         </div>
       </div>
     </div>
