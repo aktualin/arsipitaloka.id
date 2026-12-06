@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   experimental: {
     agentFeedback: true,
+    agentUpgrade: "security",
     // Upload PDF e-book (maks 500 MB) lewat route di bawah matcher proxy.ts.
     // Default 10 MB membuat body ter-truncate → FormData gagal di-parse.
     proxyClientMaxBodySize: 512 * 1024 * 1024, // 512 MB
