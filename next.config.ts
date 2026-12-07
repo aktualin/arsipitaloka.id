@@ -9,14 +9,20 @@ import type { NextConfig } from "next";
  * bersampul — dan itu bisa lolos seluruh build.
  */
 function supabaseImageHost(): string | null {
-  const endpoint = process.env.SUPABASE_S3_ENDPOINT?.trim();
-  if (!endpoint) return null;
-  try {
-    const ref = new URL(endpoint).hostname.split(".")[0];
-    return ref ? `${ref}.supabase.co` : null;
-  } catch {
-    return null;
+  // Coba dua sumber: endpoint S3 (server) lalu URL publik proyek. Di Vercel,
+  // variabel yang tidak ada saat BUILD membuat host tidak terdaftar dan semua
+  // gambar ditolak (INVALID_IMAGE_OPTIMIZE_REQUEST).
+  for (const raw of [process.env.SUPABASE_S3_ENDPOINT, process.env.NEXT_PUBLIC_SUPABASE_URL]) {
+    const value = raw?.trim();
+    if (!value) continue;
+    try {
+      const ref = new URL(value).hostname.split(".")[0];
+      if (ref) return `${ref}.supabase.co`;
+    } catch {
+      /* coba sumber berikutnya */
+    }
   }
+  return null;
 }
 
 const supabaseHost = supabaseImageHost();
@@ -41,7 +47,7 @@ const isProd = process.env.NODE_ENV === "production";
  * Midtrans memakai redirect biasa, jadi tidak perlu ada di sini.
  */
 function contentSecurityPolicy(): string {
-  const supabase = supabaseHost ? `https://${supabaseHost}` : "";
+  const supabase = `https://${supabaseHost ?? "*.supabase.co"}`;
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", "'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"])],
@@ -155,9 +161,13 @@ const nextConfig: NextConfig = {
       // Banner CTA (aset negara.co.id).
       { protocol: "https", hostname: "assets.negara.co.id" },
       // Sampul petisi (Supabase Storage, bucket publik).
-      ...(supabaseHost
-        ? [{ protocol: "https" as const, hostname: supabaseHost }]
-        : []),
+      // Tanpa env saat build → jatuh ke wildcard, dibatasi ke path objek publik
+      // supaya optimizer tidak dipakai sebagai proxy gambar sembarang.
+      {
+        protocol: "https" as const,
+        hostname: supabaseHost ?? "*.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
   async headers() {
