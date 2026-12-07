@@ -17,7 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PAID: "bg-green-100 text-green-700",
   SHIPPED: "bg-blue-100 text-blue-700",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
+  COMPLETED: "bg-neutral-200 text-ink",
   CANCELLED: "bg-red-100 text-red-700",
 };
 
@@ -38,7 +38,7 @@ function pembayaranBanner(
 
   if (lunas) {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+      <div className="rounded-card border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
         Pembayaran berhasil diterima. Buku sudah masuk Pustaka Saya.
       </div>
     );
@@ -46,7 +46,7 @@ function pembayaranBanner(
 
   if (pembayaran === "gagal") {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div className="rounded-card border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
         Pembayaran gagal atau dibatalkan. Silakan coba lagi dari halaman buku.
       </div>
     );
@@ -54,7 +54,7 @@ function pembayaranBanner(
 
   if (pembayaran === "menunggu") {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div className="rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         Pembayaran belum terkonfirmasi. Status akan diperbarui otomatis begitu
         Midtrans mengonfirmasi pembayaran.
       </div>
@@ -138,7 +138,7 @@ async function AccountOrderDetailContent({
 
   return (
     <div className="space-y-6">
-      <nav className="text-xs text-neutral-500">
+      <nav className="text-xs text-ink-mute">
         <Link href="/account/orders" className="hover:underline">
           Riwayat Order
         </Link>
@@ -147,18 +147,18 @@ async function AccountOrderDetailContent({
       </nav>
 
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-2xl font-bold text-black">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           Order #{order.id.slice(-8).toUpperCase()}
         </h1>
         <div className="flex items-center gap-3">
           <span
             className={`rounded-full px-3 py-1 text-xs font-medium ${
-              STATUS_STYLE[order.status] ?? "bg-neutral-100 text-neutral-600"
+              STATUS_STYLE[order.status] ?? "bg-maroon-50 text-ink-soft"
             }`}
           >
             {STATUS_LABEL[order.status] ?? order.status}
           </span>
-          <span className="font-semibold text-black">{rupiah(order.total)}</span>
+          <span className="font-semibold text-ink">{rupiah(order.total)}</span>
         </div>
       </header>
 
@@ -168,44 +168,44 @@ async function AccountOrderDetailContent({
         <PaymentStatusChecker orderId={order.id} initialStatus={order.status} />
       ) : null}
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <h2 className="font-heading text-base font-bold text-black">
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-heading text-base font-bold text-ink">
           Ringkasan pembayaran
         </h2>
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-neutral-700 sm:grid-cols-3">
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-ink sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-neutral-400">Subtotal</dt>
+            <dt className="text-xs text-ink-mute">Subtotal</dt>
             <dd>{rupiah(order.subtotal)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Pajak</dt>
+            <dt className="text-xs text-ink-mute">Pajak</dt>
             <dd>{rupiah(order.taxAmount)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Total</dt>
+            <dt className="text-xs text-ink-mute">Total</dt>
             <dd className="font-semibold">{rupiah(order.total)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Metode bayar</dt>
+            <dt className="text-xs text-ink-mute">Metode bayar</dt>
             <dd>
               {order.paymentMethod ?? "-"}
               {order.paymentProvider ? ` (${order.paymentProvider})` : ""}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Referensi bayar</dt>
+            <dt className="text-xs text-ink-mute">Referensi bayar</dt>
             <dd className="truncate">{order.paymentRef ?? "-"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Dibuat</dt>
+            <dt className="text-xs text-ink-mute">Dibuat</dt>
             <dd>{formatDate(order.createdAt)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Dibayar</dt>
+            <dt className="text-xs text-ink-mute">Dibayar</dt>
             <dd>{formatDate(order.paidAt)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-400">Pengiriman</dt>
+            <dt className="text-xs text-ink-mute">Pengiriman</dt>
             <dd>
               {order.deliveryMethod === "DELIVERY"
                 ? "Dikirim ke alamat"
@@ -214,17 +214,17 @@ async function AccountOrderDetailContent({
           </div>
         </dl>
         {order.deliveryAddress ? (
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-ink-mute">
             Dikirim ke: {order.deliveryAddress}
           </p>
         ) : null}
       </section>
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <h2 className="font-heading text-base font-bold text-black">
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-heading text-base font-bold text-ink">
           Item ({order.items.length})
         </h2>
-        <ul className="mt-3 space-y-3 text-sm text-neutral-700">
+        <ul className="mt-3 space-y-3 text-sm text-ink">
           {order.items.map((item) => {
             const bolehAkses = akses && Boolean(item.book.fileUrl);
 
@@ -255,12 +255,12 @@ async function AccountOrderDetailContent({
                       ) : null}
                     </>
                   ) : (
-                    <span className="ml-2 text-xs text-neutral-400">
+                    <span className="ml-2 text-xs text-ink-mute">
                       akses belum aktif
                     </span>
                   )}
                 </span>
-                <span className="text-neutral-500">
+                <span className="text-ink-mute">
                   {rupiah(Number(item.priceUsd) * item.qty)}
                 </span>
               </li>
@@ -273,7 +273,7 @@ async function AccountOrderDetailContent({
         <Link href="/account" className="font-medium text-maroon hover:underline">
           Lihat di Pustaka Saya →
         </Link>
-        <Link href="/books" className="text-neutral-600 hover:underline">
+        <Link href="/books" className="text-ink-soft hover:underline">
           Kembali ke katalog
         </Link>
       </div>

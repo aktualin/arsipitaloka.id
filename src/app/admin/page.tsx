@@ -125,10 +125,10 @@ async function AdminDashboardContent({
     <div className="space-y-6">
       <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="font-heading text-xl font-bold text-black sm:text-2xl">
+          <h1 className="font-heading text-xl font-bold text-ink sm:text-2xl">
             Dashboard
           </h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-ink-mute">
             Ringkasan transaksi &amp; konten. Halo, {admin.name}.
           </p>
         </div>

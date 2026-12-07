@@ -24,7 +24,7 @@ export default function PreviewBanner({
     <div className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6">
       <div
         role="status"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
       >
         <Eye size={18} aria-hidden className="shrink-0" />
         <p className="min-w-0 flex-1">

@@ -40,11 +40,6 @@ export default function CatalogPage({
 }) {
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-6 pt-12 md:px-10">
-        <h1 className="font-sans text-4xl font-extrabold tracking-tight text-[#110f0d] md:text-5xl">
-          E-Books Collections
-        </h1>
-      </section>
       <Suspense fallback={<PageLoader />}>
         <CatalogContent searchParams={searchParams} />
       </Suspense>
@@ -78,7 +73,7 @@ async function CatalogContent({
       <CatalogView
         page={typeof sp.page === "string" ? sp.page : undefined}
         per={typeof sp.per === "string" ? sp.per : undefined}
-        showHeading={false}
+        title="E-Books Collections"
         searchParams={sp}
       />
     </>

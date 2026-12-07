@@ -75,25 +75,25 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
       <div>
         <Link
           href="/admin/petitions"
-          className="inline-flex h-9 items-center gap-1.5 text-sm text-neutral-500 transition hover:text-maroon"
+          className="inline-flex h-9 items-center gap-1.5 text-sm text-ink-mute transition hover:text-maroon"
         >
           <ArrowLeft size={15} />
           Daftar petisi
         </Link>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <h1 className="font-heading text-xl font-bold text-black sm:text-2xl">
+          <h1 className="font-heading text-xl font-bold text-ink sm:text-2xl">
             Ubah Petisi
           </h1>
           <PetitionStatusBadge status={petition.status} />
         </div>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-ink-mute">
           Dibuat oleh {petition.author.name} ({petition.author.email})
         </p>
       </div>
 
       {flash ? (
         <p
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-control px-4 py-3 text-sm ${
             flashOk ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
           }`}
           role="status"
@@ -102,7 +102,7 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
         </p>
       ) : null}
 
-      <div className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
+      <div className="rounded-card border border-line bg-white p-4 sm:p-6">
         <PetitionEditForm
           action={savePetition}
           petition={{
@@ -125,28 +125,28 @@ async function AdminPetitionEditContent({ params, searchParams }: Props) {
           dengan halaman publik, jadi admin melihat hasil akhirnya tanpa
           perlu URL pratinjau terpisah. */}
       <section>
-        <h2 className="font-heading text-base font-bold text-black">
+        <h2 className="font-heading text-base font-bold text-ink">
           Pratinjau isi
         </h2>
-        <p className="mt-0.5 text-xs text-neutral-500">
+        <p className="mt-0.5 text-xs text-ink-mute">
           Dirender memakai sanitizer yang sama dengan halaman publik.
         </p>
-        <div className="mt-3 rounded-xl border border-neutral-200 bg-white p-4 sm:p-6">
+        <div className="mt-3 rounded-card border border-line bg-white p-4 sm:p-6">
           {petition.body ? (
             <div
-              className={`text-sm leading-relaxed text-neutral-800 ${RICH_TEXT_CLASS}`}
+              className={`text-sm leading-relaxed text-ink ${RICH_TEXT_CLASS}`}
               dangerouslySetInnerHTML={{
                 __html: sanitizeRichText(petition.body),
               }}
             />
           ) : (
-            <p className="text-sm text-neutral-400">Isi petisi masih kosong.</p>
+            <p className="text-sm text-ink-mute">Isi petisi masih kosong.</p>
           )}
         </div>
       </section>
 
       <section>
-        <h2 className="font-heading text-base font-bold text-black">
+        <h2 className="font-heading text-base font-bold text-ink">
           Tanda tangan
         </h2>
         <div className="mt-3 space-y-4">

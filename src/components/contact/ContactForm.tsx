@@ -53,7 +53,7 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center">
+      <div className="rounded-card border border-green-200 bg-green-50 p-6 text-center">
         <p className="font-medium text-green-800">Pesan terkirim. Terima kasih!</p>
         <p className="mt-1 text-sm text-green-700">
           Kami akan membalas ke email Anda.
@@ -76,27 +76,27 @@ export default function ContactForm() {
           name="name"
           required
           placeholder="Nama"
-          className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm outline-none focus:border-maroon"
+          className="rounded-control border border-line px-4 py-2.5 text-sm outline-none focus:border-maroon"
         />
         <input
           name="email"
           type="email"
           required
           placeholder="Email"
-          className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm outline-none focus:border-maroon"
+          className="rounded-control border border-line px-4 py-2.5 text-sm outline-none focus:border-maroon"
         />
       </div>
       <input
         name="subject"
         placeholder="Subjek (opsional)"
-        className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm outline-none focus:border-maroon"
+        className="w-full rounded-control border border-line px-4 py-2.5 text-sm outline-none focus:border-maroon"
       />
       <textarea
         name="message"
         required
         rows={5}
         placeholder="Tulis pesan Anda…"
-        className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm outline-none focus:border-maroon"
+        className="w-full rounded-control border border-line px-4 py-2.5 text-sm outline-none focus:border-maroon"
       />
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}

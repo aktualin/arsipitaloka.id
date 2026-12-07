@@ -32,7 +32,7 @@ export default function SubscriberRowActions({
           type="button"
           disabled={pending}
           onClick={() => run(() => toggleSubscriber(subscriberId))}
-          className="inline-flex min-h-8 items-center rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700"
+          className="inline-flex min-h-8 items-center rounded-full border border-line px-3 py-1 text-xs font-medium text-ink"
         >
           {isActive ? "Nonaktifkan" : "Aktifkan"}
         </button>
@@ -48,7 +48,7 @@ export default function SubscriberRowActions({
           Hapus
         </button>
       </div>
-      {message ? <p className="text-xs text-neutral-600">{message}</p> : null}
+      {message ? <p className="text-xs text-ink-soft">{message}</p> : null}
     </div>
   );
 }

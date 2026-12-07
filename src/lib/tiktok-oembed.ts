@@ -23,11 +23,48 @@ export type TikTokCheck = {
  * Kalau jaringan tidak tersedia, fungsi ini mengembalikan null — form tetap
  * bisa diisi manual.
  */
+/** Host yang boleh di-fetch dari sisi server. */
+const TIKTOK_HOSTS = new Set([
+  "tiktok.com",
+  "www.tiktok.com",
+  "m.tiktok.com",
+  "vm.tiktok.com",
+  "vt.tiktok.com",
+]);
+
+/**
+ * Ambil URL TikTok dari teks bebas (share link / kode embed) dan pastikan
+ * hostnya BENAR-BENAR TikTok. Regex `/tiktok\.com/` tidak cukup:
+ * `https://evil.com/?tiktok.com` lolos, dan `fetch` di bawah akan menjangkau
+ * host sembarang (SSRF). Hanya HTTPS + host allow-list.
+ */
+export function pickTikTokUrl(text: string): string | null {
+  const raw = text.match(/https?:\/\/[^\s"'<>]+/)?.[0];
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return null;
+    if (url.username || url.password) return null;
+    return TIKTOK_HOSTS.has(url.hostname.toLowerCase()) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Respons akhir (setelah redirect) harus masih di host TikTok. */
+function stayedOnTikTok(res: Response): boolean {
+  try {
+    return TIKTOK_HOSTS.has(new URL(res.url).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchTikTokOEmbed(
   url: string,
 ): Promise<TikTokOEmbed | null> {
-  const target = url.match(/https?:\/\/[^\s"'<>]+/)?.[0];
-  if (!target || !/tiktok\.com/i.test(target)) return null;
+  const target = pickTikTokUrl(url);
+  if (!target) return null;
 
   // Endpoint oEmbed hanya memahami URL halaman video, bukan URL player.
   const playerId = target.match(/\/player\/(?:v1\/)?(\d{5,})/i)?.[1];
@@ -86,8 +123,8 @@ export async function fetchTikTokPage(
   author: string | null;
   found: boolean | null;
 }> {
-  const target = url.match(/https?:\/\/[^\s"'<>]+/)?.[0];
-  if (!target || !/tiktok\.com/i.test(target)) {
+  const target = pickTikTokUrl(url);
+  if (!target) {
     return { videoId: null, title: null, author: null, found: null };
   }
 
@@ -108,6 +145,10 @@ export async function fetchTikTokPage(
         accept: "text/html",
       },
     });
+    // Redirect ke luar TikTok → jangan baca isinya.
+    if (!stayedOnTikTok(res)) {
+      return { videoId: null, title: null, author: null, found: null };
+    }
     const html = await res.text().catch(() => "");
 
     const videoId =

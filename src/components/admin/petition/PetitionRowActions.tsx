@@ -53,7 +53,7 @@ export default function PetitionRowActions({
           <input type="hidden" name="_status" value={statusSlug ?? ""} />
           <button
             type="submit"
-            className={`${btn} border-neutral-300 text-neutral-700 hover:bg-neutral-50`}
+            className={`${btn} border-line text-ink hover:bg-surface`}
           >
             <EyeOff size={13} /> Tarik
           </button>
@@ -67,7 +67,7 @@ export default function PetitionRowActions({
             <input type="hidden" name="_status" value={statusSlug ?? ""} />
             <button
               type="submit"
-              className={`${btn} border-neutral-300 text-neutral-700 hover:bg-neutral-50`}
+              className={`${btn} border-line text-ink hover:bg-surface`}
             >
               <RotateCcw size={13} /> Pulihkan
             </button>
@@ -103,7 +103,7 @@ export default function PetitionRowActions({
             name="reviewNote"
             required
             placeholder="Alasan (dilihat pembuat petisi)"
-            className="min-h-8 w-56 rounded-full border border-neutral-300 px-3 text-xs outline-none focus:border-maroon"
+            className="min-h-8 w-56 rounded-full border border-line px-3 text-xs outline-none focus:border-maroon"
           />
           <button
             type="submit"
@@ -114,7 +114,7 @@ export default function PetitionRowActions({
           <button
             type="button"
             onClick={() => setAskDelete(false)}
-            className={`${btn} border-neutral-300 text-neutral-600`}
+            className={`${btn} border-line text-ink-soft`}
           >
             Batal
           </button>
@@ -131,7 +131,7 @@ export default function PetitionRowActions({
 
       <a
         href={`/admin/petitions/${id}`}
-        className={`${btn} border-neutral-300 text-neutral-700 hover:bg-neutral-50`}
+        className={`${btn} border-line text-ink hover:bg-surface`}
       >
         <Eye size={13} /> Ubah
       </a>

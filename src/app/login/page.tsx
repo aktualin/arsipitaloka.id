@@ -57,9 +57,9 @@ export default function LoginPage() {
 
         <LoginForm />
 
-        <p className="mt-[24px] text-center text-[15px] text-[#606261]">
+        <p className="mt-[24px] text-center text-[15px] text-ink-soft">
           Not registered yet?{" "}
-          <Link href="/register" className="text-grat-900 underline font-bold">
+          <Link href="/register" className="text-maroon underline font-bold hover:text-maroon-dark">
             Create an account
           </Link>
         </p>

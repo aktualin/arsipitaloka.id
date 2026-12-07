@@ -27,23 +27,23 @@ export default function StatTile({
   const color = flat ? "#898781" : up ? STATUS_GOOD : STATUS_CRITICAL;
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+    <div className="flex h-full flex-col rounded-card border border-line bg-white p-4 sm:p-5">
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-mute">
         {label}
       </p>
-      <p className="font-heading mt-2 text-2xl font-bold tabular-nums text-black sm:text-3xl">
+      <p className="font-heading mt-2 text-2xl font-bold tabular-nums text-ink sm:text-3xl">
         {value}
       </p>
       {hasDelta ? (
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-neutral-600">
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-soft">
           <Icon size={14} style={{ color }} aria-hidden="true" />
           <span style={{ color }} className="font-semibold tabular-nums">
             {formatDelta(delta as number)}
           </span>
-          <span className="text-neutral-400">{deltaLabel}</span>
+          <span className="text-ink-mute">{deltaLabel}</span>
         </p>
       ) : hint ? (
-        <p className="mt-2 text-xs text-neutral-400">{hint}</p>
+        <p className="mt-2 text-xs text-ink-mute">{hint}</p>
       ) : null}
     </div>
   );

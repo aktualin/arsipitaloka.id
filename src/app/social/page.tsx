@@ -7,7 +7,10 @@ import { findSocialPosts } from "@/components/social/SocialMediaCatalog";
 import InfiniteList from "@/components/InfiniteList";
 import { loadMoreSosmed } from "@/components/infinite/load-more-content";
 import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
-import PageLoader from "@/components/PageLoader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import PageHero from "@/components/layout/PageHero";
+import { GridSkeleton } from "@/components/ui/Skeleton";
+import Footer from "@/components/home/Footer";
 import SiteHeader from "@/components/layout/SiteHeader";
 import PageJsonLd from "@/components/seo/PageJsonLd";
 import {
@@ -61,7 +64,7 @@ async function SosmedList() {
   ]);
 
   if (total === 0) {
-    return <p className="py-20 text-center text-neutral-500">Belum ada postingan media sosial.</p>;
+    return <EmptyState title="Belum ada postingan media sosial." />;
   }
 
   return (
@@ -84,13 +87,18 @@ export default function SosmedPage() {
     <>
       <SiteHeader />
       <PageJsonLd data={SOSMED_JSON_LD} />
-
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-      <h1 className="mb-6 font-heading text-2xl font-bold text-black sm:mb-8 sm:text-3xl">Media Sosial</h1>
-      <Suspense fallback={<PageLoader />}>
-        <SosmedList />
-      </Suspense>
-    </div>
+      <PageHero
+        tone="light"
+        eyebrow="Media Sosial"
+        title="Media Sosial"
+        description={SOSMED_DESCRIPTION}
+      />
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <Suspense fallback={<GridSkeleton />}>
+          <SosmedList />
+        </Suspense>
+      </div>
+      <Footer />
     </>
   );
 }

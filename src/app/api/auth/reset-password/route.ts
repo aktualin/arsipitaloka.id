@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { normalizeEmail } from "@/lib/email";
 import { consumeOtpToken, verifyOtpCode } from "@/lib/otp";
+import { limitRequest } from "@/lib/rate-limit";
 
 /**
  * POST /api/auth/reset-password
@@ -11,6 +12,9 @@ import { consumeOtpToken, verifyOtpCode } from "@/lib/otp";
  * ulang.
  */
 export async function POST(request: Request) {
+  const blocked = await limitRequest(request, "reset-password", 10, 900);
+  if (blocked) return blocked;
+
   let body: { email?: string; code?: string; password?: string };
 
   try {

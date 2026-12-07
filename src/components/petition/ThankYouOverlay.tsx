@@ -71,12 +71,12 @@ export default function ThankYouOverlay({
       aria-modal="true"
       aria-labelledby="petition-thanks-title"
     >
-      <div className="petition-thanks-card relative w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-xl">
+      <div className="petition-thanks-card relative w-full max-w-sm rounded-card bg-white p-8 text-center shadow-xl">
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-ink-mute transition hover:bg-maroon-50 hover:text-ink"
         >
           <X size={18} />
         </button>
@@ -108,18 +108,18 @@ export default function ThankYouOverlay({
 
         <h2
           id="petition-thanks-title"
-          className="font-heading mt-4 text-xl font-bold text-black"
+          className="font-heading mt-4 text-xl font-bold text-ink"
         >
           Terima kasih!
         </h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
           Tanda tangan Anda sudah tercatat dan tidak bisa diubah lagi.
         </p>
 
         <p className="mt-5 font-heading text-3xl font-bold text-maroon-dark">
           {formatSignatureCount(shown)}
         </p>
-        <p className="text-xs text-neutral-500">tanda tangan terkumpul</p>
+        <p className="text-xs text-ink-mute">tanda tangan terkumpul</p>
 
         <button
           type="button"

@@ -25,7 +25,7 @@ export function SocialPlatformBadge({
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium ${
-        styles[platform] ?? "bg-neutral-200 text-neutral-700"
+        styles[platform] ?? "bg-neutral-200 text-ink"
       } ${className}`}
     >
       {platformLabel(platform)}
@@ -51,7 +51,7 @@ export default function SocialCard({
   defer?: boolean;
 }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white">
       <div className="mx-auto w-full max-w-[420px] p-3 sm:p-4">
         <SocialEmbedPlayer
           platform={post.platform}
@@ -65,23 +65,23 @@ export default function SocialCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 border-t border-neutral-100 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
+      <div className="flex flex-1 flex-col gap-2 border-t border-line px-3 py-3 sm:gap-3 sm:px-4 sm:py-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <SocialPlatformBadge platform={post.platform} />
-            <h3 className="mt-2 text-sm font-semibold leading-snug text-black">
+            <h3 className="mt-2 text-sm font-semibold leading-snug text-ink">
               <Link href={`/social/${post.id}`} className="hover:underline">
                 {post.title}
               </Link>
             </h3>
             {post.author ? (
-              <p className="mt-1 text-xs text-neutral-500">oleh {post.author}</p>
+              <p className="mt-1 text-xs text-ink-mute">oleh {post.author}</p>
             ) : null}
           </div>
         </div>
 
         {post.caption ? (
-          <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600">
+          <p className="line-clamp-3 text-xs leading-relaxed text-ink-soft">
             {post.caption}
           </p>
         ) : null}
@@ -96,7 +96,7 @@ export default function SocialCard({
                   ? `/books/${book.tabSlug}/${book.slug}`
                   : `/books/${book.slug}`
               }
-              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95"
+              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface active:scale-95"
             >
               <Library size={14} className="shrink-0" />
               <span className="truncate">Lihat buku</span>
@@ -105,7 +105,7 @@ export default function SocialCard({
           {documentation ? (
             <Link
               href="/news-and-views"
-              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95"
+              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface active:scale-95"
             >
               <FileText size={14} className="shrink-0" />
               <span className="truncate">Lihat dokumentasi</span>
@@ -114,7 +114,7 @@ export default function SocialCard({
           {article ? (
             <Link
               href={`/articles/${article.slug}`}
-              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95"
+              className="inline-flex h-9 max-w-full items-center gap-1 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface active:scale-95"
             >
               <PanelsTopLeft size={14} className="shrink-0" />
               <span className="truncate">{article.title}</span>

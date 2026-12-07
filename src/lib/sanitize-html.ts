@@ -30,34 +30,121 @@ function isTrustedAudioSrc(src: string): boolean {
   }
 }
 
+/**
+ * Atribut `style` dari editor (Tiptap) hanya dipakai untuk rata teks dan
+ * lebar kolom tabel. Selebihnya (position, background:url(), behavior, …)
+ * bisa dipakai untuk UI-redress atau pelacakan, jadi di-whitelist ketat:
+ * hanya `text-align` dan `width`/`min-width` dengan nilai yang divalidasi.
+ */
+const STYLE_ALLOWED: Record<string, RegExp> = {
+  "text-align": /^(left|right|center|justify)$/i,
+  width: /^\d{1,4}(\.\d+)?(px|%|em|rem)$/i,
+  "min-width": /^\d{1,4}(\.\d+)?(px|%|em|rem)$/i,
+};
+
+export function filterStyle(raw: string): string {
+  const kept: string[] = [];
+  for (const decl of raw.split(";")) {
+    const idx = decl.indexOf(":");
+    if (idx < 1) continue;
+    const prop = decl.slice(0, idx).trim().toLowerCase();
+    const value = decl.slice(idx + 1).trim();
+    const rule = STYLE_ALLOWED[prop];
+    if (rule && rule.test(value)) kept.push(`${prop}: ${value}`);
+  }
+  return kept.join("; ");
+}
+
+/** Gambar hanya dari penyimpanan sendiri, path internal, atau raster data URI. */
+function isTrustedImageSrc(src: string): boolean {
+  const value = src.trim();
+  if (!value) return false;
+  if (value.startsWith("/uploads/")) return true;
+  // Raster saja — `data:image/svg+xml` bisa memuat skrip.
+  if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(value)) {
+    return true;
+  }
+  const host = storagePublicHost();
+  if (!host) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === host;
+  } catch {
+    return false;
+  }
+}
+
+/** Embed YouTube: https + host resmi + path `/embed/<id>`. */
+function isTrustedYoutubeEmbed(src: string): boolean {
+  try {
+    const url = new URL(src.trim());
+    if (url.protocol !== "https:") return false;
+    if (!["www.youtube.com", "www.youtube-nocookie.com", "youtube.com", "youtube-nocookie.com"].includes(url.hostname)) {
+      return false;
+    }
+    return /^\/embed\/[A-Za-z0-9_-]{6,20}$/.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
 function ensureHook() {
   if (hookRegistered) return;
+
   DOMPurify.addHook("uponSanitizeElement", (node, data) => {
-    // iframe: hanya YouTube (aturan yang sudah ada, jangan dilemahkan).
+    const el = node as Element;
+
+    // iframe: hanya embed YouTube yang valid.
     if (data.tagName === "iframe") {
-      const src = (node as Element).getAttribute("src") ?? "";
-      const allowed =
-        /^https?:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be)\//i.test(
-          src,
-        );
-      if (!allowed) {
-        (node as Element).remove();
-      }
+      if (!isTrustedYoutubeEmbed(el.getAttribute("src") ?? "")) el.remove();
       return;
     }
 
     // audio: hanya berkas hasil unggahan sendiri.
     if (data.tagName === "audio") {
-      const src = (node as Element).getAttribute("src") ?? "";
-      if (!isTrustedAudioSrc(src)) {
-        (node as Element).remove();
-      }
+      if (!isTrustedAudioSrc(el.getAttribute("src") ?? "")) el.remove();
+      return;
+    }
+
+    // img: tanpa gambar dari host pihak ketiga (pelacakan pembaca).
+    if (data.tagName === "img") {
+      if (!isTrustedImageSrc(el.getAttribute("src") ?? "")) el.remove();
       return;
     }
 
     // <source> di dalam <audio> tidak diizinkan (lihat ALLOWED_TAGS) —
     // audio selalu memakai atribut src langsung.
   });
+
+  DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
+    if (data.attrName === "style") {
+      const cleaned = filterStyle(data.attrValue);
+      if (cleaned) data.attrValue = cleaned;
+      else data.keepAttr = false;
+    }
+  });
+
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    const el = node as Element;
+    const tag = el.tagName?.toLowerCase();
+
+    // Tautan: `target` apa pun (terutama _blank) wajib noopener — mencegah
+    // halaman tujuan membajak `window.opener` (reverse tabnabbing).
+    if (tag === "a" && el.getAttribute("href")) {
+      if (el.hasAttribute("target")) el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer nofollow ugc");
+    } else if (tag === "a") {
+      el.removeAttribute("target");
+    }
+
+    // iframe yang lolos: sandbox + referrer terbatas + lazy.
+    if (tag === "iframe") {
+      el.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+      el.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      el.setAttribute("loading", "lazy");
+    }
+  });
+
   hookRegistered = true;
 }
 
@@ -120,14 +207,23 @@ export function sanitizeRichText(html: string | null | undefined): string {
       "allow",
       "allowfullscreen",
       "frameborder",
+      "sandbox",
+      "referrerpolicy",
+      "loading",
       "data-youtube-video",
       // <audio> dari editor rich-text.
       "controls",
       "preload",
       "controlslist",
     ],
-    // Izinkan data:image/* pada <img> (gambar base64 dari editor).
+    // Izinkan data:image/* pada <img> (gambar base64 dari editor); skema
+    // lain difilter hook di atas.
     ADD_DATA_URI_TAGS: ["img"],
+    // Tag/atribut tidak dikenal dibuang, bukan dipertahankan sebagai teks.
+    KEEP_CONTENT: true,
+    ALLOW_DATA_ATTR: false,
+    // `data-youtube-video` sengaja ada di ALLOWED_ATTR di atas.
+    ALLOW_ARIA_ATTR: false,
   });
 }
 

@@ -51,13 +51,13 @@ export default function AdminAccountForms({
       {/* Nama */}
       <form
         action={nameAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Nama Tampilan
         </h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Nama
           </label>
           <input
@@ -65,7 +65,7 @@ export default function AdminAccountForms({
             name="name"
             defaultValue={name}
             required
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
         </div>
         <button
@@ -87,11 +87,11 @@ export default function AdminAccountForms({
       {/* Foto */}
       <form
         action={photoAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">Foto Profil</h2>
+        <h2 className="font-heading text-lg font-bold text-ink">Foto Profil</h2>
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-maroon-50">
             {preview ? (
               <Image
                 src={preview}
@@ -102,14 +102,14 @@ export default function AdminAccountForms({
                 className="h-16 w-16 object-cover"
               />
             ) : (
-              <UserRound size={28} className="text-neutral-400" />
+              <UserRound size={28} className="text-ink-mute" />
             )}
           </span>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+              className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
             >
               Pilih gambar
             </button>
@@ -157,25 +157,25 @@ export default function AdminAccountForms({
       {/* Password */}
       <form
         action={passAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 lg:col-span-2"
+        className="space-y-4 rounded-card border border-line bg-white p-5 lg:col-span-2"
       >
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Ganti Password
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-neutral-700">
+            <label className="mb-1 block text-sm font-medium text-ink">
               Password lama
             </label>
             <input
               type="password"
               name="currentPassword"
               required
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+              className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-neutral-700">
+            <label className="mb-1 block text-sm font-medium text-ink">
               Password baru
             </label>
             <input
@@ -183,11 +183,11 @@ export default function AdminAccountForms({
               name="newPassword"
               required
               minLength={8}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+              className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-neutral-700">
+            <label className="mb-1 block text-sm font-medium text-ink">
               Ulangi password baru
             </label>
             <input
@@ -195,7 +195,7 @@ export default function AdminAccountForms({
               name="confirmPassword"
               required
               minLength={8}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+              className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
             />
           </div>
         </div>

@@ -161,11 +161,11 @@ export default function RichTextField({
       TableKit.configure({ table: { resizable: true } }),
       Image.configure({
         inline: false,
-        HTMLAttributes: { class: "rounded-lg" },
+        HTMLAttributes: { class: "rounded-control" },
       }),
       Youtube.configure({
         nocookie: true,
-        HTMLAttributes: { class: "rounded-lg" },
+        HTMLAttributes: { class: "rounded-control" },
       }),
       // Node audio hanya didaftarkan kalau memang dipakai, supaya dokumen
       // admin yang lama tidak punya node yang tak dikenal schema-nya.
@@ -266,7 +266,7 @@ export default function RichTextField({
   return (
     <div>
       {!hideLabel ? (
-        <label className="mb-1 block text-sm font-medium text-neutral-700">
+        <label className="mb-1 block text-sm font-medium text-ink">
           {label}
         </label>
       ) : null}
@@ -299,7 +299,7 @@ export default function RichTextField({
           }}
         />
       ) : null}
-      <div className="overflow-hidden rounded-lg border border-neutral-300 focus-within:border-maroon">
+      <div className="overflow-hidden rounded-control border border-line focus-within:border-maroon">
         <Toolbar
           editor={editor}
           onPickImage={() => fileInputRef.current?.click()}
@@ -311,7 +311,7 @@ export default function RichTextField({
         />
         <EditorContent
           editor={editor}
-          className="prose-sm max-w-none px-3 py-2 text-sm [&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:outline-none [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:text-base [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:text-maroon [&_a]:underline [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-lg [&_audio]:my-2 [&_audio]:w-full [&_iframe]:my-2 [&_iframe]:aspect-video [&_iframe]:w-full [&_iframe]:rounded-lg [&_blockquote]:border-l-4 [&_blockquote]:border-neutral-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-neutral-600 [&_hr]:my-4 [&_hr]:border-neutral-300 [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-neutral-300 [&_th]:bg-neutral-100 [&_th]:p-2 [&_th]:text-left [&_td]:border [&_td]:border-neutral-300 [&_td]:p-2 [&_.selectedCell]:bg-maroon/10"
+          className="prose-sm max-w-none px-3 py-2 text-sm [&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:outline-none [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:text-base [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:text-maroon [&_a]:underline [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-control [&_audio]:my-2 [&_audio]:w-full [&_iframe]:my-2 [&_iframe]:aspect-video [&_iframe]:w-full [&_iframe]:rounded-control [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-ink-soft [&_hr]:my-4 [&_hr]:border-line [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-line [&_th]:bg-maroon-50 [&_th]:p-2 [&_th]:text-left [&_td]:border [&_td]:border-line [&_td]:p-2 [&_.selectedCell]:bg-maroon/10"
         />
       </div>
       {uploading > 0 ? (
@@ -329,7 +329,7 @@ export default function RichTextField({
           {uploadError}
         </p>
       ) : null}
-      {help ? <p className="mt-1 text-xs text-neutral-500">{help}</p> : null}
+      {help ? <p className="mt-1 text-xs text-ink-mute">{help}</p> : null}
     </div>
   );
 }
@@ -352,7 +352,7 @@ function ToolbarButton({
       aria-pressed={active}
       aria-label={label}
       title={label}
-      className="flex h-8 w-8 items-center justify-center rounded-md p-2 text-neutral-600 hover:bg-neutral-100 aria-pressed:bg-maroon/10 aria-pressed:text-maroon-dark"
+      className="flex h-8 w-8 items-center justify-center rounded-md p-2 text-ink-soft hover:bg-maroon-50 aria-pressed:bg-maroon/10 aria-pressed:text-maroon-dark"
     >
       {children}
     </button>
@@ -393,7 +393,7 @@ function Toolbar({
   const inTable = editor.isActive("table");
 
   return (
-    <div className="flex flex-wrap items-center gap-1 border-b border-neutral-200 bg-neutral-50 px-2 py-1">
+    <div className="flex flex-wrap items-center gap-1 border-b border-line bg-surface px-2 py-1">
       <ToolbarButton
         label="Bold"
         active={editor.isActive("bold")}

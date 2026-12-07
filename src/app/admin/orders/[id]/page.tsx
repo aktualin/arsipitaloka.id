@@ -85,54 +85,54 @@ async function AdminOrderDetailPageContent({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           Order #{order.id.slice(-8)}
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-ink-mute">
           Dibuat {dateFmt.format(order.createdAt)}
         </p>
       </header>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <section className="rounded-xl border border-neutral-200 bg-white p-5">
-          <h2 className="text-xs uppercase tracking-wide text-neutral-500">
+        <section className="rounded-card border border-line bg-white p-5">
+          <h2 className="text-xs uppercase tracking-wide text-ink-mute">
             Pembeli
           </h2>
-          <p className="mt-1 font-medium text-black">{order.user.name}</p>
-          <p className="text-sm text-neutral-600">{order.user.email}</p>
+          <p className="mt-1 font-medium text-ink">{order.user.name}</p>
+          <p className="text-sm text-ink-soft">{order.user.email}</p>
           {order.deliveryAddress ? (
-            <p className="mt-2 whitespace-pre-line text-sm text-neutral-600">
+            <p className="mt-2 whitespace-pre-line text-sm text-ink-soft">
               {order.deliveryAddress}
             </p>
           ) : null}
         </section>
 
-        <section className="rounded-xl border border-neutral-200 bg-white p-5">
-          <h2 className="text-xs uppercase tracking-wide text-neutral-500">
+        <section className="rounded-card border border-line bg-white p-5">
+          <h2 className="text-xs uppercase tracking-wide text-ink-mute">
             Pembayaran
           </h2>
-          <p className="mt-1 text-sm text-neutral-700">
+          <p className="mt-1 text-sm text-ink">
             Metode: {order.paymentMethod ?? "—"}
           </p>
-          <p className="text-sm text-neutral-700">
+          <p className="text-sm text-ink">
             Provider: {order.paymentProvider ?? "—"}
           </p>
-          <p className="text-sm text-neutral-700">
+          <p className="text-sm text-ink">
             Ref: {order.paymentRef ?? "—"}
           </p>
-          <p className="text-sm text-neutral-700">
+          <p className="text-sm text-ink">
             Dibayar: {order.paidAt ? dateFmt.format(order.paidAt) : "—"}
           </p>
-          <p className="text-sm text-neutral-700">
+          <p className="text-sm text-ink">
             Pengiriman: {order.deliveryMethod}
           </p>
         </section>
 
-        <section className="rounded-xl border border-neutral-200 bg-white p-5">
-          <h2 className="text-xs uppercase tracking-wide text-neutral-500">
+        <section className="rounded-card border border-line bg-white p-5">
+          <h2 className="text-xs uppercase tracking-wide text-ink-mute">
             Status
           </h2>
-          <p className="mt-1 text-sm text-neutral-700">
+          <p className="mt-1 text-sm text-ink">
             Status: {order.status}
           </p>
           <div className="mt-2">
@@ -141,9 +141,9 @@ async function AdminOrderDetailPageContent({
         </section>
       </div>
 
-      <section className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <section className="overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+          <thead className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-mute">
             <tr>
               <th className="px-4 py-3 font-medium">Buku</th>
               <th className="px-4 py-3 font-medium">Qty</th>
@@ -155,14 +155,14 @@ async function AdminOrderDetailPageContent({
             {visibleItems.map((item) => (
               <tr
                 key={item.id}
-                className="border-b border-neutral-100 last:border-0"
+                className="border-b border-line last:border-0"
               >
-                <td className="px-4 py-3 text-neutral-800">{item.title}</td>
-                <td className="px-4 py-3 text-neutral-600">{item.qty}</td>
-                <td className="px-4 py-3 text-neutral-600">
+                <td className="px-4 py-3 text-ink">{item.title}</td>
+                <td className="px-4 py-3 text-ink-soft">{item.qty}</td>
+                <td className="px-4 py-3 text-ink-soft">
                   {rupiah(item.priceUsd)}
                 </td>
-                <td className="px-4 py-3 text-neutral-800">
+                <td className="px-4 py-3 text-ink">
                   {rupiah(Number(item.priceUsd) * item.qty)}
                 </td>
               </tr>
@@ -179,18 +179,18 @@ async function AdminOrderDetailPageContent({
         label="item"
       />
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <h2 className="font-heading text-lg font-bold text-black">Ringkasan</h2>
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-heading text-lg font-bold text-ink">Ringkasan</h2>
         <dl className="mt-3 space-y-1 text-sm">
           <div className="flex justify-between">
-            <dt className="text-neutral-600">Subtotal item</dt>
-            <dd className="text-neutral-800">{rupiah(subtotal)}</dd>
+            <dt className="text-ink-soft">Subtotal item</dt>
+            <dd className="text-ink">{rupiah(subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-neutral-600">Pajak ({order.taxType ?? "—"})</dt>
-            <dd className="text-neutral-800">{rupiah(order.taxAmount)}</dd>
+            <dt className="text-ink-soft">Pajak ({order.taxType ?? "—"})</dt>
+            <dd className="text-ink">{rupiah(order.taxAmount)}</dd>
           </div>
-          <div className="flex justify-between border-t border-neutral-200 pt-1 font-semibold">
+          <div className="flex justify-between border-t border-line pt-1 font-semibold">
             <dt>Total</dt>
             <dd>{rupiah(order.total)}</dd>
           </div>

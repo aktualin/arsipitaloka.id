@@ -17,5 +17,5 @@ export default function RedirectTo({ to }: { to: string }) {
     router.replace(to);
   }, [to, router]);
 
-  return <p className="text-sm text-neutral-500">Mengalihkan…</p>;
+  return <p className="text-sm text-ink-mute">Mengalihkan…</p>;
 }

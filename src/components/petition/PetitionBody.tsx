@@ -18,7 +18,7 @@ export default function PetitionBody({ safeHtml }: { safeHtml: string }) {
   if (!safeHtml) return null;
   return (
     <div
-      className={`text-[15px] leading-relaxed text-neutral-800 ${RICH_TEXT_CLASS}`}
+      className={`text-[15px] leading-relaxed text-ink ${RICH_TEXT_CLASS}`}
       dangerouslySetInnerHTML={{ __html: safeHtml }}
     />
   );

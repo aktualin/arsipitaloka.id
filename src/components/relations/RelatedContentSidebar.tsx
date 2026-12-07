@@ -32,13 +32,13 @@ export default function RelatedContentSidebar({
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white p-4">
-      <h2 className="font-heading text-base font-bold text-black">{heading}</h2>
+    <section className="rounded-card border border-line bg-white p-4">
+      <h2 className="font-heading text-base font-bold text-ink">{heading}</h2>
       <ul className="mt-3 space-y-3">
         {items.map((item) => {
           const inner = (
             <>
-              <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#3d2b2e]">
+              <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-control bg-[#3d2b2e]">
                 {item.image ? (
                   <Image
                     src={item.image}
@@ -57,10 +57,10 @@ export default function RelatedContentSidebar({
                 <span className="inline-block rounded-full bg-maroon/10 px-2 py-0.5 text-[10px] font-medium text-maroon">
                   {item.typeLabel}
                 </span>
-                <p className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-neutral-900 group-hover:text-maroon">
+                <p className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-ink group-hover:text-maroon">
                   {item.title}
                 </p>
-                <p className="mt-0.5 text-[11px] text-neutral-400">
+                <p className="mt-0.5 text-[11px] text-ink-mute">
                   {DATE_FMT.format(item.date)}
                 </p>
               </div>
@@ -68,7 +68,7 @@ export default function RelatedContentSidebar({
           );
 
           const className =
-            "group flex gap-3 rounded-xl p-1.5 transition hover:bg-neutral-50";
+            "group flex gap-3 rounded-card p-1.5 transition hover:bg-surface";
 
           return (
             <li key={item.key}>

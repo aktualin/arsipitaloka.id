@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireUser } from "@/lib/library";
 import AccountNav from "@/components/account/AccountNav";
+import { GridSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { buildPrivateMetadata } from "@/lib/seo";
 
 /** Area pembeli = privat → selalu `noindex` untuk semua `/account/**`. */
@@ -34,8 +35,15 @@ export default function AccountLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <Suspense fallback={<div className="h-24 w-full bg-white" />}>
+    <div className="min-h-screen bg-surface">
+      <Suspense
+        fallback={
+          <div role="status" aria-label="Memuat akun" className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
+            <Skeleton className="h-10 w-48" />
+            <GridSkeleton count={3} />
+          </div>
+        }
+      >
         <AccountShell>{children}</AccountShell>
       </Suspense>
     </div>
@@ -51,7 +59,7 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
     <>
       <SessionRefresh />
       <AccountNav name={user.name} email={user.email} />
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</main>
     </>
   );
 }

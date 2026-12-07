@@ -5,6 +5,8 @@ import { formatIdr } from "./market-utils";
 import OwnedBookActions from "@/components/books/OwnedBookActions";
 import OwnedBadge from "@/components/books/OwnedBadge";
 import { BOOK_TAB_SLUG } from "@/lib/site-tabs";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 export type MarketplaceBook = {
   id: string;
@@ -36,19 +38,19 @@ export default function ProductCard({ book }: { book: MarketplaceBook }) {
   const href = `/books/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-maroon/40 hover:shadow-sm">
+    <Card as="article" interactive className="group">
       <Link
         href={href}
-        className="relative block aspect-square overflow-hidden bg-[#3d2b2e]"
+        className="relative block aspect-square overflow-hidden bg-bookcover"
         aria-label={book.title}
       >
         {book.coverUrl ? (
           <Image
             src={book.coverUrl}
-            alt={book.title}
+            alt=""
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center font-heading text-lg text-white/45">
@@ -58,54 +60,37 @@ export default function ProductCard({ book }: { book: MarketplaceBook }) {
 
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
           <OwnedBadge bookId={book.id} />
-          {book.isNew ? (
-            <span className="rounded bg-maroon-dark px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-              New
-            </span>
-          ) : null}
-          {book.isFree ? (
-            <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-maroon">
-              Gratis
-            </span>
-          ) : null}
+          {book.isNew ? <Badge tone="dark">Baru</Badge> : null}
+          {book.isFree ? <Badge tone="success">Gratis</Badge> : null}
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-3">
-        <p className="flex items-center gap-1.5 text-[11px] text-neutral-500">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="flex items-center gap-1.5 text-xs text-ink-mute">
           <span className="min-w-0 truncate">{book.author}</span>
-          <span aria-hidden className="text-neutral-300">
-            ·
-          </span>
-          <span className="flex shrink-0 items-center gap-0.5 text-neutral-600">
-            <Star size={11} className="fill-yellow-400 text-yellow-400" />
-            {String(book.rating)}
-          </span>
-          <span aria-hidden className="hidden text-neutral-300 sm:inline">
-            ·
-          </span>
-          <span className="hidden shrink-0 text-neutral-500 sm:inline">
-            {book.readCount} dibaca
+          <span aria-hidden>·</span>
+          <span className="flex shrink-0 items-center gap-0.5 text-ink-soft">
+            <Star size={12} aria-hidden className="fill-yellow-400 text-yellow-400" />
+            <span aria-label={`Rating ${String(book.rating)}`}>{String(book.rating)}</span>
           </span>
         </p>
 
-        <h3 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-neutral-900">
+        <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink">
           <Link href={href} className="hover:text-maroon">
             {book.title}
           </Link>
         </h3>
 
-        <div className="mt-auto pt-2">
+        <div className="mt-auto pt-3">
           <p className="text-base font-bold text-maroon">
             {book.isFree ? "Gratis" : formatIdr(book.priceUsd)}
           </p>
-          <p className="text-[11px] text-neutral-400">
+          <p className="text-xs text-ink-mute">
             {book.language} · {book.pages} halaman
           </p>
-          {/* Baris aksi: tinggi tombol seragam (h-9) dan selalu menempel di
-              dasar kartu, sehingga tombol antar-kartu pada satu baris grid
-              sejajar. Buku yang sudah dimiliki user tidak lagi menampilkan
-              tombol Beli/Keranjang (lihat OwnedBookActions). */}
+          {/* Baris aksi: tinggi tombol seragam (h-9) dan menempel di dasar
+              kartu. Buku yang sudah dimiliki tidak menampilkan Beli/Keranjang
+              (lihat OwnedBookActions). */}
           <div className="mt-2 flex items-stretch gap-1.5">
             <OwnedBookActions
               bookId={book.id}
@@ -116,6 +101,6 @@ export default function ProductCard({ book }: { book: MarketplaceBook }) {
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

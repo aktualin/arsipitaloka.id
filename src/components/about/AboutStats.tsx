@@ -1,16 +1,9 @@
-import Link from "next/link";
+import Reveal from "@/components/ui/Reveal";
 
 /**
- * Band statistik di halaman `/about`.
- *
- * Di PDF `references/layouts/split/MENU ABOUT.pdf` band ini ada di
- * y = 1464–1628 pt dengan latar abu rgb(217,216,215).
- *
- * Sejak 2026-10-31 semua ukuran `vw` diganti responsif:
- * - mobile: grid vertikal (1 kolom), angka h-12, label sm
- * - tablet/desktop: grid 4 kolom, angka sesuai PDF rasio (~text-5xl/md:text-6xl)
+ * Band statistik di halaman `/about` — empat kartu angka. Angka/label
+ * mengikuti desain ("600+ Books", "Updated News", …).
  */
-
 const COLUMNS = [
   { number: "600+", label: "Books" },
   { number: "Updated", label: "News" },
@@ -20,27 +13,21 @@ const COLUMNS = [
 
 export default function AboutStats() {
   return (
-    <section className="w-full">
-      {/* Jarak putih antar section (desktop ~68pt ≈ 8.5rem, mobile ~40px) */}
-      <div className="h-10 md:h-[5rem]" aria-hidden />
-
-      <div className="bg-[#d9d8d7] px-4 py-6 md:mx-[4.075%] md:flex md:h-auto md:items-center md:justify-center md:py-10">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-0 md:gap-y-0 md:text-center md:text-[#231f20]">
-          {COLUMNS.map((col) => (
-            <div key={col.label} className="flex flex-col items-center">
-              <dt className="font-heading text-xl font-bold leading-none md:text-5xl lg:text-6xl">
+    <section aria-label="Ringkasan arsip" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {COLUMNS.map((col, index) => (
+          <Reveal key={col.label} delay={index * 60} className="h-full">
+            <div className="flex h-full flex-col items-center justify-center rounded-card border border-line bg-white px-4 py-8 text-center shadow-card">
+              <dd className="font-heading order-1 text-3xl font-extrabold leading-none text-maroon sm:text-4xl lg:text-5xl">
                 {col.number}
-              </dt>
-              <dd className="mt-1 font-sans text-xs font-medium leading-none md:mt-0 md:text-lg">
-                {col.label}
               </dd>
+              <dt className="order-2 mt-2 text-sm font-medium text-ink-soft sm:text-base">
+                {col.label}
+              </dt>
             </div>
-          ))}
-        </dl>
-      </div>
-
-      {/* Jarak putih antar section (desktop ~143pt ≈ 18rem, mobile ~60px) */}
-      <div className="h-14 md:h-[10rem]" aria-hidden />
+          </Reveal>
+        ))}
+      </dl>
     </section>
   );
 }

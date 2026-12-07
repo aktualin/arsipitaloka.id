@@ -73,10 +73,10 @@ async function AccountPetitionsContent({
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-black sm:text-2xl">
+          <h1 className="font-heading text-xl font-bold text-ink sm:text-2xl">
             Petisi Saya
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-ink-mute">
             {total} petisi. Petisi baru ditinjau admin sebelum tayang.
           </p>
         </div>
@@ -91,7 +91,7 @@ async function AccountPetitionsContent({
 
       {flash ? (
         <p
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-control px-4 py-3 text-sm ${
             flashOk ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
           }`}
           role="status"
@@ -114,7 +114,7 @@ async function AccountPetitionsContent({
               className={`flex min-h-10 shrink-0 items-center rounded-full px-4 text-xs font-medium transition active:scale-95 sm:text-sm ${
                 active
                   ? "bg-maroon-dark text-white"
-                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                  : "bg-maroon-50 text-ink hover:bg-maroon-100"
               }`}
             >
               {filter.label}
@@ -124,9 +124,9 @@ async function AccountPetitionsContent({
       </div>
 
       {petitions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
+        <div className="rounded-card border border-dashed border-line bg-white px-6 py-16 text-center">
           <Megaphone size={36} className="mx-auto text-neutral-300" />
-          <p className="mt-3 text-neutral-600">
+          <p className="mt-3 text-ink-soft">
             {status
               ? "Tidak ada petisi dengan status ini."
               : "Anda belum membuat petisi."}

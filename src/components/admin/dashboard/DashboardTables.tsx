@@ -9,25 +9,25 @@ import DataTable from "@/components/admin/dashboard/DataTable";
 export default function DashboardTables({ stats }: { stats: DashboardStats }) {
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
-        <h2 className="font-heading text-base font-bold text-black">
+      <section className="rounded-card border border-line bg-white p-4 sm:p-5">
+        <h2 className="font-heading text-base font-bold text-ink">
           Ringkasan Per Periode
         </h2>
-        <p className="mt-0.5 text-xs text-neutral-500">
+        <p className="mt-0.5 text-xs text-ink-mute">
           {stats.periods.length} periode · klik tombol &quot;Tabel&quot; di tiap
           grafik untuk melihat angka yang sama per grafik.
         </p>
 
         <div className="mt-4 -mx-1 overflow-x-auto px-1">
           <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="text-[10px] uppercase tracking-wide text-neutral-500">
+            <thead className="text-[10px] uppercase tracking-wide text-ink-mute">
               <tr>
                 {["Periode", "Order", "Lunas", "Pendapatan", "Item", "AOV", "Akumulasi"].map(
                   (column, index) => (
                     <th
                       key={column}
                       scope="col"
-                      className={`border-b border-neutral-200 py-2 pr-3 font-medium ${
+                      className={`border-b border-line py-2 pr-3 font-medium ${
                         index === 0 ? "text-left" : "text-right"
                       }`}
                     >
@@ -39,24 +39,24 @@ export default function DashboardTables({ stats }: { stats: DashboardStats }) {
             </thead>
             <tbody>
               {stats.periods.map((period) => (
-                <tr key={period.key} className="border-b border-neutral-100 last:border-0">
-                  <td className="py-2 pr-3 text-neutral-700">{period.label}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                <tr key={period.key} className="border-b border-line last:border-0">
+                  <td className="py-2 pr-3 text-ink">{period.label}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatNumber(period.orders)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatNumber(period.paidOrders)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatRupiah(period.revenue)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatNumber(period.items)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatRupiah(period.aov)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatRupiah(period.cumulativeRevenue)}
                   </td>
                 </tr>

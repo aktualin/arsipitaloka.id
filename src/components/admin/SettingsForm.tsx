@@ -26,9 +26,9 @@ export default function SettingsForm({
       {groups.map((group) => (
         <section
           key={group}
-          className="rounded-xl border border-neutral-200 bg-white p-5"
+          className="rounded-card border border-line bg-white p-5"
         >
-          <h2 className="font-heading text-lg font-bold text-black">{group}</h2>
+          <h2 className="font-heading text-lg font-bold text-ink">{group}</h2>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {fields
@@ -40,7 +40,7 @@ export default function SettingsForm({
                   return (
                     <label
                       key={field.key}
-                      className="flex items-center gap-2 text-sm text-neutral-700"
+                      className="flex items-center gap-2 text-sm text-ink"
                     >
                       <input type="hidden" name={field.key} value="0" />
                       <input
@@ -57,7 +57,7 @@ export default function SettingsForm({
 
                 return (
                   <div key={field.key} className="md:col-span-2">
-                    <label className="mb-1 block text-sm font-medium text-neutral-700">
+                    <label className="mb-1 block text-sm font-medium text-ink">
                       {field.label}
                     </label>
                     {field.type === "richtext" ? (
@@ -74,13 +74,13 @@ export default function SettingsForm({
                         name={field.key}
                         defaultValue={value}
                         rows={field.type === "lines" ? 5 : 3}
-                        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                        className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                       />
                     ) : field.type === "select" ? (
                       <select
                         name={field.key}
                         defaultValue={value}
-                        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                        className="w-full rounded-control border border-line bg-white px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                       >
                         {(field.options ?? []).map((option) => (
                           <option key={option} value={option}>
@@ -95,11 +95,11 @@ export default function SettingsForm({
                         type={field.type === "number" ? "number" : "text"}
                         name={field.key}
                         defaultValue={value}
-                        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                        className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                       />
                     )}
                     {field.help ? (
-                      <p className="mt-1 text-xs text-neutral-500">{field.help}</p>
+                      <p className="mt-1 text-xs text-ink-mute">{field.help}</p>
                     ) : null}
                   </div>
                 );
@@ -143,12 +143,12 @@ function SecretInput({
         name={name}
         defaultValue={defaultValue}
         placeholder={masked ? "Tersimpan — biarkan saja untuk mempertahankan nilai" : ""}
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+        className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
       />
       <button
         type="button"
         onClick={() => setRevealed((r) => !r)}
-        className="shrink-0 rounded-lg border border-neutral-300 px-3 py-2 text-xs text-neutral-700 hover:bg-neutral-50"
+        className="shrink-0 rounded-control border border-line px-3 py-2 text-xs text-ink hover:bg-surface"
       >
         {revealed ? "Sembunyikan" : "Lihat"}
       </button>

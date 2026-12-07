@@ -248,7 +248,7 @@ export default function PetitionWizard({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-neutral-300 px-4 py-3 text-base outline-none focus:border-maroon";
+    "w-full rounded-control border border-line px-4 py-3 text-base outline-none focus:border-maroon";
 
   const percent = Math.round((step / TOTAL_STEPS) * 100);
 
@@ -256,7 +256,7 @@ export default function PetitionWizard({
     <div className="mx-auto w-full max-w-xl px-4 py-8 sm:py-12">
       {/* Indikator langkah */}
       <div className="mb-8">
-        <p className="text-xs font-medium text-neutral-500">
+        <p className="text-xs font-medium text-ink-mute">
           Langkah {step} dari {TOTAL_STEPS}
         </p>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
@@ -288,7 +288,7 @@ export default function PetitionWizard({
               placeholder="Mis. Stop penggunaan gas air mata di stadion"
               className={inputClass}
             />
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-ink-mute">
               {title.trim().length}/{TITLE_MAX} karakter — minimal {TITLE_MIN}.
             </p>
           </Step>
@@ -316,7 +316,7 @@ export default function PetitionWizard({
             title="Topik & lokasi"
             hint="Topik membantu orang menemukan petisi Anda. Lokasi opsional."
           >
-            <label className="mb-1 block text-sm font-medium text-neutral-700">
+            <label className="mb-1 block text-sm font-medium text-ink">
               Kategori / topik
             </label>
             <select
@@ -330,8 +330,8 @@ export default function PetitionWizard({
                 </option>
               ))}
             </select>
-            <label className="mt-4 mb-1 block text-sm font-medium text-neutral-700">
-              Lokasi <span className="font-normal text-neutral-400">(opsional)</span>
+            <label className="mt-4 mb-1 block text-sm font-medium text-ink">
+              Lokasi <span className="font-normal text-ink-mute">(opsional)</span>
             </label>
             <input
               type="text"
@@ -358,7 +358,7 @@ export default function PetitionWizard({
               onChange={(e) => setGoal(e.target.value)}
               className={inputClass}
             />
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-ink-mute">
               Antara {GOAL_MIN.toLocaleString("id-ID")} dan{" "}
               {GOAL_MAX.toLocaleString("id-ID")}.
             </p>
@@ -401,13 +401,13 @@ export default function PetitionWizard({
             />
             <p
               className={`mt-1 text-xs ${
-                bodyLength < BODY_MIN ? "text-neutral-500" : "text-green-700"
+                bodyLength < BODY_MIN ? "text-ink-mute" : "text-green-700"
               }`}
             >
               {bodyLength} karakter — minimal {BODY_MIN}.
             </p>
-            <label className="mt-4 mb-1 block text-sm font-medium text-neutral-700">
-              Ringkasan <span className="font-normal text-neutral-400">(opsional)</span>
+            <label className="mt-4 mb-1 block text-sm font-medium text-ink">
+              Ringkasan <span className="font-normal text-ink-mute">(opsional)</span>
             </label>
             <textarea
               value={excerpt}
@@ -424,7 +424,7 @@ export default function PetitionWizard({
             title="Tinjau & kirim"
             hint="Pastikan semuanya benar. Petisi ditinjau admin sebelum tayang."
           >
-            <dl className="divide-y divide-neutral-200 rounded-xl border border-neutral-200">
+            <dl className="divide-y divide-line rounded-card border border-line">
               <Review label="Pembuat" value={`${user.name} · ${user.email}`} />
               <Review label="Judul" value={title} />
               <Review label="Pengambil keputusan" value={decisionMaker} />
@@ -438,14 +438,14 @@ export default function PetitionWizard({
               <Review label="Isi" value={`${bodyLength} karakter`} />
             </dl>
 
-            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-300 bg-white p-4">
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-card border border-line bg-white p-4">
               <input
                 type="checkbox"
                 checked={affirm}
                 onChange={(e) => setAffirm(e.target.checked)}
                 className="mt-0.5 h-5 w-5 shrink-0 accent-maroon-dark"
               />
-              <span className="text-sm leading-relaxed text-neutral-700">
+              <span className="text-sm leading-relaxed text-ink">
                 Saya menyatakan mengisi data dengan sebenar-benarnya, dan isi
                 petisi ini benar serta dapat saya pertanggungjawabkan.
               </span>
@@ -453,7 +453,7 @@ export default function PetitionWizard({
 
             {error ? (
               <p
-                className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+                className="mt-4 rounded-control bg-red-50 px-4 py-3 text-sm text-red-700"
                 role="alert"
               >
                 {error}
@@ -470,7 +470,7 @@ export default function PetitionWizard({
             type="button"
             onClick={back}
             disabled={phase === "out" || status === "sending"}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 active:scale-95"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-ink-soft transition hover:bg-maroon-50 active:scale-95"
           >
             <ArrowLeft size={16} />
             Kembali
@@ -478,7 +478,7 @@ export default function PetitionWizard({
         ) : (
           <a
             href="/petitions"
-            className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-neutral-500 transition hover:bg-neutral-100"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-ink-mute transition hover:bg-maroon-50"
           >
             <ArrowLeft size={16} />
             Keluar
@@ -513,7 +513,7 @@ export default function PetitionWizard({
       </div>
 
       {uploading ? (
-        <p className="mt-3 text-right text-xs text-neutral-500">
+        <p className="mt-3 text-right text-xs text-ink-mute">
           Menunggu unggahan selesai…
         </p>
       ) : null}
@@ -532,11 +532,11 @@ function Step({
 }) {
   return (
     <div>
-      <h1 className="font-heading text-2xl font-bold leading-tight text-black sm:text-3xl">
+      <h1 className="font-heading text-2xl font-bold leading-tight text-ink sm:text-3xl">
         {title}
       </h1>
       {hint ? (
-        <p className="mt-2 text-sm leading-relaxed text-neutral-500">{hint}</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-mute">{hint}</p>
       ) : null}
       <div className="mt-6">{children}</div>
     </div>
@@ -546,10 +546,10 @@ function Step({
 function Review({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-4 px-4 py-3">
-      <dt className="w-32 shrink-0 text-xs font-medium text-neutral-500">
+      <dt className="w-32 shrink-0 text-xs font-medium text-ink-mute">
         {label}
       </dt>
-      <dd className="min-w-0 flex-1 break-words text-sm text-neutral-800">
+      <dd className="min-w-0 flex-1 break-words text-sm text-ink">
         {value}
       </dd>
     </div>

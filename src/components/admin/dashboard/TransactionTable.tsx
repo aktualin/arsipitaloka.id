@@ -22,7 +22,7 @@ const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PAID: "bg-green-100 text-green-700",
   SHIPPED: "bg-blue-100 text-blue-700",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
+  COMPLETED: "bg-neutral-200 text-ink",
   CANCELLED: "bg-red-100 text-red-700",
 };
 
@@ -67,14 +67,14 @@ export default function TransactionTable({
   return (
     <section
       id="transaksi"
-      className="scroll-mt-20 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5"
+      className="scroll-mt-20 rounded-card border border-line bg-white p-4 sm:p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="font-heading text-base font-bold text-black">
+          <h2 className="font-heading text-base font-bold text-ink">
             Rincian Transaksi
           </h2>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <p className="mt-0.5 text-xs text-ink-mute">
             {formatNumber(total)} transaksi pada rentang &amp; filter ini.
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function TransactionTable({
         <select
           name="status"
           defaultValue={status ?? ""}
-          className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus:border-maroon"
+          className="min-h-9 rounded-control border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-maroon"
         >
           <option value="">Semua status</option>
           {ORDER_STATUS_ORDER.map((key) => (
@@ -107,12 +107,12 @@ export default function TransactionTable({
           name="q"
           defaultValue={q ?? ""}
           placeholder="Cari nama, email, ID, atau judul buku"
-          className="min-h-9 min-w-[240px] flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus:border-maroon"
+          className="min-h-9 min-w-[240px] flex-1 rounded-control border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-maroon"
         />
 
         <button
           type="submit"
-          className="min-h-9 rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700"
+          className="min-h-9 rounded-full bg-maroon-dark px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700"
         >
           Terapkan
         </button>
@@ -120,7 +120,7 @@ export default function TransactionTable({
         {status || q ? (
           <Link
             href={`/admin?from=${range.fromInput}&to=${range.toInput}&g=${range.granularity}`}
-            className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800"
+            className="text-xs text-ink-mute underline underline-offset-2 hover:text-ink"
           >
             Reset filter
           </Link>
@@ -128,19 +128,19 @@ export default function TransactionTable({
       </form>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-neutral-500">
+        <p className="mt-4 text-sm text-ink-mute">
           Belum ada transaksi pada rentang dan filter ini.
         </p>
       ) : (
         <div className="mt-4 -mx-1 overflow-x-auto px-1">
           <table className="w-full min-w-[1080px] text-left text-xs">
-            <thead className="text-[10px] uppercase tracking-wide text-neutral-500">
+            <thead className="text-[10px] uppercase tracking-wide text-ink-mute">
               <tr>
                 {COLUMNS.map((column, index) => (
                   <th
                     key={column}
                     scope="col"
-                    className={`border-b border-neutral-200 py-2 pr-3 font-medium ${
+                    className={`border-b border-line py-2 pr-3 font-medium ${
                       index >= 6 ? "text-right" : "text-left"
                     }`}
                   >
@@ -151,54 +151,54 @@ export default function TransactionTable({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b border-neutral-100 last:border-0">
-                  <td className="whitespace-nowrap py-2 pr-3 text-neutral-700">
+                <tr key={row.id} className="border-b border-line last:border-0">
+                  <td className="whitespace-nowrap py-2 pr-3 text-ink">
                     {formatDateTime(row.date)}
                   </td>
-                  <td className="py-2 pr-3 font-mono text-[10px] text-neutral-500">
+                  <td className="py-2 pr-3 font-mono text-[10px] text-ink-mute">
                     {row.id.slice(-10)}
                   </td>
                   <td className="py-2 pr-3">
-                    <span className="block text-neutral-800">{row.customer}</span>
-                    <span className="block text-[10px] text-neutral-500">{row.email}</span>
+                    <span className="block text-ink">{row.customer}</span>
+                    <span className="block text-[10px] text-ink-mute">{row.email}</span>
                   </td>
                   <td className="py-2 pr-3">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        STATUS_STYLE[row.status] ?? "bg-neutral-100 text-neutral-700"
+                        STATUS_STYLE[row.status] ?? "bg-maroon-50 text-ink"
                       }`}
                     >
                       {row.statusLabel}
                     </span>
                   </td>
-                  <td className="py-2 pr-3 text-neutral-700">
+                  <td className="py-2 pr-3 text-ink">
                     {row.paymentMethod}
-                    <span className="block text-[10px] text-neutral-500">
+                    <span className="block text-[10px] text-ink-mute">
                       {row.deliveryMethod}
                     </span>
                   </td>
                   <td className="py-2 pr-3">
                     {row.items.length === 0 ? (
-                      <span className="text-neutral-400">—</span>
+                      <span className="text-ink-mute">—</span>
                     ) : (
                       row.items.map((item) => (
-                        <span key={item.title} className="block text-neutral-700">
+                        <span key={item.title} className="block text-ink">
                           {item.title}{" "}
-                          <span className="text-neutral-500">×{item.qty}</span>
+                          <span className="text-ink-mute">×{item.qty}</span>
                         </span>
                       ))
                     )}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatNumber(row.itemCount)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatRupiah(row.subtotal)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-neutral-800">
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">
                     {formatRupiah(row.tax)}
                   </td>
-                  <td className="py-2 pr-3 text-right font-semibold tabular-nums text-black">
+                  <td className="py-2 pr-3 text-right font-semibold tabular-nums text-ink">
                     {formatRupiah(row.total)}
                   </td>
                 </tr>
@@ -208,7 +208,7 @@ export default function TransactionTable({
         </div>
       )}
 
-      <div className="mt-4 border-t border-neutral-100 pt-4">
+      <div className="mt-4 border-t border-line pt-4">
         <Pagination
           basePath="/admin"
           page={page}

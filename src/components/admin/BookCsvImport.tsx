@@ -79,11 +79,11 @@ export default function BookCsvImport() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <h2 className="font-heading text-lg font-bold text-black">
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-heading text-lg font-bold text-ink">
           1. Pilih berkas CSV
         </h2>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-ink-mute">
           Baris pertama file dipakai sebagai nama kolom. Berkas dibaca sebagai
           UTF-8 (BOM aman), pemisah koma, titik koma, atau tab dikenali
           otomatis, dan kolom yang diapit tanda kutip boleh mengandung koma
@@ -111,22 +111,22 @@ export default function BookCsvImport() {
           <button
             type="button"
             onClick={downloadTemplate}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-700"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium text-ink"
           >
             <Download size={16} /> Unduh template
           </button>
           {fileName ? (
-            <span className="truncate text-sm text-neutral-500">{fileName}</span>
+            <span className="truncate text-sm text-ink-mute">{fileName}</span>
           ) : null}
         </div>
 
         {fileError ? (
-          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <p className="mt-3 rounded-control border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
             {fileError}
           </p>
         ) : null}
 
-        <label className="mt-5 block text-sm font-medium text-neutral-700">
+        <label className="mt-5 block text-sm font-medium text-ink">
           2. Atau tempel isi CSV di sini
         </label>
         <textarea
@@ -139,30 +139,30 @@ export default function BookCsvImport() {
           rows={8}
           spellCheck={false}
           placeholder={'title,author,price\n"Judul Buku","Rieke Diah Pitaloka",45000'}
-          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 font-mono text-xs text-neutral-800"
+          className="mt-1 w-full rounded-control border border-line px-3 py-2 font-mono text-xs text-ink"
         />
       </section>
 
-      <section className="rounded-xl border border-neutral-200 bg-white p-5">
-        <h2 className="font-heading text-lg font-bold text-black">
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-heading text-lg font-bold text-ink">
           3. Periksa pratinjau
         </h2>
 
         {parsed.error ? (
-          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p className="mt-3 rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {parsed.error}
           </p>
         ) : null}
 
         {!parsed.error && parsed.rows.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">
+          <p className="mt-3 text-sm text-ink-mute">
             Belum ada data. Pilih berkas atau tempel CSV di atas.
           </p>
         ) : null}
 
         {!parsed.error && parsed.rows.length > 0 ? (
           <>
-            <p className="mt-2 text-sm text-neutral-600">
+            <p className="mt-2 text-sm text-ink-soft">
               {parsed.rows.length} baris terbaca · {validRows.length} siap
               diimpor · {invalidRows.length} bermasalah
               {parsed.unknownHeaders.length > 0
@@ -170,9 +170,9 @@ export default function BookCsvImport() {
                 : ""}
             </p>
 
-            <div className="mt-4 overflow-x-auto rounded-lg border border-neutral-200">
+            <div className="mt-4 overflow-x-auto rounded-control border border-line">
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                <thead className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-mute">
                   <tr>
                     <th className="px-3 py-2 font-medium">Baris</th>
                     <th className="px-3 py-2 font-medium">Judul</th>
@@ -186,19 +186,19 @@ export default function BookCsvImport() {
                   {previewRows.map((row) => (
                     <tr
                       key={row.rowNumber}
-                      className="border-b border-neutral-100 last:border-0"
+                      className="border-b border-line last:border-0"
                     >
-                      <td className="px-3 py-2 text-neutral-500">{row.rowNumber}</td>
-                      <td className="px-3 py-2 text-neutral-800">
+                      <td className="px-3 py-2 text-ink-mute">{row.rowNumber}</td>
+                      <td className="px-3 py-2 text-ink">
                         {row.data?.title || row.values.title || "—"}
                       </td>
-                      <td className="px-3 py-2 font-mono text-xs text-neutral-600">
+                      <td className="px-3 py-2 font-mono text-xs text-ink-soft">
                         {row.data?.slug || "otomatis"}
                       </td>
-                      <td className="px-3 py-2 text-neutral-600">
+                      <td className="px-3 py-2 text-ink-soft">
                         {row.data?.category || "—"}
                       </td>
-                      <td className="px-3 py-2 text-neutral-600">
+                      <td className="px-3 py-2 text-ink-soft">
                         {row.data
                           ? row.data.isFree
                             ? "Gratis"
@@ -224,7 +224,7 @@ export default function BookCsvImport() {
             </div>
 
             {parsed.rows.length > PREVIEW_LIMIT ? (
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-2 text-xs text-ink-mute">
                 Menampilkan {PREVIEW_LIMIT} baris pertama dari{" "}
                 {parsed.rows.length}.
               </p>
@@ -243,7 +243,7 @@ export default function BookCsvImport() {
                   : `Impor ${validRows.length} buku`}
               </button>
               {invalidRows.length > 0 ? (
-                <span className="text-sm text-neutral-500">
+                <span className="text-sm text-ink-mute">
                   {invalidRows.length} baris bermasalah akan dilaporkan
                   sebagai gagal.
                 </span>
@@ -258,17 +258,17 @@ export default function BookCsvImport() {
               role="status"
               className={
                 result.failed > 0
-                  ? "rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-                  : "rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+                  ? "rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+                  : "rounded-control border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
               }
             >
               {result.message}
             </p>
 
             {result.rows.length > 0 ? (
-              <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+              <div className="max-h-96 overflow-auto rounded-control border border-line">
                 <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead className="sticky top-0 border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                  <thead className="sticky top-0 border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-mute">
                     <tr>
                       <th className="px-3 py-2 font-medium">Baris</th>
                       <th className="px-3 py-2 font-medium">Judul</th>
@@ -279,15 +279,15 @@ export default function BookCsvImport() {
                     {result.rows.map((row) => (
                       <tr
                         key={row.rowNumber}
-                        className="border-b border-neutral-100 last:border-0"
+                        className="border-b border-line last:border-0"
                       >
-                        <td className="px-3 py-2 text-neutral-500">
+                        <td className="px-3 py-2 text-ink-mute">
                           {row.rowNumber}
                         </td>
-                        <td className="px-3 py-2 text-neutral-800">
+                        <td className="px-3 py-2 text-ink">
                           {row.title || "—"}
                           {row.slug ? (
-                            <span className="block font-mono text-xs text-neutral-500">
+                            <span className="block font-mono text-xs text-ink-mute">
                               {row.slug}
                             </span>
                           ) : null}
@@ -298,7 +298,7 @@ export default function BookCsvImport() {
                               <CheckCircle2 size={14} /> Dibuat
                             </span>
                           ) : row.status === "skipped" ? (
-                            <span className="inline-flex items-center gap-1 text-xs text-neutral-600">
+                            <span className="inline-flex items-center gap-1 text-xs text-ink-soft">
                               <AlertTriangle size={14} /> Dilewati — {row.reason}
                             </span>
                           ) : (

@@ -18,13 +18,13 @@ export default function SectionNav() {
   return (
     <nav
       aria-label="Bagian dashboard"
-      className="flex gap-1 overflow-x-auto border-b border-neutral-200 pb-px"
+      className="flex gap-1 overflow-x-auto border-b border-line pb-px"
     >
       {SECTIONS.map((section) => (
         <a
           key={section.id}
           href={`#${section.id}`}
-          className="whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-neutral-500 transition hover:text-neutral-800"
+          className="whitespace-nowrap rounded-t-lg border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-ink-mute transition hover:text-ink"
         >
           {section.label}
         </a>

@@ -26,11 +26,11 @@ export default function ProductGrid({
 }) {
   if (books.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-12 text-center">
-        <p className="font-heading text-lg font-semibold text-neutral-800">
+      <div className="rounded-card border border-dashed border-line bg-white p-12 text-center">
+        <p className="font-heading text-lg font-semibold text-ink">
           Tidak ada buku yang cocok
         </p>
-        <p className="mt-1 text-sm text-neutral-500">{emptyHint}</p>
+        <p className="mt-1 text-sm text-ink-mute">{emptyHint}</p>
       </div>
     );
   }

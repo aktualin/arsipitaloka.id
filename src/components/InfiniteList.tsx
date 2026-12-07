@@ -107,7 +107,7 @@ export default function InfiniteList({
         ))}
       </div>
 
-      <div ref={sentinel} className="mt-6 flex flex-col items-center gap-2 text-sm text-neutral-500" aria-live="polite">
+      <div ref={sentinel} className="mt-6 flex flex-col items-center gap-2 text-sm text-ink-mute" aria-live="polite">
         {done ? (
           total > initialCount ? (
             <p>Semua {total.toLocaleString("id-ID")} {label} sudah ditampilkan.</p>
@@ -123,7 +123,7 @@ export default function InfiniteList({
               <button
                 type="button"
                 onClick={next}
-                className="inline-flex h-11 items-center rounded-full border border-neutral-300 px-5 font-medium text-neutral-700 transition hover:border-maroon hover:text-maroon"
+                className="inline-flex h-11 items-center rounded-full border border-line px-5 font-medium text-ink transition hover:border-maroon hover:text-maroon"
               >
                 {error ? "Gagal memuat — coba lagi" : "Muat lagi"}
               </button>

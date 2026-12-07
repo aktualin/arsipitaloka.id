@@ -39,13 +39,13 @@ export default function PetitionProgress({
         />
       </div>
       <p
-        className={`mt-1.5 ${size === "sm" ? "text-[11px]" : "text-xs"} text-neutral-600`}
+        className={`mt-1.5 ${size === "sm" ? "text-[11px]" : "text-xs"} text-ink-soft`}
       >
-        <strong className="font-semibold text-neutral-900">
+        <strong className="font-semibold text-ink">
           {formatSignatureCount(count)}
         </strong>{" "}
         dari {formatSignatureCount(safeGoal)} tanda tangan
-        <span className="text-neutral-400"> · {percent}%</span>
+        <span className="text-ink-mute"> · {percent}%</span>
       </p>
     </div>
   );

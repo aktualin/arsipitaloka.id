@@ -138,7 +138,7 @@ export default function SignatureCanvas({
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-lg border border-neutral-300 bg-white">
+      <div className="relative overflow-hidden rounded-control border border-line bg-white">
         <canvas
           ref={canvasRef}
           onPointerDown={start}
@@ -150,14 +150,14 @@ export default function SignatureCanvas({
           className="block aspect-[3/1] w-full cursor-crosshair touch-none"
         />
         {!hasStroke ? (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-neutral-400">
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-ink-mute">
             Gores tanda tangan Anda di sini
           </span>
         ) : null}
       </div>
 
       <div className="mt-2 flex items-center justify-between">
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-ink-mute">
           {hasStroke
             ? "Tanda tangan tercatat."
             : "Tanda tangan wajib diisi."}
@@ -166,7 +166,7 @@ export default function SignatureCanvas({
           type="button"
           onClick={clear}
           disabled={!hasStroke || disabled}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-40"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink transition hover:bg-surface disabled:opacity-40"
         >
           <Eraser size={13} /> Hapus
         </button>

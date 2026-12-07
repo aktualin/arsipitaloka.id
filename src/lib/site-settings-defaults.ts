@@ -26,6 +26,13 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   "company.logoUrl": "/images/logo-pitaloka.png",
   "company.copyright": "@2026 Pitaloka. All Rights Reserved.",
 
+  // Halaman utama — hero
+  "home.hero.eyebrow": "Pitaloka",
+  "home.hero.title": "Get Access to Hundred Books Available",
+  "home.hero.subtitle": "Jelajahi ilmu tanpa batas dalam satu genggaman saja.",
+  // Kosong = pakai foto bawaan di Supabase Storage (`site/hero-reading.jpg`).
+  "home.hero.image": "",
+
   // Halaman utama — kategori
   "home.categories.eyebrow": "Featured Categories",
   "home.categories.title": "Feature of Pitaloka",
@@ -45,6 +52,15 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   "home.viral.body":
     "Fenomena viral for justice kini menjadi alternatif utama masyarakat dalam memperjuangkan keadilan ketika jalur hukum formal terasa lambat dan tidak berpihak. Kekuatan suara netizen di media sosial terbukti mampu menekan pihak berwenang untuk mengusut tuntas berbagai kasus kejahatan maupun ketidakadilan yang sebelumnya terabaikan. Namun, di balik efektivitasnya sebagai kontrol sosial, gerakan ini juga menyimpan risiko besar seperti sanksi sosial yang salah sasaran hingga penggiringan opini tanpa bukti sah. Oleh karena itu, kesadaran dan etika masyarakat dalam menyaring informasi tetap menjadi kunci agar keadilan yang diperjuangkan tidak berubah menjadi aksi main hakim sendiri di dunia maya.",
   "home.viral.image": "/images/viral-justice-poster.jpg",
+
+  // Halaman utama — CTA biografi
+  "home.cta.eyebrow": "Tentang",
+  "home.cta.title": "Rieke Diah Pitaloka",
+  "home.cta.body":
+    "Rieke Diah Pitaloka adalah seorang aktris, penulis, dan politikus Indonesia yang dikenal luas oleh publik melalui perannya di layar kaca sebelum akhirnya memusatkan kariernya secara penuh di parlemen.",
+  "home.cta.button": "Biografi",
+  // Kosong = pakai foto bawaan di Supabase Storage (`site/cta-portrait.jpg`).
+  "home.cta.image": "",
 
   // Halaman utama — dokumentasi
   "home.documentation.eyebrow": "Dokumentasi & Arsip Digital",

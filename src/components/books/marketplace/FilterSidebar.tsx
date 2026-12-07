@@ -94,8 +94,8 @@ export default function FilterSidebar({
 
   return (
     <div className="space-y-6 text-sm">
-      <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500">
+      <div className="flex items-center justify-between border-b border-line pb-2">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-mute">
           Filter
         </h2>
         {hasFilter ? (
@@ -110,7 +110,7 @@ export default function FilterSidebar({
 
       {/* Kategori — analogi "TOKO BERKAITAN DENGAN" */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Kategori
         </h3>
         <ul className="space-y-1">
@@ -140,12 +140,12 @@ export default function FilterSidebar({
 
       {/* Bahasa — analogi filter "Lokal" */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Bahasa
         </h3>
         <ul className="space-y-1">
           {languages.length === 0 ? (
-            <li className="text-xs text-neutral-400">Belum ada data bahasa.</li>
+            <li className="text-xs text-ink-mute">Belum ada data bahasa.</li>
           ) : null}
           {languages.map((language) => (
             <li key={language.value}>
@@ -164,7 +164,7 @@ export default function FilterSidebar({
 
       {/* Rentang harga */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Rentang Harga
         </h3>
         <div className="flex items-center gap-2">
@@ -180,9 +180,9 @@ export default function FilterSidebar({
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             placeholder="Min"
-            className="w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm outline-none focus:border-maroon"
+            className="w-full rounded-control border border-line px-2.5 py-1.5 text-sm outline-none focus:border-maroon"
           />
-          <span className="text-neutral-400">–</span>
+          <span className="text-ink-mute">–</span>
           <label htmlFor={maxId} className="sr-only">
             Harga maksimum
           </label>
@@ -195,7 +195,7 @@ export default function FilterSidebar({
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             placeholder="Maks"
-            className="w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm outline-none focus:border-maroon"
+            className="w-full rounded-control border border-line px-2.5 py-1.5 text-sm outline-none focus:border-maroon"
           />
         </div>
         <button
@@ -209,7 +209,7 @@ export default function FilterSidebar({
 
       {/* Rating minimum */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Rating Minimum
         </h3>
         <ul className="space-y-1">
@@ -220,7 +220,7 @@ export default function FilterSidebar({
                 <Link
                   href={href({ rating: active ? undefined : String(value) })}
                   className={`flex min-h-9 items-center gap-1.5 rounded px-1 py-1 transition ${
-                    active ? "font-medium text-maroon" : "text-neutral-600 hover:text-maroon"
+                    active ? "font-medium text-maroon" : "text-ink-soft hover:text-maroon"
                   }`}
                 >
                   <Star
@@ -239,7 +239,7 @@ export default function FilterSidebar({
 
       {/* Gratis */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Gratis
         </h3>
         <button
@@ -249,13 +249,13 @@ export default function FilterSidebar({
           onClick={() =>
             router.push(href({ gratis: activeGratis ? undefined : "1" }))
           }
-          className="flex min-h-9 w-full items-center gap-2 text-left text-neutral-700"
+          className="flex min-h-9 w-full items-center gap-2 text-left text-ink"
         >
           <span
             className={`flex h-4 w-4 items-center justify-center rounded border ${
               activeGratis
                 ? "border-maroon bg-maroon text-white"
-                : "border-neutral-300 bg-white"
+                : "border-line bg-white"
             }`}
           >
             {activeGratis ? "✓" : ""}
@@ -266,7 +266,7 @@ export default function FilterSidebar({
 
       {/* Navigasi antar-kanal konten (bukan tabel "Tab Konten" lagi). */}
       <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-mute">
           Jelajah Kanal
         </h3>
         <ul className="space-y-1">
@@ -310,12 +310,12 @@ function FacetLink({
       className={`flex min-h-9 items-center justify-between gap-2 rounded px-1.5 py-1 transition ${
         active
           ? "bg-maroon/10 font-semibold text-maroon"
-          : "text-neutral-600 hover:bg-neutral-100 hover:text-maroon"
+          : "text-ink-soft hover:bg-maroon-50 hover:text-maroon"
       }`}
     >
       <span className="truncate">{label}</span>
       {typeof count === "number" ? (
-        <span className="shrink-0 text-[11px] text-neutral-400">{count}</span>
+        <span className="shrink-0 text-[11px] text-ink-mute">{count}</span>
       ) : null}
     </Link>
   );

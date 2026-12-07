@@ -50,19 +50,19 @@ export default function Pagination({
     `inline-flex h-8 min-w-[36px] items-center justify-center rounded-full border px-2 text-xs transition ${
       active
         ? "border-maroon-dark bg-maroon-dark text-white"
-        : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 active:scale-95"
+        : "border-line bg-white text-ink hover:bg-surface active:scale-95"
     }`;
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs sm:text-sm text-neutral-500">
-        Menampilkan <span className="font-medium text-neutral-800">{from}</span>–
-        <span className="font-medium text-neutral-800">{to}</span> dari{" "}
-        <span className="font-medium text-neutral-800">{total}</span> {label}.
+      <p className="text-xs sm:text-sm text-ink-mute">
+        Menampilkan <span className="font-medium text-ink">{from}</span>–
+        <span className="font-medium text-ink">{to}</span> dari{" "}
+        <span className="font-medium text-ink">{total}</span> {label}.
       </p>
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <label className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500">
+        <label className="flex items-center gap-2 text-xs sm:text-sm text-ink-mute">
           Baris:
           <select
             value={perPage}
@@ -74,7 +74,7 @@ export default function Pagination({
                 }),
               )
             }
-            className="min-h-9 rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs text-neutral-800 focus:border-maroon sm:min-h-10 sm:text-sm"
+            className="min-h-9 rounded-full border border-line bg-white px-3 py-1.5 text-xs text-ink focus:border-maroon sm:min-h-10 sm:text-sm"
           >
             {PER_PAGE_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -99,7 +99,7 @@ export default function Pagination({
 
           {pageWindow(page, pages).map((item, index) =>
             item === "gap" ? (
-              <span key={`gap-${index}`} className="px-1 text-neutral-400">
+              <span key={`gap-${index}`} className="px-1 text-ink-mute">
                 …
               </span>
             ) : (

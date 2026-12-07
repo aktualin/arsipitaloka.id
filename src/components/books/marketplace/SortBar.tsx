@@ -30,9 +30,9 @@ export default function SortBar({
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm">
-      <span className="text-neutral-500">
+      <span className="text-ink-mute">
         Urutkan:{" "}
-        <span className="font-medium text-neutral-800">
+        <span className="font-medium text-ink">
           {SHORT_LABELS[current] ?? sortLabel(current)}
         </span>
       </span>
@@ -51,7 +51,7 @@ export default function SortBar({
               className={`flex min-h-9 items-center ${
                 active
                   ? "font-semibold text-maroon underline decoration-maroon/40 underline-offset-4"
-                  : "text-neutral-500 hover:text-maroon"
+                  : "text-ink-mute hover:text-maroon"
               }`}
             >
               {SHORT_LABELS[option.value] ?? option.label}

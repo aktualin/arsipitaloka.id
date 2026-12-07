@@ -192,7 +192,7 @@ export default function AdminNav({
       <div className="border-t border-white/10 px-5 py-5">
         <Link
           href="/admin/account"
-          className="flex items-center gap-3 rounded-lg p-1 transition hover:bg-white/10"
+          className="flex items-center gap-3 rounded-control p-1 transition hover:bg-white/10"
         >
           {image ? (
             <Image
@@ -217,7 +217,7 @@ export default function AdminNav({
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/" })}
-          className="mt-4 flex w-full items-center gap-3 rounded-lg px-1 py-2 text-sm text-white/70 transition hover:text-white"
+          className="mt-4 flex w-full items-center gap-3 rounded-control px-1 py-2 text-sm text-white/70 transition hover:text-white"
         >
           <LogOut size={17} />
           Sign out
@@ -246,7 +246,7 @@ function MenuLeaf({
   return (
     <Link
       href={href}
-      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+      className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm transition ${
         active
           ? "bg-white/15 font-semibold text-white"
           : "text-white/70 hover:bg-white/10 hover:text-white"
@@ -284,7 +284,7 @@ function MenuGroup({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+        className={`flex w-full items-center justify-between gap-3 rounded-control px-3 py-2.5 text-sm transition ${
           anyChildActive
             ? "font-semibold text-white"
             : "text-white/70 hover:bg-white/10 hover:text-white"
@@ -310,7 +310,7 @@ function MenuGroup({
               <Link
                 key={child.href}
                 href={child.href}
-                className={`block rounded-lg px-3 py-2 text-sm transition ${
+                className={`block rounded-control px-3 py-2 text-sm transition ${
                   active
                     ? "bg-white/15 font-semibold text-white"
                     : "text-white/60 hover:bg-white/10 hover:text-white"

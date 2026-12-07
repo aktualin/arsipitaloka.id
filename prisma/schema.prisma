@@ -391,3 +391,14 @@ model PetitionSignature {
   @@index([petitionId, createdAt])
   @@index([userId])
 }
+
+/// Penghitung rate limit fixed-window (lihat `src/lib/rate-limit.ts`).
+/// `key` = "<scope>:<ip atau id>". Baris kedaluwarsa dibersihkan oleh
+/// pemanggil secara acak, bukan cron.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
+}

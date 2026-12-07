@@ -50,7 +50,7 @@ export default function PetitionFilters({
         <div className="relative flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-mute"
           />
           <input
             type="search"
@@ -58,7 +58,7 @@ export default function PetitionFilters({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Cari petisi…"
             aria-label="Cari petisi"
-            className="min-h-11 w-full rounded-full border border-neutral-300 pl-9 pr-4 text-sm outline-none focus:border-maroon"
+            className="min-h-11 w-full rounded-full border border-line pl-9 pr-4 text-sm outline-none focus:border-maroon"
           />
         </div>
         <button
@@ -76,7 +76,7 @@ export default function PetitionFilters({
           className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium transition active:scale-95 ${
             topic === null
               ? "bg-maroon-dark text-white"
-              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+              : "bg-maroon-50 text-ink hover:bg-maroon-100"
           }`}
         >
           Semua topik
@@ -91,7 +91,7 @@ export default function PetitionFilters({
               className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium transition active:scale-95 ${
                 active
                   ? "bg-maroon-dark text-white"
-                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                  : "bg-maroon-50 text-ink hover:bg-maroon-100"
               }`}
             >
               {item.label}
@@ -100,13 +100,13 @@ export default function PetitionFilters({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3">
-        <p className="text-sm text-neutral-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+        <p className="text-sm text-ink-mute">
           {total} petisi
           {q ? (
             <>
               {" "}
-              untuk <strong className="text-neutral-700">“{q}”</strong>{" "}
+              untuk <strong className="text-ink">“{q}”</strong>{" "}
               <Link
                 href={buildPetitionHref(base, { q: undefined })}
                 className="inline-flex items-center gap-1 text-maroon hover:underline"
@@ -118,7 +118,7 @@ export default function PetitionFilters({
         </p>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-500">Urutkan</span>
+          <span className="text-xs text-ink-mute">Urutkan</span>
           {(
             [
               { value: "terbaru", label: "Terbaru" },
@@ -134,8 +134,8 @@ export default function PetitionFilters({
               aria-current={sort === option.value ? "page" : undefined}
               className={`flex min-h-9 items-center rounded-full px-3 text-xs font-medium transition ${
                 sort === option.value
-                  ? "bg-neutral-900 text-white"
-                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                  ? "bg-maroon-dark text-white"
+                  : "bg-maroon-50 text-ink hover:bg-maroon-100"
               }`}
             >
               {option.label}

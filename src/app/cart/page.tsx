@@ -11,6 +11,9 @@ import Footer from "@/components/home/Footer";
 import RemoveFromCartButton from "@/components/cart/RemoveFromCartButton";
 import CartCheckoutButton from "@/components/cart/CartCheckoutButton";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ButtonLink } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { buildPrivateMetadata } from "@/lib/seo";
 
 export const metadata = buildPrivateMetadata({
@@ -29,12 +32,14 @@ function formatIdr(n: number): string {
 
 export default function CartPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50">
+    <div className="flex min-h-screen flex-col bg-surface">
       <SiteHeader />
       <Suspense
         fallback={
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:py-10">
-            <p className="text-sm text-neutral-500">Memuat keranjang…</p>
+          <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-10 sm:px-6 lg:px-8">
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
           </main>
         }
       >
@@ -68,29 +73,23 @@ async function CartPageContent() {
   const config = await getMidtransConfig();
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <header className="mb-8">
-        <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-black">
-          <ShoppingCart size={24} /> Keranjang
+        <h1 className="flex items-center gap-2 font-heading text-3xl font-bold text-ink">
+          <ShoppingCart size={26} aria-hidden /> Keranjang
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-ink-mute">
           Buku yang Anda pilih untuk dibeli. Bayar sekaligus lewat Midtrans.
         </p>
       </header>
 
       {cart.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center">
-          <p className="font-medium text-black">Keranjang Anda kosong</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            Jelajahi katalog dan tambahkan buku ke keranjang.
-          </p>
-          <Link
-            href="/books"
-            className="mt-4 inline-block rounded-full bg-maroon-dark px-5 py-2 text-sm font-medium text-white"
-          >
-            Lihat Katalog
-          </Link>
-        </div>
+        <EmptyState
+          icon={<ShoppingCart size={22} aria-hidden />}
+          title="Keranjang Anda kosong"
+          description="Jelajahi katalog dan tambahkan buku ke keranjang."
+          action={<ButtonLink href="/books">Lihat Katalog</ButtonLink>}
+        />
       ) : (
         <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
           {/* Daftar item */}
@@ -102,9 +101,9 @@ async function CartPageContent() {
               return (
                 <li
                   key={entry.id}
-                  className="flex gap-4 rounded-xl border border-neutral-200 bg-white p-4"
+                  className="flex gap-4 rounded-card border border-line bg-white p-4 shadow-card"
                 >
-                  <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-[#3d2b2e]">
+                  <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-control bg-bookcover">
                     {book.coverUrl ? (
                       <Image
                         src={book.coverUrl}
@@ -116,21 +115,21 @@ async function CartPageContent() {
                     ) : null}
                   </div>
                   <div className="flex flex-1 flex-col">
-                    <h2 className="font-semibold text-black">
-                      <Link href={href} className="hover:underline">
+                    <h2 className="font-semibold text-ink">
+                      <Link href={href} className="hover:text-maroon hover:underline">
                         {book.title}
                       </Link>
                     </h2>
-                    <p className="mt-0.5 text-xs text-neutral-500">
+                    <p className="mt-0.5 text-xs text-ink-mute">
                       by {book.author}
                     </p>
                     {book.archived ? (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p className="mt-1 text-xs font-medium text-red-700">
                         Buku tidak lagi tersedia — akan dilewati saat checkout.
                       </p>
                     ) : null}
                     {owned ? (
-                      <p className="mt-1 text-xs text-neutral-600">
+                      <p className="mt-1 text-xs text-ink-soft">
                         Sudah Anda miliki — tidak bisa dibeli lagi, akan dilewati
                         saat checkout.{" "}
                         <Link href="/account" className="underline">
@@ -139,7 +138,7 @@ async function CartPageContent() {
                       </p>
                     ) : null}
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <span className="text-sm font-semibold text-black">
+                      <span className="text-sm font-semibold text-ink">
                         {book.isFree ? "Gratis" : formatIdr(Number(book.priceUsd))}
                       </span>
                       <RemoveFromCartButton bookId={book.id} />
@@ -151,32 +150,32 @@ async function CartPageContent() {
           </ul>
 
           {/* Ringkasan */}
-          <aside className="h-fit rounded-xl border border-neutral-200 bg-white p-5">
-            <h2 className="font-semibold text-black">Ringkasan</h2>
+          <aside className="h-fit rounded-card border border-line bg-white p-5 shadow-card lg:sticky lg:top-24">
+            <h2 className="font-semibold text-ink">Ringkasan</h2>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between text-neutral-600">
+              <div className="flex justify-between text-ink-soft">
                 <dt>Jumlah buku</dt>
                 <dd>{buyable.length}</dd>
               </div>
               {config.enabled ? (
                 <>
-                  <div className="flex justify-between text-neutral-600">
+                  <div className="flex justify-between text-ink-soft">
                     <dt>Subtotal</dt>
                     <dd>{formatIdr(price.subtotal)}</dd>
                   </div>
                   {price.taxAmount > 0 ? (
-                    <div className="flex justify-between text-neutral-600">
+                    <div className="flex justify-between text-ink-soft">
                       <dt>Pajak</dt>
                       <dd>{formatIdr(price.taxAmount)}</dd>
                     </div>
                   ) : null}
-                  <div className="flex justify-between border-t border-neutral-100 pt-2 text-base font-bold text-black">
+                  <div className="flex justify-between border-t border-line pt-2 text-base font-bold text-ink">
                     <dt>Total</dt>
                     <dd>{formatIdr(price.total)}</dd>
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-mute">
                   Pembayaran online belum diaktifkan. Hubungi kami untuk
                   pembelian manual.
                 </p>
@@ -188,7 +187,7 @@ async function CartPageContent() {
                 <CartCheckoutButton />
               </div>
             ) : (
-              <p className="mt-5 text-xs text-neutral-500">
+              <p className="mt-5 text-xs text-ink-mute">
                 Tidak ada buku yang bisa dibeli di keranjang.
               </p>
             )}

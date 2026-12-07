@@ -34,11 +34,11 @@ export default function ExportButtons({
   }
 
   const linkClass =
-    "inline-flex min-h-9 items-center gap-2 rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50";
+    "inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink transition hover:bg-surface";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs text-neutral-500">{label}:</span>
+      <span className="text-xs text-ink-mute">{label}:</span>
       <a
         href={`${basePath}?${params.toString()}&format=xlsx`}
         className={linkClass}

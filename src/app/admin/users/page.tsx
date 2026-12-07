@@ -77,8 +77,8 @@ async function AdminUsersPageContent({
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-black">User</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="font-heading text-2xl font-bold text-ink">User</h1>
+          <p className="text-sm text-ink-mute">
             {total} akun terdaftar. Ubah role, reset password, atau nonaktifkan
             user.
           </p>
@@ -87,7 +87,7 @@ async function AdminUsersPageContent({
         <div className="flex shrink-0 items-center gap-2">
           <a
             href="/admin/export?report=users&format=csv"
-            className="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+            className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
           >
             Unduh CSV
           </a>
@@ -107,7 +107,7 @@ async function AdminUsersPageContent({
           defaultValue={q ?? ""}
           placeholder="Cari nama atau email user"
           aria-label="Cari user"
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-control border border-line px-3 py-2 text-sm"
         />
         <button
           type="submit"
@@ -116,15 +116,15 @@ async function AdminUsersPageContent({
           Cari
         </button>
         {q ? (
-          <a href="/admin/users" className="text-sm text-neutral-500 underline">
+          <a href="/admin/users" className="text-sm text-ink-mute underline">
             Reset
           </a>
         ) : null}
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+          <thead className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-mute">
             <tr>
               <th className="px-4 py-3 font-medium">Nama</th>
               <th className="px-4 py-3 font-medium">Email</th>
@@ -138,15 +138,15 @@ async function AdminUsersPageContent({
           </thead>
           <tbody>
             {users.map((user) => (
-              <tr key={user.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-3 text-neutral-800">{user.name}</td>
-                <td className="px-4 py-3 text-neutral-600">{user.email}</td>
+              <tr key={user.id} className="border-b border-line last:border-0">
+                <td className="px-4 py-3 text-ink">{user.name}</td>
+                <td className="px-4 py-3 text-ink-soft">{user.email}</td>
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                       user.role === "ADMIN"
                         ? "bg-maroon/10 text-maroon"
-                        : "bg-neutral-100 text-neutral-600"
+                        : "bg-maroon-50 text-ink-soft"
                     }`}
                   >
                     {user.role}
@@ -157,14 +157,14 @@ async function AdminUsersPageContent({
                     </span>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 text-neutral-600">
+                <td className="px-4 py-3 text-ink-soft">
                   {user.googleId ? "Google" : "Password"}
                 </td>
-                <td className="px-4 py-3 text-neutral-600">{user._count.orders}</td>
-                <td className="px-4 py-3 text-neutral-600">
+                <td className="px-4 py-3 text-ink-soft">{user._count.orders}</td>
+                <td className="px-4 py-3 text-ink-soft">
                   {user.lastLoginAt ? dateFmt.format(user.lastLoginAt) : "—"}
                 </td>
-                <td className="px-4 py-3 text-neutral-600">
+                <td className="px-4 py-3 text-ink-soft">
                   {dateFmt.format(user.createdAt)}
                 </td>
                 <td className="px-4 py-3">

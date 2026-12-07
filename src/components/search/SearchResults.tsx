@@ -76,13 +76,13 @@ export function SearchEmptyState({
   tabs?: { label: string; slug: string }[];
 }) {
   return (
-    <div className="mt-10 rounded-xl border border-neutral-200 bg-white p-10 text-center">
-      <p className="font-heading text-lg font-bold text-black">
+    <div className="mt-10 rounded-card border border-line bg-white p-10 text-center">
+      <p className="font-heading text-lg font-bold text-ink">
         {query
           ? `Tidak ada buku untuk "${query}"`
           : "Belum ada kata kunci pencarian"}
       </p>
-      <p className="mt-2 text-sm text-neutral-500">
+      <p className="mt-2 text-sm text-ink-mute">
         {query
           ? "Coba kata kunci lain, atau jelajahi kategori di bawah."
           : "Masukkan judul, penulis, atau kata kunci di kolom pencarian di atas."}
@@ -92,7 +92,7 @@ export function SearchEmptyState({
         <div className="mt-6 space-y-4 text-left">
           {categories.length > 0 ? (
             <div>
-              <p className="text-xs uppercase tracking-wide text-neutral-400">
+              <p className="text-xs uppercase tracking-wide text-ink-mute">
                 Kategori
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -100,7 +100,7 @@ export function SearchEmptyState({
                   <Link
                     key={category.slug}
                     href={`/books/category/${category.slug}`}
-                    className="rounded-full bg-neutral-100 px-4 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-200"
+                    className="rounded-full bg-maroon-50 px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-maroon-100"
                   >
                     {category.name}
                   </Link>
@@ -111,13 +111,13 @@ export function SearchEmptyState({
 
           {tabs.length > 0 ? (
             <div>
-              <p className="text-xs uppercase tracking-wide text-neutral-400">Tab</p>
+              <p className="text-xs uppercase tracking-wide text-ink-mute">Tab</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {tabs.map((tab) => (
                   <Link
                     key={tab.slug}
                     href={`/books/${tab.slug}`}
-                    className="rounded-full bg-neutral-100 px-4 py-1.5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-200"
+                    className="rounded-full bg-maroon-50 px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-maroon-100"
                   >
                     {tab.label}
                   </Link>

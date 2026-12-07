@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import InfiniteList from "@/components/InfiniteList";
+import PageHero from "@/components/layout/PageHero";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { loadMoreArticles } from "@/components/infinite/load-more-content";
 import ArticleCard from "./ArticleCard";
 
@@ -50,21 +52,16 @@ export default async function ArticleCatalog({
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
-      <header className="border-b border-neutral-200 pb-5">
-        <p className="text-sm font-medium text-maroon">Kanal</p>
-        <h1 className="font-heading mt-1 text-2xl font-bold text-black md:text-3xl">
-          {heading}
-        </h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          {total} artikel.
-        </p>
-      </header>
-
+    <>
+      <PageHero
+        tone="light"
+        eyebrow="Kanal"
+        title={heading}
+        description={`${total} artikel.`}
+      />
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {articles.length === 0 ? (
-        <p className="py-20 text-center text-neutral-500">
-          Belum ada artikel pada kanal ini.
-        </p>
+        <EmptyState title="Belum ada artikel pada kanal ini." />
       ) : (
         <div className="mt-6">
           <InfiniteList
@@ -80,6 +77,7 @@ export default async function ArticleCatalog({
           </InfiniteList>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

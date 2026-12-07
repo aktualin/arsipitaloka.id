@@ -47,7 +47,12 @@ async function main() {
   console.log(`user = ${EMAIL}\n`);
 
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  // IP palsu per jalan supaya tidak terkena rate limit register/checkout (per IP).
+  const testIp = `10.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    extraHTTPHeaders: { "x-forwarded-for": testIp },
+  });
   const page = await context.newPage();
 
   // 1. daftar akun

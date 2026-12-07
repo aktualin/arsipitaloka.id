@@ -67,25 +67,25 @@ export default async function BookDetailView({
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 pb-4 text-sm">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-xs text-neutral-400">{item.label}</dt>
-          <dd className="mt-0.5 text-neutral-800">{item.value}</dd>
+          <dt className="text-xs text-ink-mute">{item.label}</dt>
+          <dd className="mt-0.5 text-ink">{item.value}</dd>
         </div>
       ))}
     </dl>
   );
-  const sumCls = "cursor-pointer py-3 text-sm font-semibold text-black";
+  const sumCls = "cursor-pointer py-3 text-sm font-semibold text-ink";
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-4 py-8 sm:px-6 md:py-10">
 
       <div className="mt-6">
         <div>
-          <div className="flex items-center gap-2 overflow-x-auto text-xs text-neutral-500 sm:text-sm">
-          <Link href="/books" className="shrink-0 hover:underline">
+          <div className="flex items-center gap-2 overflow-x-auto text-xs text-ink-mute sm:text-sm">
+          <Link href="/books" className="inline-flex min-h-11 shrink-0 items-center hover:text-maroon hover:underline">
             Katalog
           </Link>
           {" · "}
-          <Link href={`/books/${BOOK_TAB_SLUG}`} className="shrink-0 truncate hover:underline">
+          <Link href={`/books/${BOOK_TAB_SLUG}`} className="inline-flex min-h-11 shrink-0 items-center truncate hover:text-maroon hover:underline">
             E-Book
           </Link>
           {book.category ? (
@@ -93,20 +93,20 @@ export default async function BookDetailView({
               {" · "}
               <Link
                 href={`/books/category/${book.category.slug}`}
-                className="shrink-0 truncate hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center truncate hover:text-maroon hover:underline"
               >
                 {book.category.name}
               </Link>
             </>
           ) : null}
         </div>
-          <h1 className="font-heading text-2xl font-bold text-black md:text-3xl">
+          <h1 className="font-heading text-2xl font-bold text-ink md:text-3xl">
             {book.title}
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">by {book.author}</p>
+          <p className="mt-1 text-sm text-ink-mute">by {book.author}</p>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-            <span className="flex items-center gap-1 font-medium text-black">
+            <span className="flex items-center gap-1 font-medium text-ink">
               {String(book.rating)}{" "}
               <Star size={16} className="fill-yellow-400 text-yellow-400" />
             </span>
@@ -115,9 +115,9 @@ export default async function BookDetailView({
                 Gratis
               </span>
             ) : (
-              <span className="font-semibold text-black">
+              <span className="font-semibold text-ink">
                 {formatIdr(book.priceUsd)}{" "}
-                <span className="font-normal text-neutral-500">/lifetime</span>
+                <span className="font-normal text-ink-mute">/lifetime</span>
               </span>
             )}
             {book.isNew ? (
@@ -129,7 +129,7 @@ export default async function BookDetailView({
 
           {book.description ? (
             <div
-              className={`mt-5 text-sm leading-relaxed text-neutral-700 ${RICH_TEXT_CLASS}`}
+              className={`mt-5 text-sm leading-relaxed text-ink ${RICH_TEXT_CLASS}`}
               dangerouslySetInnerHTML={{
                 __html: sanitizeRichText(book.description),
               }}
@@ -152,7 +152,7 @@ export default async function BookDetailView({
                 {book.isDownloadable || book.isFree ? (
                   <a
                     href={`/api/download/${book.id}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2 text-sm font-medium text-neutral-700"
+                    className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2 text-sm font-medium text-ink"
                   >
                     <Download size={16} /> Unduh
                   </a>
@@ -168,7 +168,7 @@ export default async function BookDetailView({
               /* Sudah dibeli, tapi file-nya belum tersedia → tetap bukan
                  tombol Beli: buku ini sudah milik user. */
               <div className="w-full space-y-2">
-                <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+                <p className="rounded-card border border-line bg-surface px-4 py-3 text-sm text-ink">
                   Buku ini sudah Anda miliki. File e-book-nya belum tersedia
                   — hubungi kami bila Anda membutuhkannya.
                 </p>
@@ -190,7 +190,7 @@ export default async function BookDetailView({
                   wrapperClassName="w-full"
                   className="w-full"
                 />
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-mute">
                   Gratis — setelah diklaim buku tersimpan di Pustaka Saya.
                 </p>
               </div>
@@ -202,13 +202,13 @@ export default async function BookDetailView({
                     loginUrl={`/login?callbackUrl=${bookPath}`}
                     label="Beli Sekarang"
                   />
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-ink-mute">
                     Pembayaran aman lewat Midtrans{" "}
                     {midtransMode === "sandbox" ? "(mode sandbox — uji coba)" : ""}.
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div className="rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                   <p className="font-medium">Buku ini belum ada di pustaka Anda.</p>
                   <p className="mt-1 text-xs">
                     Checkout sedang disiapkan. Untuk sekarang hubungi kami di{" "}
@@ -224,7 +224,7 @@ export default async function BookDetailView({
                 >
                   Beli Sekarang
                 </Link>
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-ink-mute">
                   Masuk dulu untuk membeli — setelah login Anda diarahkan ke
                   pustaka.
                 </span>
@@ -236,24 +236,24 @@ export default async function BookDetailView({
             <ShareButtons url={bookPath} title={book.title} />
           </div>
 
-          <div className="mt-6 border-t border-neutral-200">
-            <details className="border-b border-neutral-200" open>
+          <div className="mt-6 border-t border-line">
+            <details className="border-b border-line" open>
               <summary className={sumCls}>Fitur</summary>
               {renderList(fitur)}
             </details>
-            <details className="border-b border-neutral-200">
+            <details className="border-b border-line">
               <summary className={sumCls}>Informasi Buku</summary>
               {renderList(info)}
             </details>
-            <details className="border-b border-neutral-200">
+            <details className="border-b border-line">
               <summary className={sumCls}>Cara Baca</summary>
-              <p className="pb-4 text-sm text-neutral-700">
+              <p className="pb-4 text-sm text-ink">
                 Setelah membeli, buku bisa dibaca langsung di browser atau diunduh dalam format PDF.
               </p>
             </details>
-            <details className="border-b border-neutral-200">
+            <details className="border-b border-line">
               <summary className={sumCls}>Pengembalian</summary>
-              <p className="pb-4 text-sm text-neutral-700">
+              <p className="pb-4 text-sm text-ink">
                 Produk digital tidak dapat dikembalikan setelah dibeli.
               </p>
             </details>

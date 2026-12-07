@@ -1,11 +1,35 @@
 @import "tailwindcss";
 
+/*
+ * DESIGN TOKENS
+ *
+ * Tiga warna kunci TIDAK berubah (maroon, maroon-dark, bookcover). Semua
+ * turunan (tint, permukaan, garis) dihitung dengan `color-mix()` dari maroon
+ * yang sama, jadi tidak ada hue baru — hanya tingkat terang/gelapnya.
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
   --color-maroon: #561a1a;
   --color-maroon-dark: #3a1012;
   --color-bookcover: #3d2b2e;
+
+  /* Turunan maroon */
+  --color-maroon-50: color-mix(in srgb, var(--color-maroon) 5%, white);
+  --color-maroon-100: color-mix(in srgb, var(--color-maroon) 10%, white);
+  --color-maroon-200: color-mix(in srgb, var(--color-maroon) 20%, white);
+  --color-maroon-light: color-mix(in srgb, var(--color-maroon) 82%, white);
+  /* Permukaan & garis hangat (netral bernuansa maroon, sangat tipis) */
+  --color-surface: color-mix(in srgb, var(--color-maroon) 2.5%, #fafafa);
+  --color-line: color-mix(in srgb, var(--color-maroon) 9%, #e5e5e5);
+  --color-ink: #171717;
+  --color-ink-soft: #525252; /* kontras 7.5:1 di atas putih */
+  --color-ink-mute: #6b6b6b; /* kontras 5.3:1 di atas putih */
+
+  /* Gerak */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
 }
 
 @theme inline {
@@ -14,36 +38,130 @@
   --color-maroon: var(--color-maroon);
   --color-maroon-dark: var(--color-maroon-dark);
   --color-bookcover: var(--color-bookcover);
+  --color-maroon-50: var(--color-maroon-50);
+  --color-maroon-100: var(--color-maroon-100);
+  --color-maroon-200: var(--color-maroon-200);
+  --color-maroon-light: var(--color-maroon-light);
+  --color-surface: var(--color-surface);
+  --color-line: var(--color-line);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-ink-mute: var(--color-ink-mute);
   --font-heading: var(--font-baloo);
   --font-sans: var(--font-inter);
+
+  /* Skala radius: kartu/panel besar, kontrol, chip */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* Bayangan berlapis, lembut, bernuansa maroon-dark */
+  --shadow-card: 0 1px 2px rgb(58 16 18 / 0.05), 0 1px 3px rgb(58 16 18 / 0.06);
+  --shadow-card-hover:
+    0 2px 4px rgb(58 16 18 / 0.05), 0 12px 24px -8px rgb(58 16 18 / 0.18);
+  --shadow-pop: 0 8px 30px -6px rgb(58 16 18 / 0.28);
+
+  --ease-soft: var(--ease-soft);
 }
 
-/* Offset vertikal panel autentikasi (lihat `AuthShell`). Koordinat PDF
-   dipakai di desktop; di layar kecil jaraknya dipangkas agar form tidak
-   terdorong jauh ke bawah. */
-.auth-content-offset {
-  margin-top: min(var(--auth-content-top), 4vh);
+/* ---------------------------------------------------------------- */
+/* Dasar interaksi & aksesibilitas                                   */
+/* ---------------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (min-width: 1024px) {
-  .auth-content-offset {
-    margin-top: min(var(--auth-content-top), 32vh);
+::selection {
+  background: var(--color-maroon);
+  color: #fff;
+}
+
+/* Ring fokus konsisten untuk keyboard (tidak muncul saat klik mouse). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-maroon);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+/* Bayangan kartu naik halus saat hover — hanya di perangkat yang punya hover. */
+@media (hover: hover) {
+  .card-lift {
+    transition:
+      transform var(--dur-base) var(--ease-soft),
+      box-shadow var(--dur-base) var(--ease-soft),
+      border-color var(--dur-base) var(--ease-soft);
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--color-maroon) 28%, white);
+  }
+}
+
+/* Skeleton loading: kilau tipis yang bergerak pelan. */
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-maroon-50) 25%,
+    var(--color-maroon-100) 37%,
+    var(--color-maroon-50) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Muncul halus saat masuk viewport (lihat komponen `Reveal`). */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 480ms var(--ease-soft),
+    transform 480ms var(--ease-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Tanpa JS, konten tetap terlihat. */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
 
 /*
- * Frame gambar yang dipotong pada layar kecil (dipakai section CTA "About").
- * Berbeda dari `.pdf-hero`, pemotongannya di bagian BAWAH gambar — bagian
- * form email (yang terlalu kecil untuk diisi di HP) diganti form HTML.
+ * Hormati preferensi pengguna: matikan SEMUA gerak dekoratif. Ini satu-satunya
+ * penjaga global — komponen tidak perlu memeriksanya sendiri-sendiri.
  */
-.media-frame {
-  overflow: hidden;
-  aspect-ratio: var(--frame-w) / var(--frame-h-sm);
-}
-
-@media (min-width: 640px) {
-  .media-frame {
-    aspect-ratio: var(--frame-w) / var(--frame-h);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .card-lift:hover {
+    transform: none;
   }
 }
 
@@ -104,37 +222,4 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
-}
-
-/*
- * Hero hasil render PDF.
- *
- * Navbar ikut tercetak di dalam gambar (render PDF), jadi di layar kecil teksnya
- * tidak terbaca dan hanya jadi coretan kecil. Karena itu band navbar dipotong
- * hanya di bawah 640px lewat `--pdf-hero-crop`; di layar ≥ 640px gambar tetap
- * utuh persis seperti desain PDF.
- *
- * Nilai variabel dihitung di server (lihat `PdfHero`):
- *   --pdf-hero-w          lebar gambar (px)
- *   --pdf-hero-h          tinggi gambar (px)
- *   --pdf-hero-h-cropped  tinggi gambar setelah band navbar dipotong (px)
- *   --pdf-hero-shift      pergeseran gambar ke atas (persen tinggi gambar)
- */
-.pdf-hero {
-  overflow: hidden;
-  aspect-ratio: var(--pdf-hero-w) / var(--pdf-hero-h-cropped);
-}
-
-.pdf-hero-inner {
-  transform: translateY(var(--pdf-hero-shift));
-}
-
-@media (min-width: 640px) {
-  .pdf-hero {
-    aspect-ratio: var(--pdf-hero-w) / var(--pdf-hero-h);
-  }
-
-  .pdf-hero-inner {
-    transform: none;
-  }
 }

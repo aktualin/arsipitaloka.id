@@ -1,76 +1,115 @@
 import Image from "next/image";
 import Link from "next/link";
-import HeroSearch from "@/components/home/HeroSearch";
-import NavAuthChip from "@/components/layout/NavAuthChip";
-import CartNavButton from "@/components/cart/CartNavButton";
-
-// Posisi tiap label di dalam hero-full.jpg (kanvas PDF 1920 pt, teks navbar
-// diukur dari render 150 DPI): Pitaloka x99–301, Home x714–781,
-// Books x832–898, About x942–1014, News & Views x1054–1206,
-// Sign In x1529–1591, Join Us x1626–1694.
-const navZones = [
-  { label: "Pitaloka", href: "/", left: "5.2%", width: "10.5%" },
-  { label: "Home", href: "/", left: "37.2%", width: "3.5%" },
-  { label: "Books", href: "/books", left: "43.3%", width: "3.5%" },
-  { label: "About", href: "/about", left: "49.1%", width: "3.8%" },
-  { label: "News & Views", href: "/news-and-views", left: "54.9%", width: "8%" },
-  { label: "Sign In", href: "/login", left: "79.6%", width: "3.3%" },
-  { label: "Join Us", href: "/register", left: "84.7%", width: "3.6%" },
-];
+import { cacheTag } from "next/cache";
+import { ArrowRight, BookOpen, Newspaper, Megaphone } from "lucide-react";
+import SearchBar from "@/components/search/SearchBar";
+import { getSettings } from "@/lib/site-settings";
+import { publicUrl } from "@/lib/storage/public-url";
 
 /**
- * Dimensi gambar hero (px) & band navbar yang dipotong pada layar kecil.
+ * Hero beranda — HTML sungguhan (bukan render PDF).
  *
- * `hero-full.jpg` = 4000 × 2836 px (kanvas PDF 1920 × 1361 pt). Navbar
- * tercetak di dalam gambar (label + logo "PITALOKA" berakhir di y ≈ 265 px),
- * jadi di layar kecil teksnya tidak terbaca dan hanya jadi coretan. Band
- * tersebut dipotong (290 px) khusus di bawah 640px; di layar ≥ 640px gambar
- * tetap utuh persis seperti desain PDF.
+ * Latar maroon-dark dengan sorotan lembut, teks di kiri, dan satu foto
+ * perpustakaan di kanan (potongan tanpa teks dari foto desain, disimpan di
+ * Supabase Storage). Judul/subjudul/foto bisa diubah dari
+ * `/admin/profile` → "Halaman Utama".
+ *
+ * `"use cache"` — datanya hanya `SiteSetting`, jadi beranda tetap statis.
  */
-const HERO_WIDTH = 4000;
-const HERO_HEIGHT = 2836;
-const HERO_CROP = 290;
+const QUICK_LINKS = [
+  { href: "/books", label: "Katalog Buku", icon: BookOpen },
+  { href: "/news-and-views", label: "Berita & Video", icon: Newspaper },
+  { href: "/petitions", label: "Petisi", icon: Megaphone },
+];
 
-export default function Hero() {
+function heroImage(setting: string): string | null {
+  if (setting.trim()) return setting.trim();
+  try {
+    return publicUrl("site/hero-reading.jpg");
+  } catch {
+    return null; // Storage belum dikonfigurasi → hero tanpa foto.
+  }
+}
+
+export default async function Hero() {
+  "use cache";
+  cacheTag("content");
+  const settings = await getSettings();
+  const image = heroImage(settings["home.hero.image"] ?? "");
+
   return (
-    <section
-      className="pdf-hero relative w-full"
-      style={
-        {
-          "--pdf-hero-w": String(HERO_WIDTH),
-          "--pdf-hero-h": String(HERO_HEIGHT),
-          "--pdf-hero-h-cropped": String(HERO_HEIGHT - HERO_CROP),
-          "--pdf-hero-shift": `${-(HERO_CROP / HERO_HEIGHT) * 100}%`,
-        } as React.CSSProperties
-      }
-    >
-      <div className="pdf-hero-inner relative">
-        <Image
-          src="/images/hero-full.jpg"
-          alt="Pitaloka — Get Access to Hundred Books Available"
-          width={HERO_WIDTH}
-          height={HERO_HEIGHT}
-          priority
-          sizes="100vw"
-          className="block h-auto w-full"
-        />
-        {/* Overlay interaktif transparan di atas desain PDF (hanya desktop). */}
-        <div className="absolute inset-0 sm:block hidden">
-          {navZones.map((z) => (
-            <Link
-              key={z.label}
-              href={z.href}
-              aria-label={z.label}
-              className="absolute block"
-              style={{ top: "4%", left: z.left, width: z.width, height: "4%" }}
+    <section className="relative isolate overflow-hidden bg-maroon-dark text-white">
+      {/* Sorotan lembut — hanya gradien dari warna maroon yang sama. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(60% 80% at 85% 20%, color-mix(in srgb, var(--color-maroon) 70%, transparent) 0%, transparent 60%), radial-gradient(40% 50% at 0% 100%, color-mix(in srgb, var(--color-maroon) 55%, transparent) 0%, transparent 70%)",
+        }}
+      />
+
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
+        <div className="lg:col-span-7">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-white/90 backdrop-blur-sm">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white" />
+            {settings["home.hero.eyebrow"]}
+          </p>
+
+          <h1 className="font-heading mt-6 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            {settings["home.hero.title"]}
+          </h1>
+
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80">
+            {settings["home.hero.subtitle"]}
+          </p>
+
+          <div className="mt-8 max-w-xl">
+            <SearchBar
+              size="lg"
+              placeholder="Cari judul atau penulis buku…"
+              className="w-full"
             />
-          ))}
-          {/* Saat login: pill email menimpa "Sign In / Join Us". */}
-          <NavAuthChip style={{ top: "4%", right: "11.7%", height: "4%" }} />
-          {/* Zona tautan + badge keranjang. */}
-          <CartNavButton style={{ top: "4%", left: "89.3%", width: "2.4%", height: "4%" }} />
-          <HeroSearch />
+          </div>
+
+          <ul className="mt-7 flex flex-wrap gap-2.5">
+            {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="group inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-white/20"
+                >
+                  <Icon size={16} aria-hidden />
+                  {label}
+                  <ArrowRight
+                    size={14}
+                    aria-hidden
+                    className="-ml-0.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        {image ? (
+          <div className="relative hidden lg:col-span-5 lg:block">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-panel shadow-pop ring-1 ring-white/15">
+              <Image
+                src={image}
+                alt="Pembaca di perpustakaan dengan jendela kaca menghadap taman"
+                fill
+                priority
+                sizes="(min-width: 1024px) 40vw, 0px"
+                className="object-cover object-[50%_72%]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-maroon-dark/50 via-transparent to-transparent"
+              />
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );

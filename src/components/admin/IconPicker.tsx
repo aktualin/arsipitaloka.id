@@ -53,36 +53,36 @@ export default function IconPicker({
 
   return (
     <div className="space-y-2">
-      <span className="block text-sm font-medium text-neutral-700">{label}</span>
+      <span className="block text-sm font-medium text-ink">{label}</span>
 
       <input type="hidden" name={name} value={selected} />
 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 rounded-lg border border-neutral-300 px-3 py-2 text-left text-sm hover:border-maroon"
+        className="flex w-full items-center gap-3 rounded-control border border-line px-3 py-2 text-left text-sm hover:border-maroon"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-neutral-100 text-neutral-700">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-maroon-50 text-ink">
           {current ? (
             <DynamicIcon name={current as never} size={18} />
           ) : (
-            <span className="text-xs text-neutral-400">?</span>
+            <span className="text-xs text-ink-mute">?</span>
           )}
         </span>
-        <span className="min-w-0 flex-1 truncate text-neutral-800">
+        <span className="min-w-0 flex-1 truncate text-ink">
           {selected || "Pilih ikon…"}
         </span>
-        <span className="text-xs text-neutral-500">{open ? "Tutup" : "Ganti"}</span>
+        <span className="text-xs text-ink-mute">{open ? "Tutup" : "Ganti"}</span>
       </button>
 
       {open ? (
-        <div className="rounded-lg border border-neutral-200 bg-white p-3">
+        <div className="rounded-control border border-line bg-white p-3">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari ikon… (mis. book)"
-            className="mb-3 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="mb-3 w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
 
           <div className="grid max-h-64 grid-cols-6 gap-1.5 overflow-y-auto sm:grid-cols-8">
@@ -98,7 +98,7 @@ export default function IconPicker({
                 className={`flex h-10 items-center justify-center rounded-md border transition ${
                   selected === toPascal(icon)
                     ? "border-maroon bg-maroon/10 text-maroon"
-                    : "border-transparent text-neutral-600 hover:bg-neutral-100"
+                    : "border-transparent text-ink-soft hover:bg-maroon-50"
                 }`}
               >
                 <DynamicIcon name={icon as never} size={18} />
@@ -116,16 +116,16 @@ export default function IconPicker({
             </button>
           ) : null}
 
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-ink-mute">
             Menampilkan {results.length} dari {total} ikon. Nama ikon:{" "}
-            <span className="font-medium text-neutral-700">
+            <span className="font-medium text-ink">
               {selected || "—"}
             </span>
           </p>
         </div>
       ) : null}
 
-      {help ? <p className="text-xs text-neutral-500">{help}</p> : null}
+      {help ? <p className="text-xs text-ink-mute">{help}</p> : null}
     </div>
   );
 }

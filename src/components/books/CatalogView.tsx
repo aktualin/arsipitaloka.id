@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import SearchBar from "@/components/search/SearchBar";
+import PageHero from "@/components/layout/PageHero";
 import {
   DEFAULT_SORT,
   compactParams,
@@ -49,6 +50,7 @@ export default async function CatalogView({
   tabSlug = "",
   categorySlug = "",
   showHeading = true,
+  title,
   q,
   sort,
   bahasa,
@@ -65,6 +67,8 @@ export default async function CatalogView({
   /** @deprecated diabaikan — katalog memakai infinite scroll. */
   per?: string;
   showHeading?: boolean;
+  /** Judul halaman (menimpa judul otomatis dari tab/kategori). */
+  title?: string;
   /** Filter opsional — boleh diisi route atau lewat `searchParams`. */
   q?: string;
   sort?: string;
@@ -199,11 +203,13 @@ export default async function CatalogView({
     }),
   );
 
-  const heading = activeCategory
-    ? activeCategory.name
-    : activeTab
-      ? activeTab.label
-      : "Semua Buku";
+  const heading =
+    title ??
+    (activeCategory
+      ? activeCategory.name
+      : activeTab
+        ? activeTab.label
+        : "Semua Buku");
 
   const summary = filters.q
     ? `Menampilkan hasil pencarian untuk “${filters.q}”`
@@ -238,32 +244,43 @@ export default async function CatalogView({
     />
   );
 
-  return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-3 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end sm:justify-between sm:pb-5">
-        <div className="min-w-0">
-          {showHeading ? (
-            <header>
-              <p className="text-xs font-medium text-maroon sm:text-sm">Katalog</p>
-              <h1 className="font-heading mt-1 text-xl font-bold text-black sm:text-2xl md:text-3xl">
-                {heading}
-              </h1>
-            </header>
-          ) : null}
-          <p className="mt-1 text-xs text-neutral-500 sm:text-sm">
-            {summary} · {total} buku ditemukan
-            {activeTab ? ` pada tab ${activeTab.label}` : ""}
-            {activeCategory ? ` · kategori ${activeCategory.name}` : ""}.
-          </p>
-          <SearchBar
-            className="mt-3 max-w-lg sm:max-w-xl"
-            basePath="/books"
-            defaultValue={filters.q}
-            placeholder="Cari judul, penulis, atau deskripsi buku…"
-          />
-        </div>
+  const countText = `${summary} · ${total} buku ditemukan${
+    activeTab ? ` pada tab ${activeTab.label}` : ""
+  }${activeCategory ? ` · kategori ${activeCategory.name}` : ""}.`;
 
-        {/* Sort bar di bawah heading di mobile (tidak overlap). */}
+  const searchBar = (
+    <SearchBar
+      className="w-full max-w-xl"
+      size="lg"
+      basePath="/books"
+      defaultValue={filters.q}
+      placeholder="Cari judul, penulis, atau deskripsi buku…"
+    />
+  );
+
+  return (
+    <>
+      {showHeading ? (
+        <PageHero
+          tone="light"
+          eyebrow="Katalog"
+          title={heading}
+          description={countText}
+          actions={searchBar}
+        />
+      ) : null}
+
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+        {showHeading ? (
+          <p className="min-w-0 text-sm text-ink-mute">{total} buku</p>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <p className="mb-3 text-sm text-ink-mute">{countText}</p>
+            {searchBar}
+          </div>
+        )}
+
         <div className="shrink-0 self-start sm:self-center">
           <SortBar
             basePath={basePath}
@@ -282,7 +299,7 @@ export default async function CatalogView({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <details className="mb-4 rounded-xl border border-neutral-200 bg-white px-4 py-3 lg:hidden">
+          <details className="mb-4 rounded-card border border-line bg-white px-4 py-3 lg:hidden">
             <summary className="cursor-pointer list-none text-sm font-semibold text-maroon">
               Filter &amp; kategori
             </summary>
@@ -313,5 +330,6 @@ export default async function CatalogView({
         </div>
       </div>
     </div>
+    </>
   );
 }

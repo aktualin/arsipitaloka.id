@@ -67,14 +67,14 @@ function ActionButtons({
           href={previewHref}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95 sm:py-1"
+          className="rounded-full border border-line px-3 py-2 text-xs font-medium text-ink hover:bg-surface active:scale-95 sm:py-1"
         >
           Pratinjau
         </a>
       ) : null}
       <Link
         href={editHref}
-        className="rounded-full border border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 active:scale-95 sm:py-1"
+        className="rounded-full border border-line px-3 py-2 text-xs font-medium text-ink hover:bg-surface active:scale-95 sm:py-1"
       >
         Ubah
       </Link>
@@ -112,12 +112,12 @@ export default function EntityTable({
     <div>
       {/* Di layar kecil tabel lebih lebar dari layar → digeser horizontal.
           Petunjuk ini supaya pengguna tahu kolomnya ada di sebelah kanan. */}
-      <p className="mb-2 text-xs text-neutral-500 sm:hidden">
+      <p className="mb-2 text-xs text-ink-mute sm:hidden">
         Geser tabel ke samping untuk melihat semua kolom.
       </p>
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div className="max-h-[72vh] overflow-auto rounded-card border border-line bg-white shadow-card">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-[11px] uppercase tracking-wide text-neutral-500 sm:text-xs">
+          <thead className="sticky top-0 z-10 border-b border-line bg-surface text-[11px] uppercase tracking-wide text-ink-mute shadow-[0_1px_0_var(--color-line)] sm:text-xs">
             <tr>
               {selectable ? (
                 <th scope="col" className="w-10 px-3 py-3 font-medium sm:px-4 sm:py-3">
@@ -139,7 +139,7 @@ export default function EntityTable({
                     {isSortable ? (
                       <Link
                         href={sortHref(basePath, params, f.name, sort)}
-                        className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-neutral-800"
+                        className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink"
                         title={`Urutkan berdasarkan ${f.label}`}
                       >
                         {f.label}
@@ -167,7 +167,7 @@ export default function EntityTable({
             <tr>
               <td
                 colSpan={listFields.length + 1 + extraColumns}
-                className="px-4 py-8 text-center text-neutral-500"
+                className="px-4 py-8 text-center text-ink-mute"
               >
                 Belum ada data.
               </td>
@@ -179,7 +179,7 @@ export default function EntityTable({
               delete editParams.page;
               const editQuery = buildQuery(editParams);
               return (
-                <tr key={id} className="border-b border-neutral-100 last:border-0">
+                <tr key={id} className="border-b border-line transition-colors last:border-0 hover:bg-maroon-50/60">
                   {selectable ? (
                     <td className="px-3 py-3 align-middle sm:px-4">
                       <input
@@ -187,21 +187,21 @@ export default function EntityTable({
                         name="ids"
                         value={id}
                         aria-label={`Pilih ${def.singular} ${id}`}
-                        className="h-4 w-4 rounded border-neutral-300 accent-maroon-dark"
+                        className="h-4 w-4 rounded border-line accent-maroon-dark"
                       />
                     </td>
                   ) : null}
                   {listFields.map((f) => (
                     <td
                       key={f.name}
-                      className="whitespace-normal break-words px-3 py-3 align-middle text-neutral-800 sm:px-4"
+                      className="whitespace-normal break-words px-3 py-2.5 align-middle text-ink sm:px-4"
                     >
                       <span className="line-clamp-2">
                         {formatCell(row[f.name], f)}
                       </span>
                     </td>
                   ))}
-                  <td className="px-3 py-3 sm:px-4">
+                  <td className="px-3 py-2.5 sm:px-4">
                     <ActionButtons
                       entityKey={def.key}
                       id={id}

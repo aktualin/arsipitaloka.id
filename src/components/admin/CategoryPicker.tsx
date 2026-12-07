@@ -32,12 +32,12 @@ export default function CategoryPicker({
 
   return (
     <div className="space-y-2">
-      <span className="block text-sm font-medium text-neutral-700">{label}</span>
+      <span className="block text-sm font-medium text-ink">{label}</span>
 
       <input type="hidden" name={name} value={selected} />
 
       {options.length === 0 ? (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-ink-mute">
           Belum ada kategori. Buat dulu di menu Kategori.
         </p>
       ) : (
@@ -54,7 +54,7 @@ export default function CategoryPicker({
                 className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition ${
                   active
                     ? "border-maroon bg-maroon/10 font-medium text-maroon"
-                    : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+                    : "border-line bg-white text-ink hover:bg-surface"
                 }`}
               >
                 {kebab ? (
@@ -69,14 +69,14 @@ export default function CategoryPicker({
         </div>
       )}
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-ink-mute">
         Dipilih:{" "}
-        <span className="font-medium text-neutral-700">
+        <span className="font-medium text-ink">
           {selectedOption?.label ?? "—"}
         </span>
       </p>
 
-      {help ? <p className="text-xs text-neutral-500">{help}</p> : null}
+      {help ? <p className="text-xs text-ink-mute">{help}</p> : null}
     </div>
   );
 }

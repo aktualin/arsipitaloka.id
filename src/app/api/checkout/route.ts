@@ -10,6 +10,7 @@ import {
   getMidtransConfig,
   isMidtransConfigured,
 } from "@/lib/midtrans";
+import { rateLimit } from "@/lib/rate-limit";
 
 /**
  * POST /api/checkout — buat order danSnap Midtrans.
@@ -23,6 +24,19 @@ export async function POST(request: Request) {
   const userId = session?.user?.id;
   if (!userId) {
     return Response.json({ error: "Silakan masuk terlebih dahulu." }, { status: 401 });
+  }
+
+  const budget = await rateLimit({
+    scope: "checkout",
+    identity: userId,
+    limit: 20,
+    windowSec: 3600,
+  });
+  if (!budget.ok) {
+    return Response.json(
+      { error: "Terlalu banyak permintaan. Coba lagi sebentar lagi." },
+      { status: 429, headers: { "Retry-After": String(budget.retryAfter) } },
+    );
   }
 
   let body: { bookId?: string };

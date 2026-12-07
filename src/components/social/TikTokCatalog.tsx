@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import InfiniteList from "@/components/InfiniteList";
+import PageHero from "@/components/layout/PageHero";
 import { loadMoreTiktokPosts } from "@/components/infinite/load-more-content";
 import SocialEmbedPlayer from "./SocialEmbedPlayer";
 
@@ -41,23 +42,16 @@ export default async function TikTokCatalog(_props: {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
-      <header className="border-b border-neutral-200 pb-5">
-        <p className="text-sm font-medium text-maroon">Koleksi</p>
-        <h1 className="font-heading mt-1 text-2xl font-bold text-black md:text-3xl">
-          #ViralForJustice
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-500">
-          Postingan TikTok pilihan — bagian dari gerakan Indonesia Bebas
-          Korupsi dan Viral For Justice.
-        </p>
-        <p className="mt-2 text-sm text-neutral-500">
-          {total} video TikTok.
-        </p>
-      </header>
-
+    <>
+      <PageHero
+        tone="light"
+        eyebrow="Koleksi"
+        title="#ViralForJustice"
+        description={`Postingan TikTok pilihan — bagian dari gerakan Indonesia Bebas Korupsi dan Viral For Justice. ${total} video TikTok.`}
+      />
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {posts.length === 0 ? (
-        <p className="py-20 text-center text-neutral-500">
+        <p className="py-20 text-center text-ink-mute">
           Belum ada Posting TikTok. Tambahkan lewat /admin/tiktok.
         </p>
       ) : (
@@ -75,7 +69,8 @@ export default async function TikTokCatalog(_props: {
           </InfiniteList>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -84,7 +79,7 @@ export function TikTokCard({ post }: { post: TiktokCardData }) {
   return (
     <article
       key={post.id}
-      className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+      className="flex flex-col overflow-hidden rounded-card border border-line bg-white"
     >
       <div className="relative mx-auto w-full max-w-[420px] p-4">
         <SocialEmbedPlayer
@@ -98,12 +93,12 @@ export function TikTokCard({ post }: { post: TiktokCardData }) {
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 border-t border-neutral-100 px-4 py-4">
-        <h2 className="text-sm font-semibold leading-snug text-black">
+      <div className="flex flex-1 flex-col gap-2 border-t border-line px-4 py-4">
+        <h2 className="text-sm font-semibold leading-snug text-ink">
           {post.title}
         </h2>
         {post.caption ? (
-          <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600">
+          <p className="line-clamp-3 text-xs leading-relaxed text-ink-soft">
             {post.caption}
           </p>
         ) : null}

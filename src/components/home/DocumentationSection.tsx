@@ -58,7 +58,7 @@ export default async function DocumentationSection() {
         <p className="text-sm font-medium text-maroon">
           {settings["home.documentation.eyebrow"]}
         </p>
-        <h2 className="font-heading mt-2 text-2xl font-bold text-black md:text-3xl">
+        <h2 className="font-heading mt-2 text-2xl font-bold text-ink md:text-3xl">
           Dokumentasi &amp; Arsip
         </h2>
       </div>
@@ -91,7 +91,7 @@ export function DocumentationCard({ doc }: { doc: DocRow }) {
   return (
     <Link
       href={`/documentation/${doc.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white transition hover:border-neutral-300"
+      className="group flex flex-col overflow-hidden rounded-card border border-line bg-white transition hover:border-line"
     >
       <div className="relative flex h-44 items-center justify-center bg-[#3d2b2e]">
         {doc.photoUrl ? (
@@ -108,12 +108,12 @@ export function DocumentationCard({ doc }: { doc: DocRow }) {
       </div>
       <div className="flex flex-1 flex-col p-4">
         {dateLabel ? (
-          <p className="text-xs text-neutral-500">{dateLabel}</p>
+          <p className="text-xs text-ink-mute">{dateLabel}</p>
         ) : null}
-        <h3 className="mt-1 line-clamp-2 font-semibold text-black group-hover:underline">
+        <h3 className="mt-1 line-clamp-2 font-semibold text-ink group-hover:underline">
           {doc.title}
         </h3>
-        <p className="mt-2 line-clamp-3 text-sm text-neutral-600">
+        <p className="mt-2 line-clamp-3 text-sm text-ink-soft">
           {toSnippet(doc.lead)}
         </p>
         <span className="mt-auto pt-3 text-xs font-medium text-maroon">

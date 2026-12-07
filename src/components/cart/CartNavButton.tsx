@@ -5,30 +5,20 @@ import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 
 /**
- * Zona tautan transparan + badge jumlah yang menimpa ikon tas belanja yang
- * sudah tercetak di gambar navbar hero (hero-full.jpg / *-hero.jpg).
+ * Tombol keranjang di header: ikon + badge jumlah item.
  *
- * Seperti NavAuthChip: tidak menyentuh render `<Image>`, hanya overlay di
- * atasnya. `fetch("/api/cart")` saat mount untuk angka badge; 401 (belum
- * login) → tanpa badge, link tetap ke /cart (proxy akan mengarahkan ke
- * login). Dengar event `cart:changed` agar badge langsung ikut berubah setelah
- * "Tambah ke Keranjang".
- *
- * Posisi diberikan lewat `style` (top/left/width/height persen) karena tiap
- * halaman memakai kanvas gambar yang berbeda.
- *
- * `variant="button"` dipakai untuk header mobile: tombol biasa (bukan
- * overlay) dengan ikon tas belanja.
+ * `fetch("/api/cart")` saat mount untuk angka badge; 401 (belum login) →
+ * tanpa badge, tautan tetap ke /cart (proxy mengarahkan ke login). Dengar
+ * event `cart:changed` agar badge langsung ikut berubah setelah "Tambah ke
+ * Keranjang".
  */
 export default function CartNavButton({
-  style,
-  variant = "overlay",
   className = "",
 }: {
-  style?: React.CSSProperties;
-  variant?: "overlay" | "button";
-  /** Kelas tambahan untuk varian `button` (ikon di navbar HTML). */
+  /** Kelas tambahan untuk tombol. */
   className?: string;
+  /** @deprecated satu-satunya varian sekarang adalah tombol; prop diabaikan. */
+  variant?: "button";
 }) {
   const [count, setCount] = useState<number | null>(null);
 
@@ -63,26 +53,13 @@ export default function CartNavButton({
       </span>
     ) : null;
 
-  if (variant === "button") {
-    return (
-      <Link
-        href="/cart"
-        aria-label={count ? `Keranjang (${count})` : "Keranjang"}
-        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-neutral-100 ${className}`}
-      >
-        <ShoppingCart size={20} />
-        {badge}
-      </Link>
-    );
-  }
-
   return (
     <Link
       href="/cart"
       aria-label={count ? `Keranjang (${count})` : "Keranjang"}
-      className="absolute z-10 hidden sm:block"
-      style={style}
+      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-maroon-50 hover:text-maroon ${className}`}
     >
+      <ShoppingCart size={20} />
       {badge}
     </Link>
   );

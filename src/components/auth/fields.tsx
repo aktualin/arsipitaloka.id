@@ -11,21 +11,21 @@ export function LogoMark({ ring = false }: { ring?: boolean }) {
       alt="Pitaloka"
       width={112}
       height={112}
-      className="h-[54px] w-auto"
+      className="h-14 w-auto"
     />
   );
 }
 
 export function Heading({ children }: { children: ReactNode }) {
   return (
-    <h1 className="break-words text-[32px] font-bold leading-[1.05] tracking-[-0.02em] text-black sm:text-[44px]">
+    <h1 className="font-heading break-words text-3xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-4xl">
       {children}
     </h1>
   );
 }
 
 export function SubText({ children }: { children: ReactNode }) {
-  return <p className="text-[15px] text-[#606261]">{children}</p>;
+  return <p className="text-[15px] text-ink-soft">{children}</p>;
 }
 
 export function Field({
@@ -35,7 +35,7 @@ export function Field({
   return (
     <input
       {...props}
-      className={`h-[51px] w-full rounded-lg border border-[#f1f2f5] px-5 text-[15px] text-black outline-none placeholder:text-[#b4b6ba] focus:border-[#d6d8dd] ${inputClassName ?? ""}`}
+      className={`h-12 w-full rounded-control border border-line bg-white px-4 text-[15px] text-ink shadow-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-mute hover:border-maroon/40 focus:border-maroon focus:ring-4 focus:ring-maroon/10 ${inputClassName ?? ""}`}
     />
   );
 }
@@ -49,7 +49,7 @@ export function PasswordField({
       <input
         {...props}
         type="password"
-        className={`h-[51px] w-full rounded-lg border border-[#f1f2f5] pl-5 pr-14 text-[15px] text-black outline-none placeholder:text-[#b4b6ba] focus:border-[#d6d8dd] ${inputClassName ?? ""}`}
+        className={`h-12 w-full rounded-control border border-line bg-white pl-4 pr-12 text-[15px] text-ink shadow-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-mute hover:border-maroon/40 focus:border-maroon focus:ring-4 focus:ring-maroon/10 ${inputClassName ?? ""}`}
       />
       <EyeOff className="absolute right-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#4b4d52]" />
     </div>
@@ -64,7 +64,7 @@ export function SubmitButton({
     <button
       type="submit"
       {...props}
-      className="h-[50px] w-full rounded-lg bg-[#202124] text-[15px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 sm:h-[47px]"
+      className="h-12 w-full rounded-full bg-maroon-dark text-[15px] font-medium text-white shadow-card transition-[background-color,transform,box-shadow] duration-150 hover:bg-maroon hover:shadow-card-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {children}
     </button>
@@ -82,7 +82,7 @@ export function SocialButtons({
         <GoogleButton />
       </div>
       {!googleEnabled ? (
-        <p className="text-[14px] text-[#606261]">
+        <p className="text-[14px] text-ink-soft">
           Google login belum dikonfigurasi.
         </p>
       ) : null}
@@ -93,9 +93,9 @@ export function SocialButtons({
 export function OrDivider() {
   return (
     <div className="flex items-center gap-4">
-      <span className="h-px flex-1 bg-[#e9eaee]" />
-      <span className="text-[15px] text-[#606261]">or</span>
-      <span className="h-px flex-1 bg-[#e9eaee]" />
+      <span className="h-px flex-1 bg-line" />
+      <span className="text-[15px] text-ink-soft">or</span>
+      <span className="h-px flex-1 bg-line" />
     </div>
   );
 }
@@ -105,11 +105,11 @@ export function CheckBox({
   ...props
 }: ComponentProps<"input"> & { label: ReactNode }) {
   return (
-    <label className="flex items-center gap-2 text-[15px] text-[#303236]">
+    <label className="flex min-h-11 items-center gap-2.5 text-[15px] text-ink">
       <input
         type="checkbox"
         {...props}
-        className="h-[15px] w-[15px] shrink-0 appearance-none rounded-[3px] bg-[#dfe1e5]"
+        className="h-4 w-4 shrink-0 cursor-pointer rounded accent-[#561a1a]"
       />
       {label}
     </label>

@@ -143,10 +143,10 @@ async function AdminPetitionsContent({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-heading text-xl font-bold text-black sm:text-2xl">
+        <h1 className="font-heading text-xl font-bold text-ink sm:text-2xl">
           Petisi
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-ink-mute">
           Petisi dikirim user dan masuk sebagai <em>Menunggu Tinjauan</em>.
           Selama belum disetujui, URL publiknya membalas 404.
         </p>
@@ -154,7 +154,7 @@ async function AdminPetitionsContent({
 
       {flash ? (
         <p
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`rounded-control px-4 py-3 text-sm ${
             flashOk ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
           }`}
           role="status"
@@ -174,13 +174,13 @@ async function AdminPetitionsContent({
               className={`inline-flex min-h-9 items-center gap-2 rounded-full px-4 text-sm font-medium transition ${
                 active
                   ? "bg-maroon-dark text-white"
-                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                  : "bg-maroon-50 text-ink hover:bg-maroon-100"
               }`}
             >
               {tab.label}
               <span
                 className={`rounded-full px-1.5 text-[11px] ${
-                  active ? "bg-white/20" : "bg-white text-neutral-500"
+                  active ? "bg-white/20" : "bg-white text-ink-mute"
                 }`}
               >
                 {tab.count}
@@ -197,7 +197,7 @@ async function AdminPetitionsContent({
         <div className="relative flex-1">
           <Search
             size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-mute"
           />
           <input
             type="search"
@@ -205,19 +205,19 @@ async function AdminPetitionsContent({
             defaultValue={q}
             placeholder="Cari judul, tujuan, atau pembuat…"
             aria-label="Cari petisi"
-            className="min-h-9 w-full rounded-full border border-neutral-300 pl-9 pr-3 text-sm outline-none focus:border-maroon"
+            className="min-h-9 w-full rounded-full border border-line pl-9 pr-3 text-sm outline-none focus:border-maroon"
           />
         </div>
         <button
           type="submit"
-          className="inline-flex min-h-9 items-center rounded-full bg-neutral-900 px-4 text-sm font-medium text-white"
+          className="inline-flex min-h-9 items-center rounded-full bg-maroon-dark px-4 text-sm font-medium text-white"
         >
           Cari
         </button>
         {q ? (
           <Link
             href={hrefFor(statusSlug).replace(/[?&]q=[^&]*/, "")}
-            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-neutral-300 px-3 text-sm text-neutral-600"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line px-3 text-sm text-ink-soft"
           >
             <X size={13} /> Hapus
           </Link>
@@ -225,42 +225,42 @@ async function AdminPetitionsContent({
       </form>
 
       {petitions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
+        <div className="rounded-card border border-dashed border-line bg-white px-6 py-16 text-center">
           <Megaphone size={32} className="mx-auto text-neutral-300" />
-          <p className="mt-3 text-sm text-neutral-600">
+          <p className="mt-3 text-sm text-ink-soft">
             Tidak ada petisi pada filter ini.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
-          <ul className="divide-y divide-neutral-200">
+        <div className="overflow-hidden rounded-card border border-line bg-white">
+          <ul className="divide-y divide-line">
             {petitions.map((petition) => (
               <li key={petition.id} className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <PetitionStatusBadge status={petition.status} />
-                  <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] text-neutral-600">
+                  <span className="rounded-full bg-maroon-50 px-2.5 py-0.5 text-[11px] text-ink-soft">
                     {petitionTopicLabel(petition.topic)}
                   </span>
-                  <span className="text-[11px] text-neutral-400">
+                  <span className="text-[11px] text-ink-mute">
                     {DATE_FMT.format(petition.createdAt)}
                   </span>
-                  <span className="text-[11px] text-neutral-400">
+                  <span className="text-[11px] text-ink-mute">
                     · {formatSignatureCount(petition.signatureCount)} TTD / target{" "}
                     {formatSignatureCount(petition.goal)}
                   </span>
                 </div>
 
-                <h2 className="mt-2 text-sm font-semibold leading-snug text-neutral-900">
+                <h2 className="mt-2 text-sm font-semibold leading-snug text-ink">
                   {petition.title}
                 </h2>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Kepada <span className="text-neutral-700">{petition.decisionMaker}</span>
+                <p className="mt-1 text-xs text-ink-mute">
+                  Kepada <span className="text-ink">{petition.decisionMaker}</span>
                   {" · oleh "}
-                  <span className="text-neutral-700">{petition.author.name}</span>{" "}
+                  <span className="text-ink">{petition.author.name}</span>{" "}
                   ({petition.author.email})
                 </p>
                 {petition.reviewNote ? (
-                  <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                  <p className="mt-2 rounded-control bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
                     Catatan: {petition.reviewNote}
                   </p>
                 ) : null}
@@ -275,7 +275,7 @@ async function AdminPetitionsContent({
                     <Link
                       href={`/petitions/${petition.slug}`}
                       target="_blank"
-                      className="inline-flex min-h-8 items-center rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                      className="inline-flex min-h-8 items-center rounded-full border border-line px-3 py-1 text-xs font-medium text-ink hover:bg-surface"
                     >
                       Lihat publik
                     </Link>

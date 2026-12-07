@@ -20,11 +20,11 @@ export default function ProfileForms({ name }: { name: string }) {
     <div className="grid gap-6 lg:grid-cols-2">
       <form
         action={nameAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">Nama Tampilan</h2>
+        <h2 className="font-heading text-lg font-bold text-ink">Nama Tampilan</h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Nama
           </label>
           <input
@@ -32,7 +32,7 @@ export default function ProfileForms({ name }: { name: string }) {
             name="name"
             defaultValue={name}
             required
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
         </div>
         <button
@@ -51,24 +51,24 @@ export default function ProfileForms({ name }: { name: string }) {
 
       <form
         action={passAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Ganti Password
         </h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Password lama
           </label>
           <input
             type="password"
             name="currentPassword"
             required
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Password baru
           </label>
           <input
@@ -76,11 +76,11 @@ export default function ProfileForms({ name }: { name: string }) {
             name="newPassword"
             required
             minLength={8}
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Ulangi password baru
           </label>
           <input
@@ -88,7 +88,7 @@ export default function ProfileForms({ name }: { name: string }) {
             name="confirmPassword"
             required
             minLength={8}
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
           />
         </div>
         <button

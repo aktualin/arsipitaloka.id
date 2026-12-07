@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
-import MobileHeroSearch from "@/components/home/MobileHeroSearch";
 import FeatureCategories from "@/components/home/FeatureCategories";
 import FeaturedCourses from "@/components/home/FeaturedCourses";
 import ViralForJustice from "@/components/home/ViralForJustice";
@@ -11,9 +10,6 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import PageJsonLd from "@/components/seo/PageJsonLd";
 import { absoluteUrl, buildMetadata, SITE_NAME } from "@/lib/seo";
 import { SITE_TABS } from "@/lib/site-tabs";
-
-/** Kontainer konten beranda — memberi padding konsisten di semua layar & membatasi lebar maksimum agar tetap rapi pada layar besar. */
-const CONTENT_MAX = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 
 const HOME_DESCRIPTION =
   "Arsip Pitaloka adalah pustaka digital karya Rieke Diah Pitaloka: e-book, berita terkini, blog, UMKM, video YouTube & TikTok, serta dokumentasi dalam satu genggaman.";
@@ -69,23 +65,18 @@ export default function Home() {
     <div className="flex flex-1 flex-col">
       <SiteHeader />
       <PageJsonLd data={HOME_JSON_LD} />
-      {/* Hero penuh lebar tanpa container (gambar PDF sudah full). */}
       <Hero />
 
-      {/* Pencarian — hanya di mobile, karena di desktop sudah ada di gambar hero. */}
-      <MobileHeroSearch />
+      <FeatureCategories />
 
-      {/* Section terkontrol oleh max-width & spacing konsisten mobile. */}
-      <section className={CONTENT_MAX}>
-        <FeatureCategories />
+      {/* Katalog bertab: permukaan hangat tipis memisahkannya dari kategori. */}
+      <div className="bg-surface">
         <FeaturedCourses />
-      </section>
+      </div>
 
-      {/* Viral for Justice & dokumentasi bisa full-width atau terkontainer sesuai kebutuhan desain. */}
       <ViralForJustice />
       <DocumentationSection />
 
-      {/* CTA banner penuh lebar. */}
       <CtaBanner />
 
       {/* Footer penuh lebar. */}

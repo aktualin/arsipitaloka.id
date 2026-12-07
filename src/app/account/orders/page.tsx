@@ -37,19 +37,19 @@ async function AccountOrdersPageContent() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           Riwayat Order
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-ink-mute">
           {total} order tercatat. Order berstatus lunas atau dikirim sudah
           memberi hak akses ke buku.
         </p>
       </header>
 
       {orders.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center">
-          <p className="font-medium text-black">Belum ada order</p>
-          <p className="mt-1 text-sm text-neutral-500">
+        <div className="rounded-card border border-line bg-white p-10 text-center">
+          <p className="font-medium text-ink">Belum ada order</p>
+          <p className="mt-1 text-sm text-ink-mute">
             Order yang Anda buat akan tampil di sini.
           </p>
         </div>

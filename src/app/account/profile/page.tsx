@@ -27,9 +27,9 @@ async function AccountProfilePageContent() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">Profil</h1>
-        <p className="text-sm text-neutral-500">
-          Akun <span className="font-medium text-neutral-700">{user.email}</span>{" "}
+        <h1 className="font-heading text-2xl font-bold text-ink">Profil</h1>
+        <p className="text-sm text-ink-mute">
+          Akun <span className="font-medium text-ink">{user.email}</span>{" "}
           dengan role {user.role}.
         </p>
       </header>

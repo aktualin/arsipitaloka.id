@@ -3,7 +3,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/password";
+import { hashPassword, passwordNeedsRehash, verifyPassword } from "@/lib/password";
 import { normalizeEmail } from "@/lib/email";
 import { isGoogleAuthEnabled } from "@/lib/auth-config";
 
@@ -62,6 +62,11 @@ const providers: NextAuthConfig["providers"] = [
           failedAttempts: 0,
           lockedUntil: null,
           lastLoginAt: new Date(),
+          // Upgrade diam-diam hash lama ke parameter scrypt yang lebih kuat
+          // (password aslinya baru saja terverifikasi).
+          ...(passwordNeedsRehash(user.passwordHash)
+            ? { passwordHash: await hashPassword(password) }
+            : {}),
         },
       });
 

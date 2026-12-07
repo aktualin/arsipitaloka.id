@@ -82,12 +82,12 @@ export default function ImageField({
 
   return (
     <div className="space-y-2">
-      <span className="block text-sm font-medium text-neutral-700">{label}</span>
+      <span className="block text-sm font-medium text-ink">{label}</span>
 
       <input type="hidden" name={name} value={url ?? ""} />
 
       {kind === "image" && url ? (
-        <div className="relative h-32 w-24 overflow-hidden rounded-lg bg-[#3d2b2e]">
+        <div className="relative h-32 w-24 overflow-hidden rounded-control bg-[#3d2b2e]">
           <Image
             src={url}
             alt="Pratinjau"
@@ -99,7 +99,7 @@ export default function ImageField({
       ) : null}
 
       {kind === "file" && url ? (
-        <p className="truncate text-xs text-neutral-600">{url}</p>
+        <p className="truncate text-xs text-ink-soft">{url}</p>
       ) : null}
 
       <input
@@ -110,13 +110,13 @@ export default function ImageField({
           const file = e.target.files?.[0];
           if (file) void handleFile(file);
         }}
-        className="block w-full text-sm text-neutral-600 file:mr-3 file:rounded-full file:border-0 file:bg-maroon-dark file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-white"
+        className="block w-full text-sm text-ink-soft file:mr-3 file:rounded-full file:border-0 file:bg-maroon-dark file:px-4 file:py-1.5 file:text-xs file:font-medium file:text-white"
       />
 
-      {busy ? <p className="text-xs text-neutral-500">Mengunggah…</p> : null}
+      {busy ? <p className="text-xs text-ink-mute">Mengunggah…</p> : null}
       {info ? <p className="text-xs text-green-700">{info}</p> : null}
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
-      {help ? <p className="text-xs text-neutral-500">{help}</p> : null}
+      {help ? <p className="text-xs text-ink-mute">{help}</p> : null}
     </div>
   );
 }

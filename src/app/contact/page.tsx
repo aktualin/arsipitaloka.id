@@ -8,6 +8,7 @@ import ContactForm from "@/components/contact/ContactForm";
 import Footer from "@/components/home/Footer";
 import PageLoader from "@/components/PageLoader";
 import SiteHeader from "@/components/layout/SiteHeader";
+import PageHero from "@/components/layout/PageHero";
 import PageJsonLd from "@/components/seo/PageJsonLd";
 import {
   absoluteUrl,
@@ -77,38 +78,34 @@ async function ContactPageContent() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-12 md:px-6 lg:py-16">
+    <>
       <PageJsonLd data={[contactJsonLd, KONTAK_BREADCRUMB]} />
-      <header className="max-w-2xl">
-        <p className="text-sm font-medium text-maroon">Kontak</p>
-        <h1 className="font-heading mt-1 text-3xl font-bold text-black md:text-4xl">
-          Hubungi Kami
-        </h1>
-        <p className="mt-3 text-neutral-600">
-          Punya pertanyaan, kerja sama, atau masukan? Kirim pesan lewat formulir
-          di bawah.
-        </p>
-      </header>
+      <PageHero
+        tone="light"
+        eyebrow="Kontak"
+        title="Hubungi Kami"
+        description="Punya pertanyaan, kerja sama, atau masukan? Kirim pesan lewat formulir di bawah."
+      />
 
-      <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.4fr]">
-        <aside className="space-y-4 text-sm text-neutral-700">
+      <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_1.4fr] lg:gap-12 lg:px-8 lg:py-16">
+        <aside className="space-y-3 text-sm text-ink">
           {settings["company.address"] ? (
-            <p className="flex items-start gap-3">
-              <MapPin size={18} className="mt-0.5 shrink-0 text-maroon" />
+            <p className="flex items-start gap-3 rounded-card border border-line bg-white p-4 shadow-card">
+              <MapPin size={18} aria-hidden className="mt-0.5 shrink-0 text-maroon" />
               {settings["company.address"]}
             </p>
           ) : null}
           {settings["company.email"] ? (
-            <p className="flex items-start gap-3">
-              <Mail size={18} className="mt-0.5 shrink-0 text-maroon" />
-              <a href={`mailto:${settings["company.email"]}`} className="hover:underline">
+            <p className="flex items-start gap-3 rounded-card border border-line bg-white p-4 shadow-card">
+              <Mail size={18} aria-hidden className="mt-0.5 shrink-0 text-maroon" />
+              <a href={`mailto:${settings["company.email"]}`} className="break-all hover:text-maroon hover:underline">
                 {settings["company.email"]}
               </a>
             </p>
           ) : null}
           {settings["company.phone"] ? (
-            <p className="flex items-start gap-3">
-              <Phone size={18} className="mt-0.5 shrink-0 text-maroon" />
+            <p className="flex items-start gap-3 rounded-card border border-line bg-white p-4 shadow-card">
+              <Phone size={18} aria-hidden className="mt-0.5 shrink-0 text-maroon" />
               {settings["company.phone"]}
             </p>
           ) : null}
@@ -118,7 +115,7 @@ async function ContactPageContent() {
           {smtp.enabled ? (
             <ContactForm />
           ) : (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+            <div className="rounded-card border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
               <p className="font-medium">Formulir kontak sedang tidak aktif.</p>
               <p className="mt-1">
                 Silakan hubungi kami langsung di{" "}
@@ -134,6 +131,6 @@ async function ContactPageContent() {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }

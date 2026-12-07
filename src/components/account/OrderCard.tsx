@@ -40,7 +40,7 @@ const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PAID: "bg-green-100 text-green-700",
   SHIPPED: "bg-blue-100 text-blue-700",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
+  COMPLETED: "bg-neutral-200 text-ink",
   CANCELLED: "bg-red-100 text-red-700",
 };
 
@@ -78,14 +78,14 @@ export function OrderCard({ order }: { order: OrderRow }) {
     return (
       <section
         key={order.id}
-        className="rounded-xl border border-neutral-200 bg-white p-5"
+        className="rounded-card border border-line bg-white p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-medium text-black">
+            <p className="font-medium text-ink">
               Order #{order.id.slice(-8).toUpperCase()}
             </p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-ink-mute">
               {formatDate(order.createdAt)}
               {" · "}
               {order.items.length} item
@@ -102,28 +102,28 @@ export function OrderCard({ order }: { order: OrderRow }) {
             <span
               className={`rounded-full px-3 py-1 text-xs font-medium ${
                 STATUS_STYLE[order.status] ??
-                "bg-neutral-100 text-neutral-600"
+                "bg-maroon-50 text-ink-soft"
               }`}
             >
               {STATUS_LABEL[order.status] ?? order.status}
             </span>
-            <span className="font-semibold text-black">
+            <span className="font-semibold text-ink">
               {rupiah(order.total)}
             </span>
           </div>
         </div>
 
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-600 sm:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-ink-soft sm:grid-cols-4">
           <div>
-            <dt className="text-neutral-400">Subtotal</dt>
+            <dt className="text-ink-mute">Subtotal</dt>
             <dd>{rupiah(order.subtotal)}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Pajak</dt>
+            <dt className="text-ink-mute">Pajak</dt>
             <dd>{rupiah(order.taxAmount)}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Metode bayar</dt>
+            <dt className="text-ink-mute">Metode bayar</dt>
             <dd>
               {order.paymentMethod ?? "-"}
               {order.paymentProvider
@@ -132,15 +132,15 @@ export function OrderCard({ order }: { order: OrderRow }) {
             </dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Dibuat</dt>
+            <dt className="text-ink-mute">Dibuat</dt>
             <dd>{formatDate(order.createdAt)}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Dibayar</dt>
+            <dt className="text-ink-mute">Dibayar</dt>
             <dd>{formatDate(order.paidAt)}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Pengiriman</dt>
+            <dt className="text-ink-mute">Pengiriman</dt>
             <dd>
               {order.deliveryMethod === "DELIVERY"
                 ? "Dikirim ke alamat"
@@ -148,12 +148,12 @@ export function OrderCard({ order }: { order: OrderRow }) {
             </dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Referensi bayar</dt>
+            <dt className="text-ink-mute">Referensi bayar</dt>
             <dd className="truncate">{order.paymentRef ?? "-"}</dd>
           </div>
         </dl>
 
-        <ul className="mt-4 space-y-2 border-t border-neutral-100 pt-3 text-sm text-neutral-700">
+        <ul className="mt-4 space-y-2 border-t border-line pt-3 text-sm text-ink">
           {order.items.map((item) => {
             // Akses mengikuti status order; buku yang diarsipkan tetap
             // bisa dibaca kalau sudah pernah dibeli.
@@ -177,12 +177,12 @@ export function OrderCard({ order }: { order: OrderRow }) {
                     </a>
                   ) : null}
                   {!bolehAkses ? (
-                    <span className="ml-2 text-xs text-neutral-400">
+                    <span className="ml-2 text-xs text-ink-mute">
                       akses belum aktif
                     </span>
                   ) : null}
                 </span>
-                <span className="text-neutral-500">
+                <span className="text-ink-mute">
                   {rupiah(Number(item.priceUsd) * item.qty)}
                 </span>
               </li>
@@ -198,7 +198,7 @@ export function OrderCard({ order }: { order: OrderRow }) {
             Lihat di Pustaka Saya →
           </Link>
           {order.deliveryAddress ? (
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-ink-mute">
               Dikirim ke: {order.deliveryAddress}
             </span>
           ) : null}

@@ -45,9 +45,9 @@ export default async function PetitionCatalog({
       />
 
       {petitions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-neutral-300 px-6 py-16 text-center">
+        <div className="rounded-card border border-dashed border-line px-6 py-16 text-center">
           <Megaphone size={36} className="mx-auto text-neutral-300" />
-          <p className="mt-3 text-neutral-600">
+          <p className="mt-3 text-ink-soft">
             {q || topic
               ? "Tidak ada petisi yang cocok dengan pencarian ini."
               : "Belum ada petisi yang tayang."}

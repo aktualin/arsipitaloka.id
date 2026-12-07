@@ -203,7 +203,7 @@ export default async function PetitionDetailPage({
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         {petition.coverUrl ? (
-          <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-xl bg-neutral-100">
+          <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-card bg-maroon-50">
             <Image
               src={petition.coverUrl}
               alt={petition.title}
@@ -215,7 +215,7 @@ export default async function PetitionDetailPage({
           </div>
         ) : null}
 
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-mute">
           <Link
             href={`/petitions?topic=${petition.topic}`}
             className="rounded-full bg-maroon/10 px-2.5 py-0.5 font-medium text-maroon-dark transition hover:bg-maroon/20"
@@ -235,15 +235,15 @@ export default async function PetitionDetailPage({
           ) : null}
         </p>
 
-        <h1 className="font-heading mt-3 text-2xl font-bold leading-tight text-black sm:text-3xl">
+        <h1 className="font-heading mt-3 text-2xl font-bold leading-tight text-ink sm:text-3xl">
           {petition.title}
         </h1>
 
         {/* Blok tanda tangan utama (urutan mengikuti change.org). */}
-        <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5">
+        <div className="mt-6 rounded-card border border-line bg-white p-5">
           <p className="font-heading text-2xl font-bold text-maroon-dark">
             {formatSignatureCount(petition.signatureCount)}
-            <span className="ml-1.5 text-sm font-normal text-neutral-500">
+            <span className="ml-1.5 text-sm font-normal text-ink-mute">
               kali ditandatangani
             </span>
           </p>
@@ -262,13 +262,13 @@ export default async function PetitionDetailPage({
 
           {/* Halaman ini hanya ada untuk petisi PUBLISHED, jadi tombol bagi
               otomatis baru muncul setelah admin menyetujui. */}
-          <div className="mt-4 border-t border-neutral-100 pt-3">
+          <div className="mt-4 border-t border-line pt-3">
             <PetitionShare slug={petition.slug} title={petition.title} />
           </div>
         </div>
 
         <section className="mt-8">
-          <h2 className="font-heading text-lg font-bold text-black">
+          <h2 className="font-heading text-lg font-bold text-ink">
             Masalahnya
           </h2>
           <div className="mt-3">
@@ -276,20 +276,20 @@ export default async function PetitionDetailPage({
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl bg-neutral-50 p-4">
-          <p className="inline-flex items-center gap-2 text-xs font-medium text-neutral-500">
+        <section className="mt-8 rounded-card bg-surface p-4">
+          <p className="inline-flex items-center gap-2 text-xs font-medium text-ink-mute">
             <UserRound size={13} /> Pembuka Petisi
           </p>
-          <p className="mt-1 text-sm font-semibold text-neutral-900">
+          <p className="mt-1 text-sm font-semibold text-ink">
             {petition.author.name}
           </p>
         </section>
 
-        <section className="mt-6 rounded-xl border border-neutral-200 p-4">
-          <p className="inline-flex items-center gap-2 text-xs font-medium text-neutral-500">
+        <section className="mt-6 rounded-card border border-line p-4">
+          <p className="inline-flex items-center gap-2 text-xs font-medium text-ink-mute">
             <Target size={13} /> Pengambil Keputusan
           </p>
-          <p className="mt-1 text-sm font-semibold text-neutral-900">
+          <p className="mt-1 text-sm font-semibold text-ink">
             {petition.decisionMaker}
           </p>
         </section>
@@ -297,13 +297,13 @@ export default async function PetitionDetailPage({
         {/* Pulau dinamis: butuh sesi, jadi harus di dalam boundary sendiri
             supaya shell halaman tetap bisa di-prerender. */}
         <section id="tanda-tangan" className="mt-10 scroll-mt-20">
-          <h2 className="font-heading text-lg font-bold text-black">
+          <h2 className="font-heading text-lg font-bold text-ink">
             Tandatangani petisi ini
           </h2>
-          <div className="mt-3 rounded-2xl border border-neutral-200 bg-white p-5">
+          <div className="mt-3 rounded-card border border-line bg-white p-5">
             <Suspense
               fallback={
-                <p className="py-6 text-center text-sm text-neutral-400">
+                <p className="py-6 text-center text-sm text-ink-mute">
                   Memuat formulir…
                 </p>
               }
@@ -319,7 +319,7 @@ export default async function PetitionDetailPage({
 
         <Suspense
           fallback={
-            <p className="mt-10 text-sm text-neutral-400">Memuat alasan…</p>
+            <p className="mt-10 text-sm text-ink-mute">Memuat alasan…</p>
           }
         >
           <SignatureWallSlot petitionId={petition.id} />
@@ -351,7 +351,7 @@ async function SignatureSlot({
   const policy = await getPetitionPolicy();
   if (!policy.enabled) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-ink-mute">
         Penandatanganan sedang dinonaktifkan.
       </p>
     );
@@ -363,7 +363,7 @@ async function SignatureSlot({
   if (!userId) {
     return (
       <div className="text-center">
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-ink-soft">
           Masuk dulu untuk menandatangani petisi ini.
         </p>
         <Link
@@ -372,7 +372,7 @@ async function SignatureSlot({
         >
           <span className="truncate">Masuk untuk menandatangani</span>
         </Link>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-mute">
           Belum punya akun?{" "}
           <Link href="/register" className="text-maroon underline">
             Daftar
@@ -395,7 +395,7 @@ async function SignatureSlot({
 
   if (!user || !user.isActive) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-ink-mute">
         Akun Anda tidak aktif, jadi belum bisa menandatangani.
       </p>
     );
@@ -411,11 +411,11 @@ async function SignatureSlot({
           {DATE_FMT.format(existing.createdAt)}.
         </p>
         {existing.comment ? (
-          <p className="mt-2 rounded-lg bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+          <p className="mt-2 rounded-control bg-surface px-4 py-3 text-sm text-ink">
             “{existing.comment}”
           </p>
         ) : null}
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs text-ink-mute">
           Tanda tangan tidak bisa diubah atau dibatalkan.
         </p>
       </div>

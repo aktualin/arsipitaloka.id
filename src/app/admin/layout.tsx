@@ -59,9 +59,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex h-screen overflow-hidden bg-neutral-100">
+    <div className="relative flex h-screen overflow-hidden bg-maroon-50">
       {/* Hamburger + backdrop drawer mobile dikelola di dalam AdminNav (client). */}
-      <Suspense fallback={<div className="h-full w-64 shrink-0 border-r border-neutral-200 bg-white" />}>
+      <Suspense fallback={<div className="h-full w-64 shrink-0 border-r border-line bg-white" />}>
         <AdminShell>{children}</AdminShell>
       </Suspense>
     </div>

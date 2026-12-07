@@ -74,7 +74,7 @@ export default function NewsletterForm({
     <div className="w-full max-w-sm">
       <form
         onSubmit={handleSubmit}
-        className="flex overflow-hidden rounded-full bg-white p-1.5"
+        className="flex overflow-hidden rounded-full bg-white p-1.5 shadow-card focus-within:ring-4 focus-within:ring-white/20"
       >
         <input
           type="email"
@@ -83,12 +83,12 @@ export default function NewsletterForm({
           placeholder={placeholder}
           aria-label="Email untuk subscribe newsletter"
           autoComplete="email"
-          className="min-h-11 min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-black outline-none placeholder:text-neutral-400"
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-ink outline-none placeholder:text-ink-mute"
         />
         <button
           type="submit"
           disabled={pending}
-          className="flex min-h-11 items-center justify-center rounded-full bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-60 sm:px-5"
+          className="flex min-h-11 items-center justify-center rounded-full bg-maroon px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-maroon-dark disabled:opacity-60 sm:px-5"
         >
           {pending ? <Spinner size={16} /> : buttonLabel}
         </button>

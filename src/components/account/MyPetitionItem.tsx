@@ -41,28 +41,28 @@ type Row = Awaited<ReturnType<typeof findMyPetitions>>[number];
 export function MyPetitionItem({ petition }: { petition: Row }) {
   return (
   <li
-    className="rounded-xl border border-neutral-200 bg-white p-4"
+    className="rounded-card border border-line bg-white p-4"
   >
     <div className="flex flex-wrap items-center gap-2">
       <PetitionStatusBadge status={petition.status} />
-      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] text-neutral-600">
+      <span className="rounded-full bg-maroon-50 px-2.5 py-0.5 text-[11px] text-ink-soft">
         {petitionTopicLabel(petition.topic)}
       </span>
-      <span className="text-[11px] text-neutral-400">
+      <span className="text-[11px] text-ink-mute">
         Dibuat {DATE_FMT.format(petition.createdAt)}
       </span>
       {petition.publishedAt ? (
-        <span className="text-[11px] text-neutral-400">
+        <span className="text-[11px] text-ink-mute">
           · Tayang {DATE_FMT.format(petition.publishedAt)}
         </span>
       ) : null}
     </div>
 
-    <h2 className="mt-2 text-base font-semibold leading-snug text-neutral-900">
+    <h2 className="mt-2 text-base font-semibold leading-snug text-ink">
       {petition.title}
     </h2>
 
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
+    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-mute">
       <span className="inline-flex items-center gap-1">
         <Target size={12} /> {petition.decisionMaker}
       </span>
@@ -82,14 +82,14 @@ export function MyPetitionItem({ petition }: { petition: Row }) {
         />
       </div>
     ) : (
-      <p className="mt-3 text-xs text-neutral-500">
+      <p className="mt-3 text-xs text-ink-mute">
         {formatSignatureCount(petition.signatureCount)} tanda tangan ·
         target {formatSignatureCount(petition.goal)}
       </p>
     )}
 
     {petition.reviewNote ? (
-      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+      <p className="mt-3 rounded-control bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
         <strong className="font-semibold">Catatan admin:</strong>{" "}
         {petition.reviewNote}
       </p>
@@ -101,7 +101,7 @@ export function MyPetitionItem({ petition }: { petition: Row }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={`/petitions/${petition.slug}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-300 px-4 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 hover:text-maroon active:scale-95"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium text-ink transition hover:bg-surface hover:text-maroon active:scale-95"
         >
           <ExternalLink size={14} />
           <span className="truncate">Lihat petisi</span>

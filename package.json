@@ -37,6 +37,9 @@
     "test:petition": "npx tsx scripts/petition-smoke.ts",
     "test:petition:browser": "scripts/pw-petition-e2e.sh",
     "db:cleanup:petition-e2e": "npx tsx scripts/petition-e2e-cleanup.ts",
+    "test:password:unit": "npx tsx scripts/password-unit.ts",
+    "test:security": "npx tsx scripts/security-smoke.ts",
+    "test:security:unit": "npx tsx scripts/security-unit.ts",
     "test:petition:unit": "npx tsx --test scripts/petition-unit.ts"
   },
   "dependencies": {

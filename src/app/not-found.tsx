@@ -1,9 +1,7 @@
-import Image from "next/image";
-import Link from "next/link";
+import { Home } from "lucide-react";
 import Footer from "@/components/home/Footer";
-import NavAuthChip from "@/components/layout/NavAuthChip";
-import CartNavButton from "@/components/cart/CartNavButton";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { ButtonLink } from "@/components/ui/Button";
 import { buildMetadata } from "@/lib/seo";
 
 /** Halaman 404 tidak pernah diindeks. */
@@ -14,75 +12,61 @@ export const metadata = buildMetadata({
   noIndex: true,
 });
 
-const navZones = [
-  { label: "Home", href: "/", left: "36%", width: "4.5%" },
-  { label: "Books", href: "/", left: "41.5%", width: "4.5%" },
-  { label: "About", href: "/", left: "47%", width: "4.5%" },
-  { label: "News & Views", href: "/", left: "52%", width: "8%" },
-  { label: "Sign In", href: "/login", left: "79%", width: "5.5%" },
-  { label: "Join Us", href: "/register", left: "85%", width: "5.5%" },
-];
-
 /**
- * Dimensi gambar 404 (4000 × 2841 px) & band navbar yang dipotong di layar
- * kecil. Navbar tercetak di dalam gambar, jadi di HP teksnya tidak terbaca.
- * Di layar ≥ 640px gambar tetap utuh.
+ * 404 — HTML sungguhan (bukan lagi render PDF dengan navbar tertanam).
+ * Satu navbar: `SiteHeader`. Teks mengikuti desain: "Oops!", "404 ERROR",
+ * "We can't find the page you're looking for.", "GO TO HOME PAGE".
  */
-const HERO_WIDTH = 4000;
-const HERO_HEIGHT = 2841;
-const HERO_CROP = 290;
-
 export default function NotFound() {
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <section
-        className="pdf-hero relative w-full"
-        style={
-          {
-            "--pdf-hero-w": String(HERO_WIDTH),
-            "--pdf-hero-h": String(HERO_HEIGHT),
-            "--pdf-hero-h-cropped": String(HERO_HEIGHT - HERO_CROP),
-            "--pdf-hero-shift": `${-(HERO_CROP / HERO_HEIGHT) * 100}%`,
-          } as React.CSSProperties
-        }
-      >
-        <div className="pdf-hero-inner relative">
-          <Image
-            src="/images/404-hero.jpg"
-            alt="Oops! We can't find the page you're looking for."
-            width={HERO_WIDTH}
-            height={HERO_HEIGHT}
-            priority
-            sizes="100vw"
-            className="block h-auto w-full"
-          />
-          <div className="absolute inset-0">
-            {navZones.map((z) => (
-              <Link
-                key={z.label}
-                href={z.href}
-                aria-label={z.label}
-                className="absolute hidden sm:block"
-                style={{ top: "4%", left: z.left, width: z.width, height: "4%" }}
-              />
-            ))}
-            <NavAuthChip style={{ top: "4%", right: "9.5%", height: "4%" }} />
-            <CartNavButton style={{ top: "4%", left: "92%", width: "2.4%", height: "4%" }} />
-            <Link
+
+      <main className="relative isolate flex flex-1 items-center justify-center overflow-hidden bg-maroon-dark px-4 py-20 text-center text-white sm:py-28">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(55% 70% at 50% 35%, color-mix(in srgb, var(--color-maroon) 80%, transparent) 0%, transparent 70%)",
+          }}
+        />
+
+        <div className="mx-auto w-full max-w-2xl">
+          <p className="font-heading text-3xl font-semibold text-white/90 sm:text-5xl">Oops!</p>
+
+          <h1 className="relative mt-2" aria-label="404 Error">
+            <span
+              aria-hidden
+              className="font-heading block text-[7.5rem] font-black leading-none tracking-tight text-white sm:text-[11rem]"
+            >
+              404
+            </span>
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 rounded-md bg-maroon px-4 py-1 font-heading text-lg font-extrabold tracking-[0.2em] text-white shadow-pop ring-4 ring-white sm:text-2xl"
+            >
+              ERROR
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-md text-lg text-white/85 sm:text-xl">
+            We can&rsquo;t find the page you&rsquo;re looking for.
+          </p>
+
+          <div className="mt-9 flex justify-center">
+            <ButtonLink
               href="/"
-              aria-label="Go to home page"
-              className="absolute block"
-              style={{
-                left: "35.9%",
-                top: "73.6%",
-                width: "28.6%",
-                height: "7.8%",
-              }}
-            />
+              size="lg"
+              className="bg-white !text-maroon-dark uppercase tracking-wide hover:!bg-maroon-100"
+            >
+              <Home size={18} aria-hidden />
+              Go to home page
+            </ButtonLink>
           </div>
         </div>
-      </section>
+      </main>
+
       <Footer />
     </div>
   );

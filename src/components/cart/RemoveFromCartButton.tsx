@@ -41,7 +41,7 @@ export default function RemoveFromCartButton({ bookId }: { bookId: string }) {
       type="button"
       onClick={handleClick}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 transition hover:text-red-600 disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-mute transition hover:text-red-600 disabled:opacity-60"
     >
       {loading ? (
         <Loader2 size={14} className="animate-spin" />

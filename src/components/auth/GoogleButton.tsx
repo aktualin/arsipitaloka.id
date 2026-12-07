@@ -12,7 +12,7 @@ export default function GoogleButton({ callbackUrl = "/" }: Props) {
     <button
       type="button"
       onClick={() => signIn("google", { callbackUrl })}
-      className="flex h-[43px] flex-1 items-center justify-center gap-2.5 rounded-lg bg-[#f8f8f8] text-[15px] text-black"
+      className="flex h-[43px] flex-1 items-center justify-center gap-2.5 rounded-control bg-[#f8f8f8] text-[15px] text-ink"
     >
       <GoogleIcon />
       Signup with Google

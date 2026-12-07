@@ -170,7 +170,7 @@ export default function RegisterForm() {
             {acceptedTerms && <CheckIcon />}
           </span>
 
-          <span className="text-[13px] leading-[1.6] text-[#606060] transition-colors group-hover:text-[#252525]">
+          <span className="text-[13px] leading-[1.6] text-ink-soft transition-colors group-hover:text-ink">
             I agree to all{" "}
             <LinkText href="/terms">
               Terms & Conditions
@@ -205,7 +205,7 @@ export default function RegisterForm() {
             {newsletter && <CheckIcon />}
           </span>
 
-          <span className="text-[13px] leading-[1.6] text-[#606060] transition-colors group-hover:text-[#252525]">
+          <span className="text-[13px] leading-[1.6] text-ink-soft transition-colors group-hover:text-ink">
             Subscribe to Pitaloka newsletter for new books, news & updates.
           </span>
         </label>
@@ -215,7 +215,7 @@ export default function RegisterForm() {
       {error && (
         <div
           role="alert"
-          className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3"
+          className="mt-5 rounded-control border border-red-200 bg-red-50 px-4 py-3"
         >
           <p className="text-[13px] leading-5 text-red-600">
             {error}
@@ -263,7 +263,7 @@ function PasswordInput({
         autoComplete={autoComplete}
         required
         minLength={8}
-        className="h-[52px] w-full rounded-md border border-[#d9d9d9] bg-white px-4 pr-12 text-[14px] text-[#252525] outline-none transition-all duration-200 placeholder:text-[#999999] hover:border-[#aaaaaa] focus:border-[#777777] focus:ring-2 focus:ring-black/5"
+        className="h-12 w-full rounded-control border border-line bg-white px-4 pr-12 text-[14px] text-ink outline-none transition-all duration-200 placeholder:text-ink-mute hover:border-maroon/40 focus:border-maroon focus:ring-4 focus:ring-maroon/10"
       />
 
       <button
@@ -271,7 +271,7 @@ function PasswordInput({
         onClick={onToggle}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute right-0 top-0 z-10 flex h-[52px] w-12 cursor-pointer items-center justify-center rounded-r-md text-[#777777] transition-colors hover:text-[#252525] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#777777]"
+        className="absolute right-0 top-0 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-r-md text-ink-mute transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-maroon"
       >
         {visible ? <EyeOffIcon /> : <EyeIcon />}
       </button>
@@ -354,7 +354,7 @@ function LinkText({
   return (
     <a
       href={href}
-      className="font-medium text-[#333333] underline decoration-[#bdbdbd] underline-offset-2 transition-colors hover:text-black"
+      className="font-medium text-maroon underline decoration-[#bdbdbd] underline-offset-2 transition-colors hover:text-ink"
     >
       {children}
     </a>

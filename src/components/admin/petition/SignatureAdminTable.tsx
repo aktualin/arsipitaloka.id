@@ -45,7 +45,7 @@ export default function SignatureAdminTable({
 }) {
   if (signatures.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-10 text-center text-sm text-neutral-500">
+      <p className="rounded-card border border-dashed border-line bg-white px-6 py-10 text-center text-sm text-ink-mute">
         Belum ada tanda tangan.
       </p>
     );
@@ -53,11 +53,11 @@ export default function SignatureAdminTable({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-ink-mute">
         {total} tanda tangan. Goresan tanda tangan hanya terlihat di halaman ini.
       </p>
 
-      <ul className="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
         {signatures.map((signature) => {
           const intact = verifySignature(
             {
@@ -81,20 +81,20 @@ export default function SignatureAdminTable({
                     width={160}
                     height={53}
                     unoptimized
-                    className="h-auto w-full rounded border border-neutral-200 bg-white"
+                    className="h-auto w-full rounded border border-line bg-white"
                   />
                 ) : (
-                  <span className="block rounded border border-dashed border-neutral-300 px-2 py-4 text-center text-[11px] text-neutral-400">
+                  <span className="block rounded border border-dashed border-line px-2 py-4 text-center text-[11px] text-ink-mute">
                     tanpa goresan
                   </span>
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-neutral-900">
+                <p className="text-sm font-medium text-ink">
                   {signature.signerName}
                 </p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-mute">
                   {signature.signerEmail} · {DATE_FMT.format(signature.createdAt)}
                 </p>
 
@@ -102,14 +102,14 @@ export default function SignatureAdminTable({
                   <p
                     className={`mt-2 text-sm ${
                       signature.isPublic
-                        ? "text-neutral-700"
-                        : "text-neutral-400 line-through"
+                        ? "text-ink"
+                        : "text-ink-mute line-through"
                     }`}
                   >
                     {signature.comment}
                   </p>
                 ) : (
-                  <p className="mt-2 text-xs italic text-neutral-400">
+                  <p className="mt-2 text-xs italic text-ink-mute">
                     tanpa komentar
                   </p>
                 )}
@@ -150,7 +150,7 @@ export default function SignatureAdminTable({
                       />
                       <button
                         type="submit"
-                        className="inline-flex min-h-8 items-center gap-1 rounded-full border border-neutral-300 px-3 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-50"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-medium text-ink hover:bg-surface"
                       >
                         {signature.isPublic ? (
                           <>
@@ -171,7 +171,7 @@ export default function SignatureAdminTable({
         })}
       </ul>
 
-      <p className="text-[11px] leading-relaxed text-neutral-500">
+      <p className="text-[11px] leading-relaxed text-ink-mute">
         Menyembunyikan komentar <strong>tidak</strong> mengurangi jumlah tanda
         tangan — orangnya memang sah menandatangani.
       </p>

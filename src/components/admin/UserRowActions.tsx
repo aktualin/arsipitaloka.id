@@ -51,7 +51,7 @@ export default function UserRowActions({ userId, name, role, isActive }: Props) 
               if (res.ok) router.refresh();
             });
           }}
-          className="rounded-lg border border-neutral-300 bg-white px-2 py-1 text-xs"
+          className="rounded-control border border-line bg-white px-2 py-1 text-xs"
         >
           <option value="CUSTOMER">CUSTOMER</option>
           <option value="ADMIN">ADMIN</option>
@@ -61,7 +61,7 @@ export default function UserRowActions({ userId, name, role, isActive }: Props) 
           type="button"
           disabled={pending}
           onClick={() => setShowPassword((v) => !v)}
-          className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700"
+          className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink"
         >
           Reset password
         </button>
@@ -70,7 +70,7 @@ export default function UserRowActions({ userId, name, role, isActive }: Props) 
           type="button"
           disabled={pending}
           onClick={() => run(() => toggleUserActive(userId))}
-          className="rounded-full border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700"
+          className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink"
         >
           {isActive ? "Nonaktifkan" : "Aktifkan"}
         </button>
@@ -95,14 +95,14 @@ export default function UserRowActions({ userId, name, role, isActive }: Props) 
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password baru"
-            className="rounded-lg border border-neutral-300 px-2 py-1"
+            className="rounded-control border border-line px-2 py-1"
           />
           <input
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Ulangi password"
-            className="rounded-lg border border-neutral-300 px-2 py-1"
+            className="rounded-control border border-line px-2 py-1"
           />
           <button
             type="button"
@@ -115,7 +115,7 @@ export default function UserRowActions({ userId, name, role, isActive }: Props) 
         </div>
       ) : null}
 
-      {message ? <p className="text-xs text-neutral-600">{message}</p> : null}
+      {message ? <p className="text-xs text-ink-soft">{message}</p> : null}
     </div>
   );
 }

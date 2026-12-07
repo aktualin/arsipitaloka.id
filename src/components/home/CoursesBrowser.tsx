@@ -9,6 +9,9 @@ import OwnedBooksProvider from "@/components/books/OwnedBooksProvider";
 import ArticleCard, { type ArticleCardData } from "@/components/articles/ArticleCard";
 import SocialEmbedPlayer from "@/components/social/SocialEmbedPlayer";
 import InfiniteList from "@/components/InfiniteList";
+import { ButtonLink } from "@/components/ui/Button";
+import { SectionHeading } from "@/components/ui/Section";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import type { SocialPostData } from "@/components/social/types";
 
@@ -63,23 +66,23 @@ function DocCard({ doc }: { doc: DocItemData }) {
   return (
     <Link
       href={`/documentation/${doc.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white transition hover:border-neutral-300"
+      className="card-lift group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card"
     >
-      <div className="relative flex h-40 items-center justify-center bg-[#3d2b2e]">
+      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-bookcover">
         {doc.photoUrl ? (
           <Image
             src={doc.photoUrl}
             alt={doc.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
           <FileText size={32} className="text-white/70" />
         )}
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs text-neutral-500">
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-medium text-ink-mute">
           {(() => {
             try {
               return DATE_FMT.format(new Date(doc.eventDate));
@@ -88,11 +91,12 @@ function DocCard({ doc }: { doc: DocItemData }) {
             }
           })()}
         </p>
-        <h3 className="mt-1 line-clamp-2 font-semibold text-black group-hover:underline">
+        <h3 className="mt-1 line-clamp-2 font-semibold leading-snug text-ink group-hover:text-maroon">
           {doc.title}
         </h3>
-        <span className="mt-auto flex h-9 items-center justify-center rounded-full border border-neutral-300 px-4 text-xs font-medium text-neutral-700">
+        <span className="mt-auto inline-flex h-9 items-center pt-4 text-sm font-medium text-maroon">
           Lihat dokumentasi
+          <span aria-hidden className="ml-1 transition-transform duration-200 group-hover:translate-x-1">→</span>
         </span>
       </div>
     </Link>
@@ -154,47 +158,52 @@ export default function CoursesBrowser({
         : `Belum ada buku di tab ${active?.label ?? "ini"}`;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-6 lg:pb-20">
-      <div className="mb-4 flex items-center justify-between gap-4 sm:mb-6">
-        <div>
-          <p className="text-xs font-medium text-maroon sm:text-sm">{eyebrow}</p>
-          <h2 className="font-heading mt-1 text-xl font-bold text-black sm:text-2xl md:text-3xl">
-            {title}
-          </h2>
-        </div>
-        <Link
-          href={active ? viewMoreHref(active.slug, kind) : "/books"}
-          className="shrink-0 rounded-full bg-maroon-dark px-4 py-2 text-sm font-medium text-white sm:px-5 sm:py-2"
-        >
-          {buttonLabel}
-        </Link>
-      </div>
-
-      <div className="mb-6 flex flex-wrap gap-2 sm:mb-8 sm:gap-3">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => selectTab(tab.slug)}
-            aria-pressed={tab.slug === activeSlug}
-            className={`rounded-full px-5 py-2 text-sm font-medium transition ${
-              tab.slug === activeSlug
-                ? "bg-maroon-dark text-white"
-                : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
-            }`}
+    <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <SectionHeading
+        eyebrow={eyebrow}
+        title={title}
+        action={
+          <ButtonLink
+            href={active ? viewMoreHref(active.slug, kind) : "/books"}
+            variant="secondary"
+            size="md"
           >
-            {tab.label}
-          </button>
-        ))}
+            {buttonLabel}
+          </ButtonLink>
+        }
+      />
+
+      {/* Tab: bisa digulir ke samping di HP; penanda aktif jelas tanpa bergantung warna saja. */}
+      <div
+        role="group"
+        aria-label="Pilih kanal konten"
+        className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {tabs.map((tab) => {
+          const isActive = tab.slug === activeSlug;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => selectTab(tab.slug)}
+              aria-pressed={isActive}
+              className={`inline-flex h-11 shrink-0 items-center rounded-full border px-5 text-sm font-medium transition-[background-color,color,border-color,box-shadow] duration-150 active:scale-[0.97] ${
+                isActive
+                  ? "border-maroon-dark bg-maroon-dark text-white shadow-card"
+                  : "border-line bg-white text-ink-soft hover:border-maroon/40 hover:text-maroon"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center">
-          <p className="font-medium text-black">{emptyText}</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            Tambahkan kontennya di admin, lalu pilih tab ini.
-          </p>
-        </div>
+        <EmptyState
+          title={emptyText}
+          description="Tambahkan kontennya di admin, lalu pilih tab ini."
+        />
       ) : (
         <OwnedBooksProvider>
           <InfiniteList
@@ -229,7 +238,7 @@ function TabItemCard({ item }: { item: TabItem }): ReactNode {
   if (item.kind === "article") return <ArticleCard article={item.article} />;
   const post = item.social;
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white p-3">
+    <div className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white p-3">
       <SocialEmbedPlayer
         platform={post.platform}
         videoId={post.videoId}
@@ -240,11 +249,11 @@ function TabItemCard({ item }: { item: TabItem }): ReactNode {
         defer
         showOverlay={false}
       />
-      <h3 className="mt-2 line-clamp-2 px-1 text-sm font-semibold leading-snug text-black">
+      <h3 className="mt-2 line-clamp-2 px-1 text-sm font-semibold leading-snug text-ink">
         {post.title}
       </h3>
       {post.author && !/^https?:\/\//i.test(post.author) ? (
-        <p className="mt-1 px-1 text-xs text-neutral-500">oleh {post.author}</p>
+        <p className="mt-1 px-1 text-xs text-ink-mute">oleh {post.author}</p>
       ) : null}
     </div>
   );

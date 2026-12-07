@@ -567,10 +567,17 @@ async function main() {
   const browser = await chromium.launch({ headless: !HEADED });
   const viewport = { width: 1440, height: 900 };
 
-  const ctxPembuat = await browser.newContext({ viewport });
-  const ctxAdmin = await browser.newContext({ viewport });
-  const ctxPenanda = await browser.newContext({ viewport });
-  const ctxAnon = await browser.newContext({ viewport });
+  // Rate limit server (register 5/jam per IP, dst.) menghitung per IP. Semua
+  // uji lokal datang dari IP yang sama, jadi beberapa kali jalan dalam satu
+  // jam akan ditolak 429. Beri tiap JALANAN uji IP palsu sendiri lewat
+  // X-Forwarded-For (di dev header itu dipercaya) — tanpa celah bypass di
+  // kode aplikasi.
+  const testIp = `10.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
+  const ctxOptions = { viewport, extraHTTPHeaders: { "x-forwarded-for": testIp } };
+  const ctxPembuat = await browser.newContext(ctxOptions);
+  const ctxAdmin = await browser.newContext(ctxOptions);
+  const ctxPenanda = await browser.newContext(ctxOptions);
+  const ctxAnon = await browser.newContext(ctxOptions);
 
   const pembuat = await ctxPembuat.newPage();
   const admin = await ctxAdmin.newPage();

@@ -38,10 +38,10 @@ async function AdminProfilePageContent() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           Profil Perusahaan
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-ink-mute">
           Copy landing page, kontak, dan pengaturan pembayaran.
         </p>
       </header>

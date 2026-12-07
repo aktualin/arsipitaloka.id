@@ -48,7 +48,7 @@ const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PAID: "bg-green-100 text-green-700",
   SHIPPED: "bg-blue-100 text-blue-700",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
+  COMPLETED: "bg-neutral-200 text-ink",
   CANCELLED: "bg-red-100 text-red-700",
 };
 
@@ -81,7 +81,7 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
   const dibatalkan = entry.latestStatus === "CANCELLED";
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <article className="flex flex-col overflow-hidden rounded-card border border-line bg-white">
       <div className="relative flex h-40 items-end bg-[#3d2b2e] p-3">
         {book.coverUrl ? (
           <Image
@@ -122,8 +122,8 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h2 className="font-semibold text-black">{book.title}</h2>
-        <p className="mt-1 text-xs text-neutral-500">by {book.author}</p>
+        <h2 className="font-semibold text-ink">{book.title}</h2>
+        <p className="mt-1 text-xs text-ink-mute">by {book.author}</p>
 
         {book.category ? (
           <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-maroon/10 px-2.5 py-0.5 text-[11px] font-medium text-maroon">
@@ -133,81 +133,81 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
 
         {book.description ? (
           <div
-            className={`mt-2 line-clamp-3 text-xs leading-relaxed text-neutral-600 ${RICH_TEXT_CLASS}`}
+            className={`mt-2 line-clamp-3 text-xs leading-relaxed text-ink-soft ${RICH_TEXT_CLASS}`}
             dangerouslySetInnerHTML={{
               __html: sanitizeRichText(book.description),
             }}
           />
         ) : null}
 
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-neutral-600">
+        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-ink-soft">
           <div>
-            <dt className="text-neutral-400">Bahasa</dt>
+            <dt className="text-ink-mute">Bahasa</dt>
             <dd>{book.language}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Halaman</dt>
+            <dt className="text-ink-mute">Halaman</dt>
             <dd>{book.pages}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Kata</dt>
+            <dt className="text-ink-mute">Kata</dt>
             <dd>{book.wordCount ? book.wordCount.toLocaleString("id-ID") : "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Format</dt>
+            <dt className="text-ink-mute">Format</dt>
             <dd>{book.fileFormat ?? "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Ukuran</dt>
+            <dt className="text-ink-mute">Ukuran</dt>
             <dd>{formatBytes(book.fileSize) || "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Rating</dt>
+            <dt className="text-ink-mute">Rating</dt>
             <dd>{String(book.rating)}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Penerbit</dt>
+            <dt className="text-ink-mute">Penerbit</dt>
             <dd>{book.publisher ?? "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Tahun</dt>
+            <dt className="text-ink-mute">Tahun</dt>
             <dd>{book.publishedYear ?? "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">ISBN</dt>
+            <dt className="text-ink-mute">ISBN</dt>
             <dd>{book.isbn ?? "-"}</dd>
           </div>
           <div>
-            <dt className="text-neutral-400">Edisi</dt>
+            <dt className="text-ink-mute">Edisi</dt>
             <dd>{book.edition ?? "-"}</dd>
           </div>
           {book.translator ? (
             <div>
-              <dt className="text-neutral-400">Penerjemah</dt>
+              <dt className="text-ink-mute">Penerjemah</dt>
               <dd>{book.translator}</dd>
             </div>
           ) : null}
           {book.editor ? (
             <div>
-              <dt className="text-neutral-400">Editor</dt>
+              <dt className="text-ink-mute">Editor</dt>
               <dd>{book.editor}</dd>
             </div>
           ) : null}
           {book.illustrator ? (
             <div>
-              <dt className="text-neutral-400">Ilustrator</dt>
+              <dt className="text-ink-mute">Ilustrator</dt>
               <dd>{book.illustrator}</dd>
             </div>
           ) : null}
           {book.copyrightHolder ? (
             <div>
-              <dt className="text-neutral-400">Hak cipta</dt>
+              <dt className="text-ink-mute">Hak cipta</dt>
               <dd>{book.copyrightHolder}</dd>
             </div>
           ) : null}
         </dl>
 
-        <div className="mt-3 border-t border-neutral-100 pt-3 text-[11px] text-neutral-500">
+        <div className="mt-3 border-t border-line pt-3 text-[11px] text-ink-mute">
           {entry.source === "free" ? (
             <p>
               Buku gratis — klik Download untuk mengklaimnya (tanpa pembayaran),
@@ -226,13 +226,13 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
                   key={purchase.orderId}
                   className="mt-1 flex flex-wrap items-center gap-2"
                 >
-                  <span className="font-medium text-neutral-700">
+                  <span className="font-medium text-ink">
                     {purchase.orderNumber}
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                       STATUS_STYLE[purchase.status] ??
-                      "bg-neutral-100 text-neutral-600"
+                      "bg-maroon-50 text-ink-soft"
                     }`}
                   >
                     {STATUS_LABEL[purchase.status] ?? purchase.status}
@@ -261,11 +261,11 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
           {entry.canDownload ? (
             <a
               href={`/api/download/${book.id}`}
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-300 px-4 text-xs font-medium text-neutral-700"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 text-xs font-medium text-ink"
             >
               <Download size={14} className="shrink-0" /> Unduh
               {book.fileSize ? (
-                <span className="truncate text-neutral-400">
+                <span className="truncate text-ink-mute">
                   {formatBytes(book.fileSize)}
                 </span>
               ) : null}
@@ -296,11 +296,11 @@ export function LibraryCard({ entry }: { entry: LibraryEntry }) {
           ) : null}
 
           {entry.canAccess && !entry.hasFile ? (
-            <p className="text-xs text-neutral-500">File e-book belum tersedia.</p>
+            <p className="text-xs text-ink-mute">File e-book belum tersedia.</p>
           ) : null}
 
           {entry.canAccess && entry.hasFile && !entry.canDownload ? (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-ink-mute">
               Buku ini belum bisa diunduh.
             </p>
           ) : null}

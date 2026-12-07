@@ -17,7 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PAID: "bg-green-100 text-green-700",
   SHIPPED: "bg-blue-100 text-blue-700",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
+  COMPLETED: "bg-neutral-200 text-ink",
   CANCELLED: "bg-red-100 text-red-700",
 };
 
@@ -94,8 +94,8 @@ async function AdminOrdersPageContent({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">Order</h1>
-        <p className="text-sm text-neutral-500">
+        <h1 className="font-heading text-2xl font-bold text-ink">Order</h1>
+        <p className="text-sm text-ink-mute">
           {total} order. Ubah status manual di halaman detail.
         </p>
       </header>
@@ -104,7 +104,7 @@ async function AdminOrdersPageContent({
         <select
           name="status"
           defaultValue={status ?? ""}
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+          className="rounded-control border border-line bg-white px-3 py-2 text-sm"
         >
           <option value="">Semua status</option>
           {STATUSES.map((s) => (
@@ -118,7 +118,7 @@ async function AdminOrdersPageContent({
           name="q"
           defaultValue={q ?? ""}
           placeholder="Cari nama atau email pembeli"
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+          className="rounded-control border border-line px-3 py-2 text-sm"
         />
         <button
           type="submit"
@@ -128,9 +128,9 @@ async function AdminOrdersPageContent({
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+          <thead className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-mute">
             <tr>
               <th className="px-4 py-3 font-medium">Order</th>
               <th className="px-4 py-3 font-medium">Pembeli</th>
@@ -146,7 +146,7 @@ async function AdminOrdersPageContent({
               <tr>
                 <td
                   colSpan={7}
-                  className="px-4 py-8 text-center text-neutral-500"
+                  className="px-4 py-8 text-center text-ink-mute"
                 >
                   Belum ada order.
                 </td>
@@ -155,7 +155,7 @@ async function AdminOrdersPageContent({
               orders.map((order) => (
                 <tr
                   key={order.id}
-                  className="border-b border-neutral-100 last:border-0"
+                  className="border-b border-line last:border-0"
                 >
                   <td className="px-4 py-3">
                     <Link
@@ -166,29 +166,29 @@ async function AdminOrdersPageContent({
                     </Link>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="text-neutral-800">{order.user.name}</p>
-                    <p className="text-xs text-neutral-500">{order.user.email}</p>
+                    <p className="text-ink">{order.user.name}</p>
+                    <p className="text-xs text-ink-mute">{order.user.email}</p>
                   </td>
-                  <td className="px-4 py-3 text-neutral-600">
+                  <td className="px-4 py-3 text-ink-soft">
                     {dateFmt.format(order.createdAt)}
                   </td>
-                  <td className="px-4 py-3 text-neutral-600">
+                  <td className="px-4 py-3 text-ink-soft">
                     {order._count.items}
                   </td>
-                  <td className="px-4 py-3 font-medium text-neutral-800">
+                  <td className="px-4 py-3 font-medium text-ink">
                     {rupiah(order.total)}
                   </td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                         STATUS_STYLE[order.status] ??
-                        "bg-neutral-100 text-neutral-600"
+                        "bg-maroon-50 text-ink-soft"
                       }`}
                     >
                       {order.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-neutral-600">
+                  <td className="px-4 py-3 text-ink-soft">
                     {order.paymentMethod ?? order.paymentProvider ?? "—"}
                   </td>
                 </tr>

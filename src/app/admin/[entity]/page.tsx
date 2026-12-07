@@ -249,12 +249,12 @@ async function AdminEntityPageContent({
       <div className="space-y-6">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800"
+          className="inline-flex items-center gap-1 text-sm text-ink-mute hover:text-ink"
         >
           <ArrowLeft size={16} /> Kembali ke daftar {def.label.toLowerCase()}
         </Link>
         <header>
-          <h1 className="font-heading text-2xl font-bold text-black">
+          <h1 className="font-heading text-2xl font-bold text-ink">
             {editing ? `Ubah ${def.singular}` : `Tambah ${def.singular}`}
           </h1>
         </header>
@@ -289,8 +289,8 @@ async function AdminEntityPageContent({
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-black">{def.label}</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="font-heading text-2xl font-bold text-ink">{def.label}</h1>
+          <p className="text-sm text-ink-mute">
             Kelola data {def.label.toLowerCase()} — perubahan langsung tampil di situs.
           </p>
         </div>
@@ -309,8 +309,8 @@ async function AdminEntityPageContent({
           role="status"
           className={
             flash.tone === "ok"
-              ? "rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-              : "rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              ? "rounded-control border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              : "rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           }
         >
           {flash.text}
@@ -368,7 +368,7 @@ async function AdminEntityPageContent({
           defaultValue={q ?? ""}
           placeholder={`Cari ${def.label.toLowerCase()}…`}
           aria-label={`Cari ${def.label.toLowerCase()}`}
-          className="min-h-10 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm sm:w-64"
+          className="min-h-10 w-full rounded-control border border-line px-3 py-2 text-sm sm:w-64"
         />
         <button
           type="submit"
@@ -383,7 +383,7 @@ async function AdminEntityPageContent({
                 ? `/admin/${def.key}?platform=${platform}`
                 : `/admin/${def.key}`
             }
-            className="text-sm text-neutral-500 underline"
+            className="text-sm text-ink-mute underline"
           >
             Reset
           </a>

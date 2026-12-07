@@ -102,35 +102,35 @@ export default function SignPetitionForm({
       <form onSubmit={submit} className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-neutral-600">
+            <span className="mb-1 block text-xs font-medium text-ink-soft">
               Nama
             </span>
             <input
               type="text"
               value={user.name}
               readOnly
-              className="w-full cursor-not-allowed rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-2.5 text-sm text-neutral-600"
+              className="w-full cursor-not-allowed rounded-control border border-line bg-maroon-50 px-4 py-2.5 text-sm text-ink-soft"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-neutral-600">
+            <span className="mb-1 block text-xs font-medium text-ink-soft">
               Email
             </span>
             <input
               type="email"
               value={user.email}
               readOnly
-              className="w-full cursor-not-allowed rounded-lg border border-neutral-200 bg-neutral-100 px-4 py-2.5 text-sm text-neutral-600"
+              className="w-full cursor-not-allowed rounded-control border border-line bg-maroon-50 px-4 py-2.5 text-sm text-ink-soft"
             />
           </label>
         </div>
-        <p className="-mt-2 text-xs text-neutral-500">
+        <p className="-mt-2 text-xs text-ink-mute">
           Diambil dari akun Anda. Nama akan tampil di daftar “Alasan
           menandatangani”; email tidak pernah ditampilkan publik.
         </p>
 
         <div>
-          <span className="mb-1 block text-xs font-medium text-neutral-600">
+          <span className="mb-1 block text-xs font-medium text-ink-soft">
             Tanda tangan <span className="text-red-600">*</span>
           </span>
           <SignatureCanvas
@@ -140,7 +140,7 @@ export default function SignPetitionForm({
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-neutral-600">
+          <span className="mb-1 block text-xs font-medium text-ink-soft">
             Alasan menandatangani
           </span>
           {/* `maxLength` TIDAK dipakai: atribut itu menghitung unit UTF-16
@@ -152,30 +152,30 @@ export default function SignPetitionForm({
             rows={3}
             placeholder="Opsional. Emoji boleh 🙂"
             aria-describedby="komentar-hitung"
-            className={`w-full rounded-lg border px-4 py-2.5 text-sm outline-none ${
+            className={`w-full rounded-control border px-4 py-2.5 text-sm outline-none ${
               tooLong
                 ? "border-red-400 focus:border-red-500"
-                : "border-neutral-300 focus:border-maroon"
+                : "border-line focus:border-maroon"
             }`}
           />
           <span
             id="komentar-hitung"
             className={`mt-1 block text-xs ${
-              tooLong ? "text-red-600" : "text-neutral-500"
+              tooLong ? "text-red-600" : "text-ink-mute"
             }`}
           >
             {used}/{commentMax} karakter{tooLong ? " — terlalu panjang" : ""}
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-neutral-300 bg-white p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-card border border-line bg-white p-4">
           <input
             type="checkbox"
             checked={affirm}
             onChange={(e) => setAffirm(e.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 accent-maroon-dark"
           />
-          <span className="text-sm leading-relaxed text-neutral-700">
+          <span className="text-sm leading-relaxed text-ink">
             Saya mengisi data dengan sebenar-benarnya, dan saya memahami bahwa
             tanda tangan ini <strong>tidak bisa diubah atau dibatalkan</strong>.
           </span>
@@ -183,7 +183,7 @@ export default function SignPetitionForm({
 
         {error ? (
           <p
-            className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
+            className="rounded-control bg-red-50 px-4 py-3 text-sm text-red-700"
             role="alert"
           >
             {error}
@@ -206,7 +206,7 @@ export default function SignPetitionForm({
             </span>
           </button>
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-mute">
             {!signature
               ? "Gores tanda tangan dulu."
               : !affirm

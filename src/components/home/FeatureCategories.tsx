@@ -3,6 +3,9 @@ import { cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/site-settings";
 import CatalogIcon from "@/components/icons/CatalogIcon";
+import Reveal from "@/components/ui/Reveal";
+import { ButtonLink } from "@/components/ui/Button";
+import { SectionHeading } from "@/components/ui/Section";
 
 /**
  * Kartu "Petisi" di grid kategori beranda.
@@ -45,91 +48,83 @@ export default async function FeatureCategories() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-16 md:px-10">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-maroon">
-            {settings["home.categories.eyebrow"]}
-          </p>
-          <h2 className="font-heading mt-1 text-2xl font-bold text-black md:text-3xl">
-            {settings["home.categories.title"]}
-          </h2>
-        </div>
-        <Link
-          href="/books"
-          className="rounded-full bg-maroon-dark px-5 py-2 text-sm font-medium text-white"
-        >
-          {settings["home.categories.button"]}
-        </Link>
-      </div>
+    <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <SectionHeading
+        eyebrow={settings["home.categories.eyebrow"]}
+        title={settings["home.categories.title"]}
+        action={
+          <ButtonLink href="/books" variant="secondary" size="md">
+            {settings["home.categories.button"]}
+          </ButtonLink>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-7">
-        {cards.map((card) => {
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-7">
+        {cards.map((card, index) => {
+          const delay = Math.min(index * 40, 280);
+
           if (card.kind === "petition") {
             return (
-              <Link
-                key="petisi"
-                href={PETITION_CARD.href}
-                className="flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-50 py-8 transition hover:bg-neutral-100"
-              >
-                <CatalogIcon
-                  name={PETITION_CARD.icon}
-                  size={28}
-                  className="text-maroon-dark"
-                  strokeWidth={1.5}
-                />
-                <span className="text-sm font-medium text-black">
-                  {PETITION_CARD.label}
-                </span>
-              </Link>
+              <li key="petisi">
+                <Reveal delay={delay} className="h-full">
+                  <Link
+                    href={PETITION_CARD.href}
+                    className="card-lift group flex h-full min-h-32 flex-col items-center justify-center gap-3 rounded-card border border-line bg-white px-3 py-6 shadow-card"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-maroon-100 text-maroon transition-colors duration-200 group-hover:bg-maroon group-hover:text-white">
+                      <CatalogIcon name={PETITION_CARD.icon} size={22} strokeWidth={1.75} />
+                    </span>
+                    <span className="text-center text-sm font-semibold text-ink">{PETITION_CARD.label}</span>
+                  </Link>
+                </Reveal>
+              </li>
             );
           }
 
           const category = card.category;
           if (category.highlight) {
             return (
-              <Link
-                key={category.id}
-                href={`/books/category/${category.slug}`}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl bg-maroon-dark py-6 text-center transition hover:opacity-90 sm:py-8"
-              >
-                <span className="text-[11px] font-black leading-tight text-yellow-400 sm:text-lg">
-                  #VIRAL
-                  <br />
-                  FOR
-                  <br />
-                  JUSTICE
-                </span>
-                <span className="text-xs font-medium text-white sm:text-sm">
-                  {category.name}
-                </span>
-              </Link>
+              <li key={category.id}>
+                <Reveal delay={delay} className="h-full">
+                  <Link
+                    href={`/books/category/${category.slug}`}
+                    className="card-lift flex h-full min-h-32 flex-col items-center justify-center gap-2 rounded-card bg-maroon-dark px-3 py-6 text-center shadow-card"
+                  >
+                    <span className="text-xs font-black leading-tight text-yellow-400 sm:text-base">
+                      #VIRAL
+                      <br />
+                      FOR
+                      <br />
+                      JUSTICE
+                    </span>
+                    <span className="text-sm font-semibold text-white">{category.name}</span>
+                  </Link>
+                </Reveal>
+              </li>
             );
           }
 
           return (
-            <Link
-              key={category.id}
-              href={`/books/category/${category.slug}`}
-              className="flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-50 py-8 transition hover:bg-neutral-100"
-            >
-              {category.icon ? (
-                <CatalogIcon
-                  name={category.icon}
-                  size={28}
-                  className="text-maroon-dark"
-                  strokeWidth={1.5}
-                />
-              ) : (
-                <span className="h-7 w-7 rounded-full bg-neutral-200" />
-              )}
-              <span className="text-sm font-medium text-black">
-                {category.name}
-              </span>
-            </Link>
+            <li key={category.id}>
+              <Reveal delay={delay} className="h-full">
+                <Link
+                  href={`/books/category/${category.slug}`}
+                  className="card-lift group flex h-full min-h-32 flex-col items-center justify-center gap-3 rounded-card border border-line bg-white px-3 py-6 shadow-card"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-maroon-100 text-maroon transition-colors duration-200 group-hover:bg-maroon group-hover:text-white">
+                    {category.icon ? (
+                      <CatalogIcon name={category.icon} size={22} strokeWidth={1.75} />
+                    ) : (
+                      <span aria-hidden className="h-5 w-5 rounded-full bg-maroon/30" />
+                    )}
+                  </span>
+                  <span className="text-center text-sm font-semibold text-ink">{category.name}</span>
+                </Link>
+              </Reveal>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

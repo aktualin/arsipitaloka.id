@@ -120,7 +120,7 @@ export default function LoginForm() {
       </div>
 
       {error ? (
-        <p className="mt-[12px] text-center text-[14px] text-[#c0392b]">
+        <p className="mt-[12px] text-center text-[14px] text-red-700">
           {error}
         </p>
       ) : null}

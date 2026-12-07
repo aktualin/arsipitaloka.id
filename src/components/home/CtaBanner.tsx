@@ -1,36 +1,76 @@
 import Image from "next/image";
-import Link from "next/link";
+import { cacheTag } from "next/cache";
+import { ArrowRight } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import Reveal from "@/components/ui/Reveal";
+import { getSettings } from "@/lib/site-settings";
+import { publicUrl } from "@/lib/storage/public-url";
 
-export default function CtaBanner() {
+/**
+ * Banner ajakan membaca biografi — HTML sungguhan (bukan render PDF).
+ *
+ * Panel maroon-dark berisi teks di kiri dan foto di kanan yang menyatu lewat
+ * gradien. Teks/tombol/foto dikelola dari `/admin/profile` → "Halaman Utama".
+ */
+function ctaImage(setting: string): string | null {
+  if (setting.trim()) return setting.trim();
+  try {
+    return publicUrl("site/cta-portrait.jpg");
+  } catch {
+    return null;
+  }
+}
+
+export default async function CtaBanner() {
+  "use cache";
+  cacheTag("content");
+  const settings = await getSettings();
+  const image = ctaImage(settings["home.cta.image"] ?? "");
+
   return (
-    <section className="relative w-full">
-      <Image
-        src="https://assets.negara.co.id/uploads/2026/09/23/a2edd6e9-2a26-423c-bdc2-849784378505.jpg"
-        alt="Rieke Diah Pitaloka"
-        width={1200}
-        height={800}
-        sizes="100vw"
-        className="h-auto w-full"
-      />
-      {/* Overlay zona klik Biografi (desktop only). Tombol mobile ada di bawah gambar agar mudah tap. */}
-      <div className="absolute inset-0 sm:block hidden">
-        <Link
-          href="/about"
-          aria-label="Biografi"
-          className="block absolute"
-          style={{ left: "44%", top: "63%", width: "12%", height: "14%" }}
-        />
-      </div>
+    <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <Reveal>
+        <div className="relative isolate grid overflow-hidden rounded-panel bg-maroon-dark text-white shadow-pop md:grid-cols-2">
+          <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 md:py-16 lg:px-14">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
+              {settings["home.cta.eyebrow"]}
+            </p>
+            <h2 className="font-heading mt-3 text-balance text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+              {settings["home.cta.title"]}
+            </h2>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">
+              {settings["home.cta.body"]}
+            </p>
+            <div className="mt-8">
+              <ButtonLink
+                href="/about"
+                size="lg"
+                className="bg-white !text-maroon-dark hover:!bg-maroon-100"
+              >
+                {settings["home.cta.button"]}
+                <ArrowRight size={18} aria-hidden />
+              </ButtonLink>
+            </div>
+          </div>
 
-      {/* Tombol Biografi — hanya tampil di mobile sebagai elemen HTML agar mudah ditap. */}
-      <div className="sm:hidden relative -mt-[6rem] mb-[-3rem] flex justify-center z-10">
-        <Link
-          href="/about"
-          className="rounded-full bg-maroon-dark px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-maroon transition-colors"
-        >
-          Biografi
-        </Link>
-      </div>
+          {image ? (
+            <div className="relative min-h-72 md:min-h-full">
+              <Image
+                src={image}
+                alt="Rieke Diah Pitaloka"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover object-[60%_25%]"
+              />
+              {/* Gradien menyatukan foto dengan panel teks. */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-t from-maroon-dark via-maroon-dark/20 to-transparent md:bg-gradient-to-r md:from-maroon-dark md:via-maroon-dark/10"
+              />
+            </div>
+          ) : null}
+        </div>
+      </Reveal>
     </section>
   );
 }

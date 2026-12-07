@@ -28,7 +28,7 @@ export default function OrderStatusControl({
             if (res.ok) router.refresh();
           });
         }}
-        className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm"
+        className="rounded-control border border-line bg-white px-3 py-1.5 text-sm"
       >
         <option value="PENDING">PENDING</option>
         <option value="PAID">PAID</option>
@@ -36,8 +36,8 @@ export default function OrderStatusControl({
         <option value="COMPLETED">COMPLETED</option>
         <option value="CANCELLED">CANCELLED</option>
       </select>
-      {pending ? <span className="text-xs text-neutral-500">Menyimpan…</span> : null}
-      {message ? <span className="text-xs text-neutral-600">{message}</span> : null}
+      {pending ? <span className="text-xs text-ink-mute">Menyimpan…</span> : null}
+      {message ? <span className="text-xs text-ink-soft">{message}</span> : null}
     </div>
   );
 }

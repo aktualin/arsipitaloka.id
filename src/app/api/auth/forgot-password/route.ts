@@ -4,6 +4,7 @@ import { getSmtpConfig, isSmtpUsable, sendHtmlEmail } from "@/lib/smtp";
 import { createPasswordResetToken, getOtpPolicy } from "@/lib/otp";
 import { resetOtpMail } from "@/lib/mail/templates";
 import { getNewsletterSettings } from "@/lib/newsletter";
+import { limitRequest, rateLimit } from "@/lib/rate-limit";
 
 /**
  * POST /api/auth/forgot-password
@@ -14,6 +15,9 @@ import { getNewsletterSettings } from "@/lib/newsletter";
  * halaman ini tidak bisa dipakai untuk menebak email mana yang punya akun.
  */
 export async function POST(request: Request) {
+  const blocked = await limitRequest(request, "forgot-password", 5, 900);
+  if (blocked) return blocked;
+
   let body: { email?: string };
 
   try {
@@ -25,9 +29,21 @@ export async function POST(request: Request) {
   const email = normalizeEmail(body.email);
   const policy = await getOtpPolicy();
 
-  const user = email
-    ? await prisma.user.findUnique({ where: { email } })
-    : null;
+  // Batas per email (lintas IP): satu korban tidak bisa dibanjiri OTP.
+  // Saat habis, balas generik seolah sukses — tidak membocorkan apa pun.
+  const emailBudget = email
+    ? await rateLimit({
+        scope: "forgot-password-email",
+        identity: email,
+        limit: 3,
+        windowSec: 900,
+      })
+    : { ok: true };
+
+  const user =
+    email && emailBudget.ok
+      ? await prisma.user.findUnique({ where: { email } })
+      : null;
 
   // Pesan yang sama untuk semua kasus (email tidak ada / akun nonaktif /
   // SMTP mati) supaya tidak membocorkan informasi akun.

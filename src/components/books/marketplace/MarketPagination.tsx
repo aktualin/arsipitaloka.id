@@ -39,19 +39,19 @@ export default function MarketPagination({
     `inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-sm transition ${
       active
         ? "border-maroon-dark bg-maroon-dark text-white"
-        : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+        : "border-line bg-white text-ink hover:bg-surface"
     }`;
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-neutral-500">
-        Menampilkan <span className="font-medium text-neutral-800">{from}</span>–
-        <span className="font-medium text-neutral-800">{to}</span> dari{" "}
-        <span className="font-medium text-neutral-800">{total}</span> {label}.
+      <p className="text-sm text-ink-mute">
+        Menampilkan <span className="font-medium text-ink">{from}</span>–
+        <span className="font-medium text-ink">{to}</span> dari{" "}
+        <span className="font-medium text-ink">{total}</span> {label}.
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm text-neutral-500">
+        <label className="flex items-center gap-2 text-sm text-ink-mute">
           Baris:
           <select
             value={perPage}
@@ -63,7 +63,7 @@ export default function MarketPagination({
                 }),
               )
             }
-            className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800"
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink"
           >
             {MARKET_PER_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -88,7 +88,7 @@ export default function MarketPagination({
 
           {pageWindow(page, pages).map((item, index) =>
             item === "gap" ? (
-              <span key={`gap-${index}`} className="px-1 text-neutral-400">
+              <span key={`gap-${index}`} className="px-1 text-ink-mute">
                 …
               </span>
             ) : (

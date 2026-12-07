@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import { sanitizeRichText, RICH_TEXT_CLASS } from "@/lib/sanitize-html";
 import ShareButtons from "@/components/books/ShareButtons";
 import RelatedSocialMedia from "@/components/relations/RelatedSocialMedia";
@@ -33,38 +34,38 @@ export default async function ArticleDetailView({ article }: { article: Article 
   const articlePath = `/articles/${article.slug}`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <article className="min-w-0">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs text-neutral-500 sm:text-sm">
-            <Link href="/news-and-views" className="hover:underline">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-ink-mute">
+            <Link href="/news-and-views" className="rounded hover:text-maroon hover:underline">
               News &amp; Views
             </Link>
-            {" · "}
-            <Link href={`/books/${tabSlug}`} className="hover:underline">
+            <ChevronRight size={14} aria-hidden />
+            <Link href={`/books/${tabSlug}`} className="rounded hover:text-maroon hover:underline">
               {siteTabLabel(tabSlug)}
             </Link>
-          </div>
+          </nav>
 
           {/* Badge kanal */}
-          <span className="mt-4 inline-block rounded-full bg-maroon/10 px-3 py-1 text-xs font-medium text-maroon">
-            {siteTabLabel(tabSlug)}
-          </span>
+          <div className="mt-5">
+            <Badge tone="maroon">{siteTabLabel(tabSlug)}</Badge>
+          </div>
 
-          <h1 className="font-heading mt-3 text-3xl font-bold leading-tight text-black md:text-4xl">
+          <h1 className="font-heading mt-3 text-balance text-3xl font-bold leading-tight text-ink md:text-5xl">
             {article.title}
           </h1>
 
           {article.publishedAt ? (
-            <p className="mt-3 flex items-center gap-2 text-sm text-neutral-500">
+            <p className="mt-3 flex items-center gap-2 text-sm text-ink-mute">
               <CalendarDays size={16} className="text-maroon" />
               {DATE_FMT.format(article.publishedAt)}
             </p>
           ) : null}
 
           {article.coverUrl ? (
-            <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-neutral-100 shadow-sm">
+            <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-panel bg-maroon-50 shadow-card">
               <Image
                 src={article.coverUrl}
                 alt={article.title}
@@ -77,19 +78,19 @@ export default async function ArticleDetailView({ article }: { article: Article 
           ) : null}
 
           {article.excerpt ? (
-            <p className="mt-6 border-l-4 border-maroon/30 pl-4 text-lg leading-relaxed text-neutral-600">
+            <p className="mt-6 border-l-4 border-maroon/30 pl-4 text-lg leading-relaxed text-ink-soft">
               {article.excerpt}
             </p>
           ) : null}
 
           {article.body ? (
             <div
-              className={`mt-6 text-base leading-relaxed text-neutral-800 ${RICH_TEXT_CLASS}`}
+              className={`mt-8 max-w-[68ch] text-base leading-8 text-ink sm:text-lg sm:leading-8 ${RICH_TEXT_CLASS}`}
               dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.body) }}
             />
           ) : null}
 
-          <div className="mt-8 border-t border-neutral-200 pt-6">
+          <div className="mt-8 border-t border-line pt-6">
             <ShareButtons url={articlePath} title={article.title} />
           </div>
 

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { siteUrl } from "@/lib/site-url";
 
 /**
@@ -302,7 +302,8 @@ export function verifyMidtransSignature(
 
   // bandingkan panjang sama dulu agar timingSafeEqual tidak melempar
   if (expected.length !== given.length) return false;
-  return expected === given;
+  // Waktu-konstan: `===` bocor lewat selisih waktu pembandingan.
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(given));
 }
 
 /** Petakan status transaksi Midtrans ke status order internal. */

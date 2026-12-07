@@ -26,10 +26,10 @@ async function AdminAccountPageContent() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-black">Akun Saya</h1>
-        <p className="text-sm text-neutral-500">
+        <h1 className="font-heading text-2xl font-bold text-ink">Akun Saya</h1>
+        <p className="text-sm text-ink-mute">
           Kelola nama, foto, dan password akun admin{" "}
-          <span className="font-medium text-neutral-700">{admin.email}</span>.
+          <span className="font-medium text-ink">{admin.email}</span>.
         </p>
       </header>
 

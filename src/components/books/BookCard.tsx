@@ -4,6 +4,9 @@ import { Star } from "lucide-react";
 import OwnedBookActions from "@/components/books/OwnedBookActions";
 import { formatIdr } from "@/components/books/marketplace/market-utils";
 import { BOOK_TAB_SLUG } from "@/lib/site-tabs";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { buttonClass } from "@/components/ui/Button";
 
 export type BookCardData = {
   id: string;
@@ -33,71 +36,60 @@ export default function BookCard({ book }: { book: BookCardData }) {
   const href = `/books/${book.tabSlug || BOOK_TAB_SLUG}/${book.slug}`;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-100 bg-white">
-      <div className="relative flex h-44 items-end bg-[#3d2b2e] p-3">
+    <Card as="article" interactive className="group">
+      <Link
+        href={href}
+        aria-label={book.title}
+        className="relative block aspect-[16/11] overflow-hidden bg-bookcover"
+      >
         {book.coverUrl ? (
           <Image
             src={book.coverUrl}
-            alt={book.title}
+            alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : null}
-        <div className="relative z-10 flex flex-wrap gap-2">
-          {book.isFree ? (
-            <span className="rounded-full bg-green-500/80 px-2.5 py-1 text-[11px] font-medium text-white">
-              GRATIS
-            </span>
-          ) : null}
-          {book.isNew ? (
-            <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
-              NEW
-            </span>
-          ) : null}
-          <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
-            {book.language}
+        {book.isFree || book.isNew ? (
+          <span className="absolute left-3 top-3 flex gap-1.5">
+            {book.isFree ? <Badge tone="success">Gratis</Badge> : null}
+            {book.isNew ? <Badge tone="dark">Baru</Badge> : null}
           </span>
-          <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
-            {book.pages} Halaman
-          </span>
-          <span className="rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
-            {book.readCount} Di Baca
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-black">
-            <Link href={href} className="hover:underline">
+        ) : null}
+      </Link>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="line-clamp-2 font-semibold leading-snug text-ink">
+            <Link href={href} className="hover:text-maroon">
               {book.title}
             </Link>
           </h3>
-          <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-black">
-            {String(book.rating)}{" "}
-            <Star size={14} className="fill-yellow-400 text-yellow-400" />
+          <span
+            className="flex shrink-0 items-center gap-1 text-sm font-medium text-ink"
+            aria-label={`Rating ${String(book.rating)}`}
+          >
+            {String(book.rating)}
+            <Star size={14} aria-hidden className="fill-yellow-400 text-yellow-400" />
           </span>
         </div>
-        <p className="mt-1 text-xs text-neutral-500">by {book.author}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[10px] font-semibold text-white">
-            SU
-          </span>
-        </div>
+        <p className="mt-1 truncate text-sm text-ink-soft">{book.author}</p>
+        <p className="mt-2 text-xs text-ink-mute">
+          {book.language} · {book.pages} halaman · {book.readCount} dibaca
+        </p>
+
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span className="text-sm font-semibold text-black">
+          <span className="text-base font-semibold text-ink">
             {book.isFree ? "Gratis" : formatIdr(book.priceUsd)}
           </span>
-          <Link
-            href={href}
-            className="flex h-9 items-center rounded-full bg-maroon-dark px-4 py-1.5 text-xs font-medium text-white"
-          >
+          <Link href={href} className={buttonClass("secondary", "sm")}>
             Lihat Detail
           </Link>
         </div>
-        {/* Baris aksi: tinggi tombol seragam (h-9), lebar penuh, dan
-            menempel di dasar kartu supaya sejajar antar-kartu. Buku yang
-            sudah dimiliki user tidak lagi menampilkan tombol Beli. */}
+
+        {/* Baris aksi: tinggi tombol seragam (h-9), lebar penuh, menempel di
+            dasar kartu. Buku yang sudah dimiliki tidak menampilkan tombol Beli. */}
         <div className="mt-2 flex items-stretch gap-2">
           <OwnedBookActions
             bookId={book.id}
@@ -107,6 +99,6 @@ export default function BookCard({ book }: { book: BookCardData }) {
           />
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

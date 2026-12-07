@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
 
         <ForgotPasswordForm />
 
-        <p className="mt-[20px] text-center text-[15px] font-medium text-[#202124]">
+        <p className="mt-[20px] text-center text-[15px] font-medium text-maroon">
           <Link href="/login">&larr; Back to login</Link>
         </p>
       </AuthShell>

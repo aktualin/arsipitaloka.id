@@ -1,6 +1,5 @@
 import Footer from "@/components/home/Footer";
 import SiteHeader from "@/components/layout/SiteHeader";
-import SiteNav from "@/components/layout/SiteNav";
 import { buildMetadata } from "@/lib/seo";
 
 /**
@@ -20,10 +19,8 @@ export const metadata = buildMetadata({
 /**
  * Layout area katalog `/books/**`.
  *
- * Navbar situs dibuat sebagai HTML (`SiteNav` untuk desktop, `SiteHeader`
- * untuk mobile) — bukan bagian dari gambar hero, supaya logo Pitaloka tetap
- * tajam dan tautannya bisa difokus. Karena itu gambar hero katalog
- * (`books-hero-body.jpg`) sudah dipotong tanpa band navbar.
+ * Satu navbar saja: `SiteHeader` (responsif, desktop + HP). Tidak ada lagi
+ * navbar kedua (`SiteNav`) maupun navbar yang tertanam di gambar.
  *
  * Layout ini juga menyediakan `Footer` yang konsisten untuk SEMUA route
  * `/books`.
@@ -32,7 +29,6 @@ export default function BukuLayout({ children }: LayoutProps<"/books">) {
   return (
     <>
       <SiteHeader />
-      <SiteNav />
       {children}
       <Footer />
     </>

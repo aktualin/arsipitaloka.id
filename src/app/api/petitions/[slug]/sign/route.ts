@@ -11,6 +11,7 @@ import {
   validateSignatureImage,
 } from "@/lib/petition-signature";
 import { isStorageConfigured, putSignaturePng } from "@/lib/storage/supabase-s3";
+import { rateLimit } from "@/lib/rate-limit";
 
 /**
  * POST /api/petitions/<slug>/sign — tanda tangani petisi.
@@ -46,6 +47,19 @@ export async function POST(
     return Response.json(
       { error: "Masuk dulu untuk menandatangani petisi." },
       { status: 401 },
+    );
+  }
+
+  const budget = await rateLimit({
+    scope: "petition-sign",
+    identity: userId,
+    limit: 30,
+    windowSec: 3600,
+  });
+  if (!budget.ok) {
+    return Response.json(
+      { error: "Terlalu banyak permintaan. Coba lagi sebentar lagi." },
+      { status: 429, headers: { "Retry-After": String(budget.retryAfter) } },
     );
   }
 

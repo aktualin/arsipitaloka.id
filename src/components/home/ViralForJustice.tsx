@@ -12,15 +12,15 @@ import { isDataUrl } from "@/lib/file-to-data-url";
 const SLOTS = [
   {
     className:
-      "absolute left-0 top-4 h-[300px] w-[70%] -rotate-3 overflow-hidden rounded-2xl opacity-60 shadow-lg",
+      "absolute left-0 top-4 h-[300px] w-[70%] -rotate-3 overflow-hidden rounded-card opacity-70 shadow-card-hover",
   },
   {
     className:
-      "absolute right-0 top-4 h-[300px] w-[70%] rotate-3 overflow-hidden rounded-2xl opacity-60 shadow-lg",
+      "absolute right-0 top-4 h-[300px] w-[70%] rotate-3 overflow-hidden rounded-card opacity-70 shadow-card-hover",
   },
   {
     className:
-      "absolute inset-x-8 top-0 h-[360px] overflow-hidden rounded-2xl shadow-xl",
+      "absolute inset-x-8 top-0 h-[360px] overflow-hidden rounded-card shadow-pop ring-1 ring-black/5",
   },
 ] as const;
 
@@ -47,40 +47,43 @@ export default async function ViralForJustice() {
   const image = settings["home.viral.image"];
 
   return (
-    <section className="bg-neutral-50 py-16">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 md:grid-cols-2 md:gap-10 md:px-10">
+    <section className="bg-surface py-16 lg:py-20">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 md:grid-cols-2 md:gap-14 lg:px-8">
         <div>
-          <p className="text-xs font-medium text-maroon sm:text-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-maroon">
             {settings["home.viral.eyebrow"]}
           </p>
-          <h2 className="font-heading mt-2 text-xl font-bold text-black md:mt-2 md:text-3xl lg:text-4xl">
+          <h2 className="font-heading mt-2 text-balance text-3xl font-bold leading-tight text-ink lg:text-4xl">
             {settings["home.viral.title"]}
             <br />
             {settings["home.viral.subtitle"]}
           </h2>
           <div
-            className={`mt-4 text-sm leading-relaxed text-neutral-600 sm:mt-5 ${RICH_TEXT_CLASS}`}
+            className={`mt-5 text-base leading-relaxed text-ink-soft ${RICH_TEXT_CLASS}`}
             dangerouslySetInnerHTML={{
               __html: sanitizeRichText(settings["home.viral.body"]),
             }}
           />
-          <div className="mt-6 flex items-center gap-4 text-sm font-medium text-black">
-            {socials.map((social) =>
-              social.href ? (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  {social.label}
-                </a>
-              ) : (
-                <span key={social.label}>{social.label}</span>
-              ),
-            )}
-          </div>
+          <ul className="mt-7 flex flex-wrap items-center gap-2.5">
+            {socials.map((social) => (
+              <li key={social.label}>
+                {social.href ? (
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center rounded-full border border-line bg-white px-5 text-sm font-medium text-ink transition-colors hover:border-maroon/40 hover:bg-maroon-50 hover:text-maroon"
+                  >
+                    {social.label}
+                  </a>
+                ) : (
+                  <span className="inline-flex h-11 items-center rounded-full border border-line bg-white px-5 text-sm font-medium text-ink-mute">
+                    {social.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
 
         </div>
 
@@ -103,7 +106,7 @@ export default async function ViralForJustice() {
                     <a
                       href={tiktokVideoUrl(post.videoId)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2 text-xs font-medium text-white"
                     >
                       <span className="line-clamp-2">{post.title}</span>
@@ -128,9 +131,9 @@ export default async function ViralForJustice() {
             );
           })}
           <div className="absolute -bottom-6 left-1/2 flex -translate-x-1/2 gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-neutral-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-maroon-200" />
             <span className="h-1.5 w-4 rounded-full bg-maroon-dark" />
-            <span className="h-1.5 w-1.5 rounded-full bg-neutral-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-maroon-200" />
           </div>
         </div>
       </div>

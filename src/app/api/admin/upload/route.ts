@@ -4,18 +4,11 @@ import path from "node:path";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { parsePdfMeta } from "@/lib/pdf-meta";
 import { isStorageConfigured, putObject } from "@/lib/storage/supabase-s3";
+import { sniffImage, sniffPdf } from "@/lib/storage/sniff";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const IMAGE_MAX = 5 * 1024 * 1024; // 5 MB
 const PDF_MAX = 500 * 1024 * 1024; // 500 MB
-
-const EXT: Record<string, string> = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/avif": ".avif",
-  "application/pdf": ".pdf",
-};
 
 /**
  * POST /api/admin/upload — unggah sampul (image) atau file e-book (PDF).
@@ -35,7 +28,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const form = await request.formData();
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return Response.json({ error: "Permintaan tidak valid" }, { status: 400 });
+  }
   const file = form.get("file");
   const rawKind = String(form.get("kind") ?? "image");
   // "file" dipakai field e-book (PDF) oleh komponen upload.
@@ -69,9 +67,30 @@ export async function POST(request: Request) {
   const now = new Date();
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, "0");
-  const ext = EXT[file.type] ?? (kind === "pdf" ? ".pdf" : ".bin");
-  const filename = `${randomUUID()}${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+
+  // Jenis berkas ditentukan dari ISI (magic bytes), bukan `file.type` dari
+  // klien — header itu bisa dipalsukan.
+  let ext: string;
+  let contentType: string;
+  if (kind === "pdf") {
+    if (!sniffPdf(buffer)) {
+      return Response.json({ error: "Isi berkas bukan PDF yang valid" }, { status: 415 });
+    }
+    ext = ".pdf";
+    contentType = "application/pdf";
+  } else {
+    const sniffed = sniffImage(buffer);
+    if (!sniffed) {
+      return Response.json(
+        { error: "Isi berkas bukan gambar JPEG, PNG, WEBP, atau AVIF yang valid" },
+        { status: 415 },
+      );
+    }
+    ext = `.${sniffed.ext}`;
+    contentType = sniffed.mime;
+  }
+  const filename = `${randomUUID()}${ext}`;
 
   let url: string;
   if (kind === "pdf") {
@@ -89,7 +108,7 @@ export async function POST(request: Request) {
     const uploaded = await putObject({
       key: `uploads/${year}/${month}/${filename}`,
       body: buffer,
-      contentType: file.type,
+      contentType,
     });
     url = uploaded.url;
   }

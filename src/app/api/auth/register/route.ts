@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { normalizeEmail, isValidEmail } from "@/lib/email";
 import { subscribeToNewsletter } from "@/lib/newsletter";
+import { limitRequest } from "@/lib/rate-limit";
 
 /**
  * Registrasi — NextAuth tidak menyediakan provider "register",
@@ -10,6 +11,9 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
  * signIn("credentials", ...) untuk masuk.
  */
 export async function POST(req: Request) {
+  const blocked = await limitRequest(req, "register", 5, 3600);
+  if (blocked) return blocked;
+
   let body: {
     name?: string;
     email?: string;

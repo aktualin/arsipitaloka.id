@@ -1,4 +1,5 @@
 import { subscribeToNewsletter } from "@/lib/newsletter";
+import { limitRequest } from "@/lib/rate-limit";
 
 /**
  * POST /api/newsletter/subscribe
@@ -7,6 +8,9 @@ import { subscribeToNewsletter } from "@/lib/newsletter";
  * checkbox langganan di halaman register.
  */
 export async function POST(request: Request) {
+  const blocked = await limitRequest(request, "newsletter", 10, 3600);
+  if (blocked) return blocked;
+
   let body: { email?: string; name?: string; source?: string };
 
   try {

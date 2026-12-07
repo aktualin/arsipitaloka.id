@@ -41,7 +41,7 @@ export default async function DocumentationDetailView({
     <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <article className="min-w-0">
-          <div className="flex items-center gap-2 text-xs text-neutral-500 sm:text-sm">
+          <div className="flex items-center gap-2 text-xs text-ink-mute sm:text-sm">
             <Link href="/news-and-views" className="hover:underline">
               News &amp; Views
             </Link>
@@ -53,18 +53,18 @@ export default async function DocumentationDetailView({
             Dokumentasi
           </span>
 
-          <h1 className="font-heading mt-3 text-3xl font-bold leading-tight text-black md:text-4xl">
+          <h1 className="font-heading mt-3 text-3xl font-bold leading-tight text-ink md:text-4xl">
             {doc.title}
           </h1>
 
           {eventLabel ? (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-neutral-500">
+            <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-mute">
               <Calendar size={15} className="text-maroon" /> {eventLabel}
             </p>
           ) : null}
 
           {doc.photoUrl ? (
-            <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#3d2b2e] shadow-sm">
+            <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-card bg-[#3d2b2e] shadow-sm">
               <Image
                 src={doc.photoUrl}
                 alt={doc.title}
@@ -76,14 +76,14 @@ export default async function DocumentationDetailView({
           ) : null}
 
           <div
-            className={`mt-6 text-base leading-relaxed text-neutral-700 ${RICH_TEXT_CLASS}`}
+            className={`mt-6 text-base leading-relaxed text-ink ${RICH_TEXT_CLASS}`}
             dangerouslySetInnerHTML={{ __html: sanitizeRichText(doc.lead) }}
           />
 
           {doc.checklist.length > 0 ? (
             <ul className="mt-6 space-y-2">
               {doc.checklist.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-sm text-neutral-800">
+                <li key={item} className="flex items-start gap-2 text-sm text-ink">
                   <Check size={16} className="mt-0.5 shrink-0 text-maroon" />
                   {item}
                 </li>
@@ -91,7 +91,7 @@ export default async function DocumentationDetailView({
             </ul>
           ) : null}
 
-          <div className="mt-8 border-t border-neutral-200 pt-6">
+          <div className="mt-8 border-t border-line pt-6">
             <ShareButtons url={docPath} title={doc.title} />
           </div>
 

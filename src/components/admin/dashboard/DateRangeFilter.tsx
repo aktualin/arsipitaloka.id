@@ -50,11 +50,11 @@ export default function DateRangeFilter({
     "inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition";
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+    <section className="rounded-card border border-line bg-white p-4 sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h2 className="font-heading text-sm font-bold text-black">Periode Laporan</h2>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <h2 className="font-heading text-sm font-bold text-ink">Periode Laporan</h2>
+          <p className="mt-0.5 text-xs text-ink-mute">
             {rangeLabel(range)} ·{" "}
             {range.granularity === "monthly"
               ? "dikelompokkan per bulan"
@@ -75,7 +75,7 @@ export default function DateRangeFilter({
                 className={`${pillBase} ${
                   active
                     ? "border-maroon-dark bg-maroon-dark text-white"
-                    : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+                    : "border-line bg-white text-ink hover:bg-surface"
                 }`}
               >
                 {preset.label}
@@ -85,40 +85,40 @@ export default function DateRangeFilter({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-4 border-t border-neutral-100 pt-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-end sm:justify-between">
         <form method="get" action={basePath} className="flex flex-wrap items-end gap-3">
           {Object.entries(extraParams).map(([key, value]) =>
             value ? <input key={key} type="hidden" name={key} value={value} /> : null,
           )}
 
-          <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          <label className="flex flex-col gap-1 text-xs text-ink-mute">
             Dari
             <input
               type="date"
               name="from"
               defaultValue={range.fromInput}
               max={range.toInput}
-              className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus:border-maroon"
+              className="min-h-9 rounded-control border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-maroon"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          <label className="flex flex-col gap-1 text-xs text-ink-mute">
             Sampai
             <input
               type="date"
               name="to"
               defaultValue={range.toInput}
               min={range.fromInput}
-              className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus:border-maroon"
+              className="min-h-9 rounded-control border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-maroon"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          <label className="flex flex-col gap-1 text-xs text-ink-mute">
             Pengelompokan
             <select
               name="g"
               defaultValue={range.granularity}
-              className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 focus:border-maroon"
+              className="min-h-9 rounded-control border border-line bg-white px-3 py-1.5 text-sm text-ink focus:border-maroon"
             >
               <option value="daily">Harian</option>
               <option value="monthly">Bulanan</option>
@@ -127,14 +127,14 @@ export default function DateRangeFilter({
 
           <button
             type="submit"
-            className="min-h-9 rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700"
+            className="min-h-9 rounded-full bg-maroon-dark px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700"
           >
             Terapkan
           </button>
         </form>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-500">Kelompokkan:</span>
+          <span className="text-xs text-ink-mute">Kelompokkan:</span>
           {(["daily", "monthly"] as const).map((option) => {
             const active = range.granularity === option;
             return (
@@ -148,8 +148,8 @@ export default function DateRangeFilter({
                 aria-current={active ? "true" : undefined}
                 className={`${pillBase} ${
                   active
-                    ? "border-neutral-900 bg-neutral-900 text-white"
-                    : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+                    ? "border-maroon-dark bg-maroon-dark text-white"
+                    : "border-line bg-white text-ink hover:bg-surface"
                 }`}
               >
                 {option === "daily" ? "Harian" : "Bulanan"}

@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/site-settings";
 import { INFINITE_PAGE_SIZE } from "@/lib/pagination";
 import InfiniteList from "@/components/InfiniteList";
+import PageHero from "@/components/layout/PageHero";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { loadMoreSocialPosts } from "@/components/infinite/load-more-content";
 import SocialEmbedPlayer from "./SocialEmbedPlayer";
 import { SocialPlatformBadge } from "./SocialCard";
@@ -59,26 +61,16 @@ export default async function SocialMediaCatalog({
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
-      <header className="border-b border-neutral-200 pb-5">
-        <p className="text-sm font-medium text-maroon">
-          {settings["social.catalog.eyebrow"]}
-        </p>
-        <h1 className="font-heading mt-1 text-2xl font-bold text-black md:text-3xl">
-          {settings["social.catalog.title"]}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-500">
-          {settings["social.catalog.subtitle"]}
-        </p>
-        <p className="mt-2 text-sm text-neutral-500">
-          {total} konten media sosial.
-        </p>
-      </header>
-
+    <>
+      <PageHero
+        tone="light"
+        eyebrow={settings["social.catalog.eyebrow"]}
+        title={settings["social.catalog.title"]}
+        description={`${settings["social.catalog.subtitle"]} · ${total} konten media sosial.`}
+      />
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {posts.length === 0 ? (
-        <p className="py-20 text-center text-neutral-500">
-          Belum ada postingan media sosial.
-        </p>
+        <EmptyState title="Belum ada postingan media sosial." />
       ) : (
         <div className="mt-6">
           <InfiniteList
@@ -98,7 +90,8 @@ export default async function SocialMediaCatalog({
           </InfiniteList>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -128,7 +121,7 @@ export function EngagementCard({
   bookTabSlug: string | null;
 }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-white">
       <div className="relative mx-auto w-full max-w-[420px] p-4">
         <SocialEmbedPlayer
           platform={post.platform}
@@ -142,21 +135,21 @@ export function EngagementCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 border-t border-neutral-100 px-4 py-4">
+      <div className="flex flex-1 flex-col gap-3 border-t border-line px-4 py-4">
         <div className="min-w-0">
           <SocialPlatformBadge platform={post.platform} />
-          <h3 className="mt-2 text-sm font-semibold leading-snug text-black">
+          <h3 className="mt-2 text-sm font-semibold leading-snug text-ink">
             <Link href={`/social/${post.id}`} className="hover:underline">
               {post.title}
             </Link>
           </h3>
           {post.author ? (
-            <p className="mt-1 text-xs text-neutral-500">oleh {post.author}</p>
+            <p className="mt-1 text-xs text-ink-mute">oleh {post.author}</p>
           ) : null}
         </div>
 
         {post.caption ? (
-          <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600">
+          <p className="line-clamp-3 text-xs leading-relaxed text-ink-soft">
             {post.caption}
           </p>
         ) : null}
@@ -171,7 +164,7 @@ export function EngagementCard({
                   ? `/books/${bookTabSlug}/${post.book.slug}`
                   : `/books/${post.book.slug}`
               }
-              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface"
             >
               <Library size={13} className="shrink-0" />
               <span className="truncate">Lihat buku</span>
@@ -180,7 +173,7 @@ export function EngagementCard({
           {post.documentation ? (
             <Link
               href="/news-and-views"
-              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface"
             >
               <FileText size={13} className="shrink-0" />
               <span className="truncate">Lihat dokumentasi</span>
@@ -189,7 +182,7 @@ export function EngagementCard({
           {post.article ? (
             <Link
               href={`/articles/${post.article.slug}`}
-              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink hover:bg-surface"
             >
               <PanelsTopLeft size={13} className="shrink-0" />
               <span className="truncate">{post.article.title}</span>

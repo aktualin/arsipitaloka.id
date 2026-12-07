@@ -21,6 +21,81 @@ function supabaseImageHost(): string | null {
 
 const supabaseHost = supabaseImageHost();
 
+const isProd = process.env.NODE_ENV === "production";
+
+/**
+ * Content-Security-Policy.
+ *
+ * Kompromi yang disengaja: `script-src` masih memuat `'unsafe-inline'`
+ * karena Next.js App Router menyisipkan skrip inline (payload RSC, bootstrap)
+ * dan halaman dibuat statis/ter-cache (`cacheComponents`), jadi nonce per
+ * permintaan tidak tersedia. Yang tetap DITEGAKKAN: skrip hanya dari origin
+ * sendiri (injeksi `<script src=https://evil>` diblokir), tanpa plugin
+ * (`object-src`), tanpa `<base>` palsu, form hanya ke origin sendiri, dan
+ * situs tidak bisa di-frame (anti-clickjacking). Pertahanan XSS utama tetap
+ * sanitizer rich-text (`src/lib/sanitize-html.ts`) + React auto-escape.
+ * Langkah lanjut: hash/SRI atau nonce lewat proxy → hapus `'unsafe-inline'`.
+ *
+ * Sumber eksternal yang diizinkan hanya yang benar-benar dipakai: embed
+ * YouTube/TikTok (iframe), gambar Supabase Storage, thumbnail YouTube.
+ * Midtrans memakai redirect biasa, jadi tidak perlu ada di sini.
+ */
+function contentSecurityPolicy(): string {
+  const supabase = supabaseHost ? `https://${supabaseHost}` : "";
+  const directives: Record<string, string[]> = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'", "'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"])],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      supabase,
+      "https://i.ytimg.com",
+      "https://img.youtube.com",
+      "https://assets.negara.co.id",
+    ],
+    "font-src": ["'self'", "data:"],
+    "media-src": ["'self'", supabase],
+    "frame-src": [
+      "https://www.youtube.com",
+      "https://www.youtube-nocookie.com",
+      "https://www.tiktok.com",
+    ],
+    "connect-src": [
+      "'self'",
+      supabase,
+      ...(supabaseHost ? [`wss://${supabaseHost}`] : []),
+      ...(isProd ? [] : ["ws://localhost:*", "http://localhost:*"]),
+    ],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+  };
+  const parts = Object.entries(directives).map(
+    ([name, values]) => `${name} ${values.filter(Boolean).join(" ")}`,
+  );
+  if (isProd) parts.push("upgrade-insecure-requests");
+  return parts.join("; ");
+}
+
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy() },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  },
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
+  // HSTS hanya bermakna lewat HTTPS; di dev (http) diabaikan browser.
+  ...(isProd
+    ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
+    : []),
+];
+
 /**
  * URL lama (bahasa Indonesia) → URL baru (bahasa Inggris), 308 permanen.
  *
@@ -84,6 +159,9 @@ const nextConfig: NextConfig = {
         ? [{ protocol: "https" as const, hostname: supabaseHost }]
         : []),
     ],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
   async redirects() {
     return LEGACY_REDIRECTS.map(([source, destination]) => ({

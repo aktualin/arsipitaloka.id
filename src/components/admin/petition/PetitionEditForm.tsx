@@ -36,7 +36,7 @@ export default function PetitionEditForm({
   const [uploading, setUploading] = useState(false);
 
   const input =
-    "w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm outline-none focus:border-maroon";
+    "w-full rounded-control border border-line px-4 py-2.5 text-sm outline-none focus:border-maroon";
 
   return (
     <form action={action} className="space-y-5">
@@ -44,7 +44,7 @@ export default function PetitionEditForm({
       <input type="hidden" name="coverUrl" value={coverUrl} />
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-neutral-700">
+        <span className="mb-1 block text-sm font-medium text-ink">
           Judul <span className="text-red-600">*</span>
         </span>
         <input
@@ -57,14 +57,14 @@ export default function PetitionEditForm({
         />
       </label>
 
-      <p className="rounded-lg bg-neutral-50 px-4 py-2.5 text-xs text-neutral-500">
+      <p className="rounded-control bg-surface px-4 py-2.5 text-xs text-ink-mute">
         Slug (tidak bisa diubah):{" "}
-        <code className="text-neutral-700">/petitions/{petition.slug}</code>
+        <code className="text-ink">/petitions/{petition.slug}</code>
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-neutral-700">
+          <span className="mb-1 block text-sm font-medium text-ink">
             Pengambil keputusan <span className="text-red-600">*</span>
           </span>
           <input
@@ -78,7 +78,7 @@ export default function PetitionEditForm({
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-neutral-700">
+          <span className="mb-1 block text-sm font-medium text-ink">
             Kategori / topik
           </span>
           <select
@@ -95,7 +95,7 @@ export default function PetitionEditForm({
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-neutral-700">
+          <span className="mb-1 block text-sm font-medium text-ink">
             Lokasi
           </span>
           <input
@@ -108,7 +108,7 @@ export default function PetitionEditForm({
         </label>
 
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-neutral-700">
+          <span className="mb-1 block text-sm font-medium text-ink">
             Target tanda tangan
           </span>
           <input
@@ -134,7 +134,7 @@ export default function PetitionEditForm({
       />
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-neutral-700">
+        <span className="mb-1 block text-sm font-medium text-ink">
           Ringkasan
         </span>
         <textarea
@@ -144,7 +144,7 @@ export default function PetitionEditForm({
           maxLength={300}
           className={input}
         />
-        <span className="mt-1 block text-xs text-neutral-500">
+        <span className="mt-1 block text-xs text-ink-mute">
           Kalau dikosongkan, diambil otomatis dari isi petisi.
         </span>
       </label>
@@ -161,7 +161,7 @@ export default function PetitionEditForm({
       />
 
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-neutral-700">
+        <span className="mb-1 block text-sm font-medium text-ink">
           Catatan untuk pembuat petisi
         </span>
         <textarea
@@ -171,7 +171,7 @@ export default function PetitionEditForm({
           maxLength={500}
           className={input}
         />
-        <span className="mt-1 block text-xs text-neutral-500">
+        <span className="mt-1 block text-xs text-ink-mute">
           Tampil di halaman “Petisi Saya” milik pembuatnya. Boleh dikosongkan.
         </span>
       </label>

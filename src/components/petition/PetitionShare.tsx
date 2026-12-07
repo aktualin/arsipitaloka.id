@@ -106,7 +106,7 @@ export default function PetitionShare({
       kunci: "x",
       label: "X (Twitter)",
       href: `https://x.com/intent/post?text=${judul}&url=${url}`,
-      className: "hover:border-black hover:text-black",
+      className: "hover:border-black hover:text-ink",
       icon: (
         <svg
           width={16}
@@ -150,7 +150,7 @@ export default function PetitionShare({
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {compact ? null : (
-        <span className="mr-0.5 text-xs font-medium text-neutral-500">
+        <span className="mr-0.5 text-xs font-medium text-ink-mute">
           Bagikan:
         </span>
       )}
@@ -163,7 +163,7 @@ export default function PetitionShare({
           data-petition-share={item.kunci}
           aria-label={`Bagikan ke ${item.label}`}
           title={`Bagikan ke ${item.label}`}
-          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition active:scale-95 ${item.className}`}
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-soft transition active:scale-95 ${item.className}`}
         >
           {item.icon}
         </a>
@@ -175,7 +175,7 @@ export default function PetitionShare({
         data-petition-share="salin"
         aria-label="Salin tautan petisi"
         title="Salin tautan petisi"
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-neutral-200 px-3 text-xs font-medium text-neutral-600 transition hover:border-maroon hover:text-maroon active:scale-95"
+        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink-soft transition hover:border-maroon hover:text-maroon active:scale-95"
       >
         {copied ? <Check size={15} /> : <Link2 size={15} />}
         <span>{copied ? "Tersalin!" : "Salin link"}</span>

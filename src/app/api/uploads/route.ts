@@ -4,13 +4,18 @@ import {
   isStorageConfigured,
   putObject,
 } from "@/lib/storage/supabase-s3";
+import { rateLimit } from "@/lib/rate-limit";
+import { sniffAudio, sniffImage } from "@/lib/storage/sniff";
 
 /**
  * POST /api/uploads — unggah gambar/audio untuk konten yang dibuat USER.
  *
- * Berbeda dari `/api/admin/upload` (admin-only, tulis ke disk lokal):
- * endpoint ini boleh dipakai user biasa yang sudah login, dan berkasnya
- * disimpan di Supabase Storage.
+ * Berbeda dari `/api/admin/upload` (admin-only, PDF e-book tetap di disk
+ * privat): endpoint ini boleh dipakai user biasa yang sudah login, dan
+ * berkasnya disimpan di Supabase Storage.
+ *
+ * Jenis berkas ditentukan dari ISI-nya (`sniffImage`/`sniffAudio`), bukan
+ * dari `file.type` kiriman klien yang bisa dipalsukan.
  *
  * Autentikasi dicek DI SINI, bukan di `proxy.ts` — matcher proxy hanya
  * mencakup `/api/admin/*`, jadi route ini tidak lewat gerbang itu.
@@ -56,6 +61,19 @@ export async function POST(request: Request) {
     return Response.json(
       { error: "Silakan masuk terlebih dahulu." },
       { status: 401 },
+    );
+  }
+
+  const budget = await rateLimit({
+    scope: "upload",
+    identity: userId,
+    limit: 40,
+    windowSec: 3600,
+  });
+  if (!budget.ok) {
+    return Response.json(
+      { error: "Terlalu banyak permintaan. Coba lagi sebentar lagi." },
+      { status: 429, headers: { "Retry-After": String(budget.retryAfter) } },
     );
   }
 
@@ -122,19 +140,29 @@ export async function POST(request: Request) {
     );
   }
 
-  const key = buildObjectKey({ prefix: "petisi", userId, ext });
+  // Percayai ISI berkas, bukan label dari klien: harus cocok dengan magic
+  // bytes, dan ekstensi/Content-Type yang disimpan berasal dari hasil deteksi.
+  const sniffed = kind === "image" ? sniffImage(buffer) : sniffAudio(buffer);
+  if (!sniffed) {
+    return Response.json(
+      { error: "Isi berkas tidak cocok dengan format yang diizinkan." },
+      { status: 415 },
+    );
+  }
+
+  const key = buildObjectKey({ prefix: "petisi", userId, ext: sniffed.ext });
 
   try {
     const result = await putObject({
       key,
       body: buffer,
-      contentType: file.type,
+      contentType: sniffed.mime,
     });
     return Response.json({
       url: result.url,
       key: result.key,
       size: result.size,
-      format: ext.toUpperCase(),
+      format: sniffed.ext.toUpperCase(),
     });
   } catch (error) {
     console.error("[api/uploads]", error);

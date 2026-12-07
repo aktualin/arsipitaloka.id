@@ -188,11 +188,11 @@ async function SosmedDetail({
         />
       ) : null}
       <PageJsonLd data={[videoJsonLd, detailBreadcrumb]} />
-      <Link href="/social" className="mb-6 inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800">
+      <Link href="/social" className="mb-6 inline-flex items-center gap-1 text-sm text-ink-mute hover:text-ink">
         <ArrowLeft size={16} /> Kembali ke Media Sosial
       </Link>
 
-      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+      <div className="overflow-hidden rounded-card border border-line bg-white">
         <SocialEmbedPlayer
           platform={post.platform}
           videoId={post.videoId}
@@ -207,39 +207,39 @@ async function SosmedDetail({
 
       <div className="mt-6 space-y-3">
         <SocialPlatformBadge platform={post.platform} />
-        <h1 className="font-heading text-2xl font-bold text-black">{post.title}</h1>
-        {post.author ? <p className="text-sm text-neutral-500">oleh {post.author}</p> : null}
-        {post.caption ? <p className="mt-2 text-sm leading-relaxed text-neutral-700">{post.caption}</p> : null}
+        <h1 className="font-heading text-2xl font-bold text-ink">{post.title}</h1>
+        {post.author ? <p className="text-sm text-ink-mute">oleh {post.author}</p> : null}
+        {post.caption ? <p className="mt-2 text-sm leading-relaxed text-ink">{post.caption}</p> : null}
       </div>
 
       {(post.book || post.documentation || post.article) ? (
-        <div className="mt-8 rounded-xl border border-neutral-200 bg-neutral-50 p-5">
-          <h2 className="mb-4 text-sm font-semibold text-neutral-600">Konten Terkait</h2>
+        <div className="mt-8 rounded-card border border-line bg-surface p-5">
+          <h2 className="mb-4 text-sm font-semibold text-ink-soft">Konten Terkait</h2>
           <div className="space-y-3">
             {post.book ? (
-              <Link href={`/books/e-book/${post.book.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
+              <Link href={`/books/e-book/${post.book.slug}`} className="flex items-center gap-3 rounded-control bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
                 <BookOpen size={20} className="text-maroon" />
                 <div>
-                  <p className="text-sm font-medium text-neutral-900">{post.book.title}</p>
-                  <p className="text-xs text-neutral-500">Buku · E-Book</p>
+                  <p className="text-sm font-medium text-ink">{post.book.title}</p>
+                  <p className="text-xs text-ink-mute">Buku · E-Book</p>
                 </div>
               </Link>
             ) : null}
             {post.documentation ? (
-              <div className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm">
+              <div className="flex items-center gap-3 rounded-control bg-white p-3 shadow-sm">
                 <FileText size={20} className="text-maroon" />
                 <div>
-                  <p className="text-sm font-medium text-neutral-900">{post.documentation.title}</p>
-                  <p className="text-xs text-neutral-500">Dokumentasi</p>
+                  <p className="text-sm font-medium text-ink">{post.documentation.title}</p>
+                  <p className="text-xs text-ink-mute">Dokumentasi</p>
                 </div>
               </div>
             ) : null}
             {post.article ? (
-              <Link href={`/articles/${post.article.slug}`} className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
+              <Link href={`/articles/${post.article.slug}`} className="flex items-center gap-3 rounded-control bg-white p-3 shadow-sm hover:shadow-md transition-shadow">
                 <PanelsTopLeft size={20} className="text-maroon" />
                 <div>
-                  <p className="text-sm font-medium text-neutral-900">{post.article.title}</p>
-                  <p className="text-xs text-neutral-500">Artikel</p>
+                  <p className="text-sm font-medium text-ink">{post.article.title}</p>
+                  <p className="text-xs text-ink-mute">Artikel</p>
                 </div>
               </Link>
             ) : null}

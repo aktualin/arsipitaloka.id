@@ -29,7 +29,7 @@ export default function SocialField({
 
   return (
     <div className="space-y-2">
-      <span className="block text-sm font-medium text-neutral-700">{label}</span>
+      <span className="block text-sm font-medium text-ink">{label}</span>
 
       <textarea
         name={name}
@@ -37,11 +37,11 @@ export default function SocialField({
         onChange={(e) => setSource(e.target.value)}
         rows={2}
         placeholder="Share link TikTok / YouTube / Instagram, atau kode embed lengkap"
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+        className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
       />
 
       {ref.embedUrl ? (
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-black">
+        <div className="overflow-hidden rounded-control border border-line bg-black">
           <iframe
             src={ref.embedUrl}
             title="Pratinjau media sosial"
@@ -56,20 +56,20 @@ export default function SocialField({
           atau kode embed lengkap.
         </p>
       ) : (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-ink-mute">
           Tempel share link atau kode embed untuk melihat pratinjau.
         </p>
       )}
 
       {ref.videoId ? (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-ink-mute">
           {platformLabel(ref.platform)} · ID:{" "}
-          <span className="font-medium text-neutral-700">{ref.videoId}</span>
+          <span className="font-medium text-ink">{ref.videoId}</span>
           {ref.author ? ` · @${ref.author}` : ""}
         </p>
       ) : null}
 
-      {help ? <p className="text-xs text-neutral-500">{help}</p> : null}
+      {help ? <p className="text-xs text-ink-mute">{help}</p> : null}
     </div>
   );
 }

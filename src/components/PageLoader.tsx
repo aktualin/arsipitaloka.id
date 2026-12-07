@@ -21,7 +21,7 @@ export default function PageLoader({
     >
       <div className="flex flex-col items-center gap-3 text-maroon">
         <Spinner size={32} />
-        <span className="text-sm text-neutral-500">{label}</span>
+        <span className="text-sm text-ink-mute">{label}</span>
       </div>
     </div>
   );

@@ -113,13 +113,13 @@ export default function ForgotPasswordForm() {
   if (done) {
     return (
       <div className="mt-[28px]">
-        <p className="rounded-lg bg-[#eef7ef] px-4 py-3 text-[15px] text-[#245c2b]">
+        <p className="rounded-control bg-[#eef7ef] px-4 py-3 text-[15px] text-[#245c2b]">
           Password berhasil diperbarui. Silakan masuk dengan password baru.
         </p>
         <div className="mt-[20px]">
           <Link
             href="/login"
-            className="block w-full text-center text-[15px] font-medium text-[#202124] underline"
+            className="block w-full text-center text-[15px] font-medium text-maroon underline"
           >
             &larr; Back to login
           </Link>
@@ -132,9 +132,9 @@ export default function ForgotPasswordForm() {
     return (
       <form className="mt-[28px]" onSubmit={resetPassword}>
         {info ? (
-          <p className="mb-[18px] rounded-lg bg-[#f4f6fa] px-4 py-3 text-[14px] text-[#40465a]">
+          <p className="mb-[18px] rounded-control bg-[#f4f6fa] px-4 py-3 text-[14px] text-[#40465a]">
             {info} Masukkan kode yang diterima di email{" "}
-            <strong className="text-[#202124]">{email}</strong>.
+            <strong className="text-maroon">{email}</strong>.
           </p>
         ) : null}
 
@@ -178,7 +178,7 @@ export default function ForgotPasswordForm() {
         </div>
 
         {error ? (
-          <p className="mt-[12px] text-center text-[14px] text-[#c0392b]">
+          <p className="mt-[12px] text-center text-[14px] text-red-700">
             {error}
           </p>
         ) : null}
@@ -190,7 +190,7 @@ export default function ForgotPasswordForm() {
               setStep("email");
               setError(null);
             }}
-            className="text-[14px] font-medium text-[#606261] underline"
+            className="text-[14px] font-medium text-ink-soft underline"
           >
             Ganti email
           </button>
@@ -223,7 +223,7 @@ export default function ForgotPasswordForm() {
       </div>
 
       {error ? (
-        <p className="mt-[12px] text-center text-[14px] text-[#c0392b]">
+        <p className="mt-[12px] text-center text-[14px] text-red-700">
           {error}
         </p>
       ) : null}

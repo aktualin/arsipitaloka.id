@@ -57,16 +57,16 @@ export default function BulkDeleteControls({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <label className="flex min-h-9 items-center gap-2 text-xs text-neutral-600">
+      <label className="flex min-h-9 items-center gap-2 text-xs text-ink-soft">
         <input
           type="checkbox"
           checked={all}
           onChange={toggleAll}
-          className="h-4 w-4 rounded border-neutral-300 accent-maroon-dark"
+          className="h-4 w-4 rounded border-line accent-maroon-dark"
         />
         Pilih semua di halaman ini
       </label>
-      <span className="text-xs text-neutral-500">{count} dipilih</span>
+      <span className="text-xs text-ink-mute">{count} dipilih</span>
       <button
         type="submit"
         disabled={count === 0}

@@ -23,23 +23,23 @@ export default function NewsletterAdminForms() {
     <div className="grid gap-6 lg:grid-cols-2">
       <form
         action={addAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Tambah Pelanggan
         </h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Nama (opsional)
           </label>
           <input
             name="name"
             placeholder="Nama pelanggan"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Email
           </label>
           <input
@@ -47,7 +47,7 @@ export default function NewsletterAdminForms() {
             type="email"
             required
             placeholder="nama@email.com"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm"
           />
         </div>
         <button
@@ -71,24 +71,24 @@ export default function NewsletterAdminForms() {
 
       <form
         action={sendAction}
-        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-white p-5"
       >
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Kirim Pengumuman
         </h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Subjek
           </label>
           <input
             name="subject"
             required
             placeholder="Contoh: Koleksi e-book baru sudah hadir"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Isi pengumuman
           </label>
           <textarea
@@ -96,17 +96,17 @@ export default function NewsletterAdminForms() {
             required
             rows={5}
             placeholder="Tulis isi emailnya di sini. Baris baru menjadi paragraf baru."
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-neutral-700">
+          <label className="mb-1 block text-sm font-medium text-ink">
             Tautan (opsional)
           </label>
           <input
             name="path"
             placeholder="/books/e-book/contoh-buku"
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+            className="w-full rounded-control border border-line px-3 py-2 text-sm"
           />
         </div>
         <button

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { PenLine } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
-import SiteNav from "@/components/layout/SiteNav";
+import PageHero from "@/components/layout/PageHero";
+import { ButtonLink } from "@/components/ui/Button";
 import Footer from "@/components/home/Footer";
 import PageLoader from "@/components/PageLoader";
 import PetitionCatalog from "@/components/petition/PetitionCatalog";
@@ -61,7 +61,7 @@ type SearchParams = {
 /**
  * `/petitions` — daftar petisi yang sudah tayang.
  *
- * Shell (navbar, judul, footer) dirender sinkron di luar `<Suspense>` supaya
+ * Shell (satu navbar `SiteHeader`, judul, footer) dirender sinkron di luar `<Suspense>` supaya
  * tetap bisa di-prerender dengan `cacheComponents`; isi daftarnya membaca
  * `searchParams` jadi harus di dalam boundary + `await connection()`.
  */
@@ -73,7 +73,6 @@ export default function PetitionListPage({
   return (
     <>
       <SiteHeader />
-      <SiteNav />
       <PageJsonLd data={JSON_LD} />
 
       <Suspense fallback={<PageLoader minHeight="60vh" />}>
@@ -105,31 +104,22 @@ async function PetitionListContent({
   const subtitle = settings["petisi.list.subtitle"]?.trim() || DESCRIPTION;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
-      <header className="border-b border-neutral-200 pb-6">
-        <p className="text-sm font-medium text-maroon">{eyebrow}</p>
-        <h1 className="font-heading mt-1 text-2xl font-bold text-black md:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 md:text-base">
-          {subtitle}
-        </p>
-        <Link
-          href="/petitions/new"
-          className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-maroon-dark px-6 text-sm font-medium text-white transition hover:bg-maroon active:scale-95"
-        >
-          <PenLine size={16} />
-          <span className="truncate">Mulai petisi</span>
-        </Link>
-      </header>
-
-      <div className="mt-6">
-        <PetitionCatalog
-          topic={sp.topic}
-          q={sp.q}
-          sort={sp.sort}
-        />
-      </div>
-    </main>
+    <>
+      <PageHero
+        tone="light"
+        eyebrow={eyebrow}
+        title={title}
+        description={subtitle}
+        actions={
+          <ButtonLink href="/petitions/new" size="lg">
+            <PenLine size={18} aria-hidden />
+            Mulai petisi
+          </ButtonLink>
+        }
+      />
+      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <PetitionCatalog topic={sp.topic} q={sp.q} sort={sp.sort} />
+      </main>
+    </>
   );
 }

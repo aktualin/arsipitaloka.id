@@ -128,9 +128,9 @@ export default function EntityForm({
   );
 
   return (
-    <form action={action} className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5">
+    <form action={action} className="space-y-5 rounded-card border border-line bg-white p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           {id ? `Ubah ${def.singular}` : `Tambah ${def.singular}`}
         </h2>
         <div className="flex items-center gap-3">
@@ -140,7 +140,7 @@ export default function EntityForm({
               target="_blank"
               rel="noopener noreferrer"
               title="Buka halaman publik konten ini dalam mode pratinjau"
-              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface"
             >
               <ExternalLink size={14} aria-hidden />
               Pratinjau
@@ -150,7 +150,7 @@ export default function EntityForm({
             <button
               type="button"
               onClick={() => router.push(`/admin/${def.key}`)}
-              className="text-sm text-neutral-500 hover:text-neutral-800"
+              className="text-sm text-ink-mute hover:text-ink"
             >
               Batal
             </button>
@@ -171,7 +171,7 @@ export default function EntityForm({
 
           if (field.type === "boolean") {
             return (
-              <label key={field.name} className="flex items-center gap-2 text-sm text-neutral-700">
+              <label key={field.name} className="flex items-center gap-2 text-sm text-ink">
                 <input type="hidden" name={field.name} value="0" />
                 <input
                   type="checkbox"
@@ -204,16 +204,16 @@ export default function EntityForm({
                     : value || "—";
             return (
               <div key={field.name}>
-                <span className="mb-1 block text-sm font-medium text-neutral-700">
+                <span className="mb-1 block text-sm font-medium text-ink">
                   {field.label}
                 </span>
                 <input type="hidden" name={field.name} value={String(value)} />
-                <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-600">
+                <div className="rounded-control border border-dashed border-line bg-surface px-3 py-2 text-sm text-ink-soft">
                   {display}
-                  <span className="ml-2 text-xs text-neutral-400">(otomatis)</span>
+                  <span className="ml-2 text-xs text-ink-mute">(otomatis)</span>
                 </div>
                 {field.help ? (
-                  <p className="mt-1 text-xs text-neutral-500">{field.help}</p>
+                  <p className="mt-1 text-xs text-ink-mute">{field.help}</p>
                 ) : null}
                 {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
               </div>
@@ -309,7 +309,7 @@ export default function EntityForm({
           if (field.type === "textarea" || field.type === "lines") {
             return (
               <div key={field.name} className="md:col-span-2">
-                <label className="mb-1 block text-sm font-medium text-neutral-700">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   {field.label}
                 </label>
                 <textarea
@@ -318,10 +318,10 @@ export default function EntityForm({
                   required={field.required}
                   placeholder={field.placeholder}
                   rows={field.type === "lines" ? 5 : 3}
-                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                  className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                 />
                 {field.help ? (
-                  <p className="mt-1 text-xs text-neutral-500">{field.help}</p>
+                  <p className="mt-1 text-xs text-ink-mute">{field.help}</p>
                 ) : null}
                 {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
               </div>
@@ -331,14 +331,14 @@ export default function EntityForm({
           if (field.type === "select") {
             return (
               <div key={field.name}>
-                <label className="mb-1 block text-sm font-medium text-neutral-700">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   {field.label}
                 </label>
                 <select
                   name={field.name}
                   defaultValue={toInputValue(raw)}
                   required={field.required}
-                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                  className="w-full rounded-control border border-line bg-white px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                 >
                   <option value="">— pilih —</option>
                   {(field.options ?? []).map((opt) => (
@@ -357,7 +357,7 @@ export default function EntityForm({
             const sourceValue = String(values[field.slugFrom] ?? "");
             return (
               <div key={field.name}>
-                <label className="mb-1 block text-sm font-medium text-neutral-700">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   {field.label}
                 </label>
                 <input
@@ -375,10 +375,10 @@ export default function EntityForm({
                     }
                   }}
                   placeholder={slugify(sourceValue) || "otomatis dari judul"}
-                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                  className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
                 />
                 {field.help ? (
-                  <p className="mt-1 text-xs text-neutral-500">{field.help}</p>
+                  <p className="mt-1 text-xs text-ink-mute">{field.help}</p>
                 ) : null}
                 {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
               </div>
@@ -387,7 +387,7 @@ export default function EntityForm({
 
           return (
             <div key={field.name}>
-              <label className="mb-1 block text-sm font-medium text-neutral-700">
+              <label className="mb-1 block text-sm font-medium text-ink">
                 {field.label}
               </label>
               <input
@@ -405,10 +405,10 @@ export default function EntityForm({
                       }
                     : undefined
                 }
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+                className="w-full rounded-control border border-line px-3 py-2 text-sm focus:border-maroon focus:outline-none"
               />
               {field.help ? (
-                <p className="mt-1 text-xs text-neutral-500">{field.help}</p>
+                <p className="mt-1 text-xs text-ink-mute">{field.help}</p>
               ) : null}
               {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
             </div>
@@ -458,7 +458,7 @@ export default function EntityForm({
                 <button
                   type="button"
                   onClick={() => setConfirmOpen(false)}
-                  className="text-xs text-neutral-500"
+                  className="text-xs text-ink-mute"
                 >
                   Batal
                 </button>

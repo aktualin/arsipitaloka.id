@@ -1,5 +1,6 @@
 import { getSmtpConfig, sendContactEmail } from "@/lib/smtp";
 import { isValidEmail } from "@/lib/email";
+import { limitRequest } from "@/lib/rate-limit";
 
 /**
  * POST /api/contact — kirim pesan dari formulir kontak lewat SMTP.
@@ -8,6 +9,9 @@ import { isValidEmail } from "@/lib/email";
  * (setting `contact.smtp.enabled`) → balas 503.
  */
 export async function POST(request: Request) {
+  const blocked = await limitRequest(request, "contact", 5, 3600);
+  if (blocked) return blocked;
+
   let body: {
     name?: string;
     email?: string;

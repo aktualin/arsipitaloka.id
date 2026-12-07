@@ -1,7 +1,9 @@
+import path from "node:path";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../prisma/generated/prisma/client";
+import { sanitizeCallbackUrl } from "@/lib/callback-url";
 
 /**
  * Status order yang memberi hak akses ke file e-book.
@@ -32,9 +34,7 @@ export type SessionUser = {
 export async function requireUser(
   callbackUrl = "/account",
 ): Promise<SessionUser> {
-  const safeCallback = callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-    ? callbackUrl
-    : "/account";
+  const safeCallback = sanitizeCallbackUrl(callbackUrl, "/account");
   const loginUrl = `/login?callbackUrl=${encodeURIComponent(safeCallback)}`;
 
   const session = await auth();
@@ -371,21 +371,31 @@ export function resolveBookFile(
 ): { external: string } | { path: string; contentType: string } | null {
   if (!fileUrl) return null;
 
+  // Tautan eksternal (mis. Drive) hanya lewat HTTPS.
   if (/^https?:\/\//i.test(fileUrl)) {
-    return { external: fileUrl };
+    try {
+      const url = new URL(fileUrl);
+      return url.protocol === "https:" ? { external: url.toString() } : null;
+    } catch {
+      return null;
+    }
   }
 
   const ext = fileUrl.slice(fileUrl.lastIndexOf(".")).toLowerCase();
   const contentType = MIME[ext] ?? "application/octet-stream";
 
-  if (fileUrl.startsWith("/files/")) {
-    const rel = fileUrl.slice("/files/".length);
-    return {
-      path: `${process.cwd()}/storage/private/${rel}`,
-      contentType,
-    };
-  }
+  // Path lokal harus tetap berada di dalam folder asalnya. `fileUrl` berasal
+  // dari DB (diisi admin), tapi `../` atau path absolut tetap ditolak supaya
+  // satu baris yang salah tidak bisa membaca berkas lain di server.
+  const root = fileUrl.startsWith("/files/")
+    ? path.resolve(process.cwd(), "storage", "private")
+    : path.resolve(process.cwd(), "public");
+  const rel = fileUrl.startsWith("/files/")
+    ? fileUrl.slice("/files/".length)
+    : fileUrl.replace(/^\/+/, "");
+  if (rel.includes("\0")) return null;
+  const target = path.resolve(root, rel);
+  if (target !== root && !target.startsWith(root + path.sep)) return null;
 
-  const rel = fileUrl.replace(/^\/+/, "");
-  return { path: `${process.cwd()}/public/${rel}`, contentType };
+  return { path: target, contentType };
 }

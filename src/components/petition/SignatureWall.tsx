@@ -57,10 +57,10 @@ export default async function SignatureWall({
   if (total === 0) {
     return (
       <section className="mt-10">
-        <h2 className="font-heading text-lg font-bold text-black">
+        <h2 className="font-heading text-lg font-bold text-ink">
           Alasan menandatangani
         </h2>
-        <p className="mt-3 rounded-xl border border-dashed border-neutral-300 px-5 py-8 text-center text-sm text-neutral-500">
+        <p className="mt-3 rounded-card border border-dashed border-line px-5 py-8 text-center text-sm text-ink-mute">
           Belum ada yang menuliskan alasannya. Jadilah yang pertama.
         </p>
       </section>
@@ -69,10 +69,10 @@ export default async function SignatureWall({
 
   return (
     <section className="mt-10">
-      <h2 className="font-heading text-lg font-bold text-black">
+      <h2 className="font-heading text-lg font-bold text-ink">
         Alasan menandatangani
       </h2>
-      <p className="mt-0.5 text-xs text-neutral-500">
+      <p className="mt-0.5 text-xs text-ink-mute">
         {total} orang menuliskan alasannya.
       </p>
 
@@ -99,7 +99,7 @@ type SignatureRow = Awaited<ReturnType<typeof findPublicSignatures>>[number];
 export function SignatureItem({ signature }: { signature: SignatureRow }) {
   return (
     <div
-      className="rounded-xl border border-neutral-200 bg-white p-4"
+      className="rounded-card border border-line bg-white p-4"
     >
       <div className="flex items-start gap-3">
         <MessageSquareQuote
@@ -109,10 +109,10 @@ export function SignatureItem({ signature }: { signature: SignatureRow }) {
         />
         <div className="min-w-0">
           {/* Teks biasa — React meng-escape otomatis. */}
-          <p className="text-sm leading-relaxed text-neutral-800">
+          <p className="text-sm leading-relaxed text-ink">
             {signature.comment}
           </p>
-          <p className="mt-1.5 text-xs text-neutral-500">
+          <p className="mt-1.5 text-xs text-ink-mute">
             {signature.signerName} · {DATE_FMT.format(signature.createdAt)}
           </p>
         </div>

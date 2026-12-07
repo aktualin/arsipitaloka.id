@@ -29,7 +29,7 @@ export default function YoutubeBand(_props: { searchParams?: Promise<unknown> })
 function YoutubeBandFallback() {
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
-      <p className="text-sm text-neutral-500">Memuat video…</p>
+      <p className="text-sm text-ink-mute">Memuat video…</p>
     </section>
   );
 }
@@ -48,9 +48,9 @@ async function YoutubeBandContent() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10">
-      <header className="border-b border-neutral-200 pb-4">
+      <header className="border-b border-line pb-4">
         <p className="text-sm font-medium text-maroon">Tonton</p>
-        <h2 className="font-heading mt-1 text-2xl font-bold text-black md:text-3xl">
+        <h2 className="font-heading mt-1 text-2xl font-bold text-ink md:text-3xl">
           Video YouTube
         </h2>
       </header>
@@ -99,11 +99,11 @@ export function YoutubeTile({
         defer
         showOverlay={false}
       />
-      <h3 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-black">
+      <h3 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-ink">
         {post.title}
       </h3>
       {post.author ? (
-        <p className="mt-1 text-xs text-neutral-500">oleh {post.author}</p>
+        <p className="mt-1 text-xs text-ink-mute">oleh {post.author}</p>
       ) : null}
     </div>
   );

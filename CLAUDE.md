@@ -2,45 +2,71 @@
 
 Panduan kerja untuk proyek **Arsip Pitaloka**. Lihat `README.md` untuk gambaran umum, stack, dan cara menjalankan.
 
-## Prinsip utama: desain harus cocok dengan PDF
+## Desain & design system (re-layout, branch `re-layout`)
 
-Sumber kebenaran desain adalah `references/layouts/26102026_UI_PITALOKA_MENU.pdf`. Halaman 1 = welcome page. Jangan mengarang layout, warna, atau teks — ambil dari PDF.
+**Aturan lama "desain harus cocok dengan PDF" dan "JANGAN ubah Hero/CtaBanner"
+sudah DICABUT** (keputusan pengguna, 2026-12-07). Hero, banner CTA, halaman
+auth, dan 404 sekarang **HTML sungguhan**; tidak ada lagi render PDF utuh,
+overlay transparan, `PdfHero`, `OverlayLinks`, atau koordinat `contentLeft/Top`.
+PDF `references/layouts/…` hanya referensi historis. Yang tetap berlaku dari
+desain lama: **warna kunci** dan **salinan teks** (lihat di bawah).
 
-Cara membaca PDF (file besar, ~76MB):
+### Warna & token (`src/app/globals.css`)
 
-```bash
-pdftoppm -f 1 -l 1 -r 150 -png references/layouts/26102026_UI_PITALOKA_MENU.pdf /tmp/page
-```
+- Tiga warna kunci TIDAK berubah: maroon `#561a1a`, maroon-dark `#3a1012`,
+  bookcover `#3d2b2e`. Semua turunan (`maroon-50/100/200`, `surface`, `line`)
+  dihitung dengan `color-mix()` dari maroon yang sama — **jangan menambah hue baru**.
+- Teks: `text-ink` (utama), `text-ink-soft`, `text-ink-mute` (semua lolos
+  kontras AA di atas putih). **Jangan** pakai `neutral-*`, `text-black`, atau
+  hex mentah di komponen baru.
+- Radius: `rounded-control` (input/tombol kotak), `rounded-card` (kartu),
+  `rounded-panel` (panel besar), `rounded-full` (pill). Bayangan: `shadow-card`,
+  `shadow-card-hover`, `shadow-pop`.
+- Font tetap Baloo 2 (judul, `font-heading`) + Inter.
+- `.card-lift` (hover angkat 2px, hanya perangkat dengan hover), `.skeleton`,
+  `.reveal` (+ komponen `Reveal`). **Satu penjaga global** `prefers-reduced-motion`
+  di globals.css mematikan semua animasi/transisi — komponen tidak perlu
+  memeriksanya sendiri. Ring fokus `:focus-visible` global.
 
-Render 150 DPI menghasilkan 4000×14050 px untuk halaman 1. PIL butuh `Image.MAX_IMAGE_PIXELS = None` agar tidak kena proteksi decompression bomb.
+### Komponen bersama (`src/components/ui/`)
 
-## JANGAN ubah Hero.tsx dan CtaBanner.tsx
+`Button`/`ButtonLink`/`buttonClass()` (primary, secondary, ghost, danger; tinggi
+`h-9/10/12`), `Badge`, `Card`, `Skeleton`/`GridSkeleton`, `Reveal`,
+`EmptyState`, `Field`/`Input`, `Container`/`SectionHeading`, `cx()`.
 
-Keduanya sengaja menampilkan **render PDF utuh** (`hero-full.jpg`, `cta-full.jpg`) yang teksnya sudah menyatu dalam gambar, plus overlay transparan untuk interaktivitas.
+- **Isi `Button`/`ButtonLink` jangan dibungkus `<span>`**: preflight Tailwind
+  membuat `svg` `display:block`, jadi ikon di dalam span akan turun ke baris baru.
+- Kartu mengikuti aturan "Tombol di dalam kartu" di bawah (`Card` sudah
+  `flex h-full flex-col`).
 
-Jangan merender ulang judul/subjudul/tombol section itu sebagai teks HTML. Pendekatan berikut sudah dicoba dan **gagal**:
+### Header, footer, hero
 
-- Overlay gelap + blur → teks putih besar yang terbakar tetap terbaca sebagai bayangan
-- Inpainting (cv2 Telea/NS) → menyisakan noda dan band blur pada teks tebal
-- Crop region bebas teks → komposisi jadi berbeda dari PDF
+- **Tepat SATU header per halaman publik**: `SiteHeader` (responsif desktop +
+  HP). Dipasang per halaman (bukan root layout) dan **tanpa `SiteNav`** (sudah
+  dihapus). `usePathname` hanya di `NavLinks` dalam `<Suspense>` supaya
+  `cacheComponents` tetap membuat route statis. `/account` punya `AccountNav`,
+  `/admin` punya `AdminNav`; petisi detail/wizard memakai header mini.
+- `PageHero` (`src/components/layout/PageHero.tsx`) = hero halaman dalam.
+- Hero beranda & banner CTA = `Hero.tsx`/`CtaBanner.tsx`, **teks/foto dari
+  `SiteSetting`** (`home.hero.*`, `home.cta.*`, grup "Halaman Utama" di
+  `/admin/profile`). Foto bawaan ada di Supabase: `site/hero-reading.jpg`,
+  `site/cta-portrait.jpg` (dipakai bila setting gambar kosong).
+- Footer maroon-dark 4 kolom (`Footer.tsx`); teks yang bukan tautan sengaja
+  tampil redup, bukan seperti tautan.
 
-Kalau butuh ubah teks hero/CTA, ubah di sumber desain lalu render ulang gambarnya.
+### Salinan teks (tetap berlaku)
 
-## Saat menurunkan aset dari PDF
-
-- Potong tepat di batas section. Cari baris putih margin halaman dengan memindai kecerahan baris (`np.array(img)[y].mean() > 250`) — menyisakan 1 baris putih saja akan muncul sebagai garis/band abu-abu setelah kena overlay.
-- Jangan memasukkan elemen UI yang juga dirender HTML (badge, kartu caption), nanti dobel.
-- Logo: ekstrak alpha dari latar maroon footer (`min(RGB) > 120` → alpha), bukan dari navbar yang latarnya foto.
+Teks mengikuti desain apa adanya, termasuk yang terlihat seperti salah tik:
+**"Fotget password"**, **"Forget password"**, spasi ganda pada **"Reset  password"**,
+dan judul/subjudul About ("Dont Miss Out - Millions Have Joined PITALOKA!",
+"PIITALOKA… milliions… brigter"). Jangan "diperbaiki" tanpa persetujuan pengguna.
+Klaim "600+ Books"/"millions" di About perlu ditinjau pengguna.
 
 ## Halaman auth (login / register / forgot) dan 404
 
-Berbeda dari hero beranda, panel form **dibangun sebagai HTML sungguhan** (harus bisa diisi), dan hanya **foto kolom kiri** yang diambil dari PDF. Halaman 404 mengikuti pola hero: gambar PDF utuh + overlay transparan, dengan `Footer` yang sudah ada.
-
-Desain auth memakai kanvas 1920x1080; 1 px desain = 2.0833 px render pada 150 DPI. Posisi diambil dari PDF lalu dikunci lewat prop `contentLeft`/`contentTop` di `AuthShell`, bukan dengan rata tengah — rata tengah menimbulkan drift kumulatif.
-
-Verifikasi posisi pakai `getBoundingClientRect` lewat Playwright, bukan pemindaian piksel: bandingkan `top`/`left` tiap elemen dengan angka PDF (toleransi ~1px). Pemindaian piksel mengukur batas tinta, bukan batas kotak, jadi menyesatkan untuk mengatur margin.
-
-Teks mengikuti desain apa adanya, termasuk yang terlihat seperti salah tik: **"Fotget password"**, **"Forget password"**, dan spasi ganda pada **"Reset  password"**. Jangan "diperbaiki" tanpa persetujuan pengguna.
+Dibangun sebagai HTML sungguhan dengan layout split responsif (foto di kiri
+dari Supabase, form di kanan). Tidak ada kunci posisi piksel. Verifikasi cukup
+dengan Playwright: satu header, tanpa overflow-x, target tap ≥ 44px.
 
 ### Perilaku login
 
@@ -1017,6 +1043,44 @@ jamak untuk koleksi. Pemetaannya:
 - Pola 404 sungguhan tetap berlaku untuk `/petitions/<slug>` (lihat bagian
   Petisi) — pindah folder tidak mengubahnya.
 
+## Keamanan (hardening)
+
+Semua lapisan di bawah dites oleh `npm run test:security:unit` (murni, tanpa
+server), `npm run test:password:unit`, dan `npm run test:security` (HTTP, butuh
+dev server).
+
+- **Header** (`next.config.ts` → `SECURITY_HEADERS`): CSP, `X-Frame-Options: DENY`,
+  `nosniff`, `Referrer-Policy`, `Permissions-Policy`, CORP, HSTS (produksi).
+  CSP **menegakkan**: `object-src 'none'`, `base-uri/form-action 'self'`,
+  `frame-ancestors 'none'`, `frame-src` hanya YouTube/TikTok, `img-src` hanya
+  Supabase/ytimg/negara.co.id. **Kompromi:** `script-src` masih `'unsafe-inline'`
+  (Next menyisipkan skrip inline; halaman statis tidak bisa pakai nonce). Langkah
+  lanjut: hash/SRI atau nonce lewat proxy. Tambah sumber eksternal baru →
+  daftarkan di `contentSecurityPolicy()`, jangan melonggarkan `default-src`.
+- **Rate limit** (`src/lib/rate-limit.ts`, tabel `RateLimit`): `limitRequest()` /
+  `rateLimit()`, fixed-window atomik (`INSERT … ON CONFLICT`). Terpasang di
+  register, forgot/reset-password (per IP + per email lintas IP), contact,
+  newsletter, login-diagnostic, uploads, checkout, tanda tangan petisi. Gagal
+  **terbuka** bila DB bermasalah (dicatat). Balasan 429 + `Retry-After`.
+- **login-diagnostic** dibatasi 5/15 menit per email lintas IP + 20/15 menit per IP,
+  dan menjawab generik (401) saat batas habis — jangan dijadikan 429 (membocorkan
+  keberadaan akun). Tanpa batas ini ia jadi oracle tebak-password yang melewati lockout.
+- **Sanitizer rich-text** (`sanitize-html.ts`): `style` difilter ke `text-align`/
+  `width`/`min-width` saja; `<img>` hanya dari Supabase/`/uploads`/raster data URI
+  (bukan SVG); iframe hanya `https` YouTube `/embed/<id>` + `sandbox`; `target`
+  memaksa `rel="noopener noreferrer nofollow ugc"`. Semua `dangerouslySetInnerHTML`
+  WAJIB lewat `sanitizeRichText()`.
+- **Upload**: jenis berkas ditentukan dari **isi** (`src/lib/storage/sniff.ts`),
+  bukan `file.type` klien; ekstensi & Content-Type tersimpan berasal dari hasil deteksi.
+- **callbackUrl** (`src/lib/callback-url.ts`): menolak `//`, `\`, karakter kontrol,
+  lalu verifikasi ulang via `URL`. Satu implementasi — `requireUser()` memakainya.
+- **e-book `fileUrl`** (`resolveBookFile`): path lokal harus tetap di dalam root,
+  tautan eksternal hanya HTTPS. **TikTok**: `pickTikTokUrl()` (parse `URL` +
+  allow-list host + cek host akhir setelah redirect) — jangan kembali ke regex `/tiktok\.com/`.
+- **Password**: scrypt `N=2^15, r=8, p=3` (setara OWASP, memori 32 MiB); hash lama
+  tetap valid dan di-upgrade saat login berhasil (`passwordNeedsRehash`).
+  Signature webhook Midtrans dibandingkan dengan `timingSafeEqual`.
+
 ## Infinite scroll (halaman publik & area pembeli)
 
 Semua daftar data di halaman **publik** dan **area pembeli** (`/account`) memakai
@@ -1169,40 +1233,13 @@ Warna kunci: maroon `#561a1a`, maroon gelap `#3a1012`, sampul buku `#3d2b2e`.
 
 ## Layout mobile (penting)
 
-Aturan main: **di layar kecil (<640px) gambar PDF tetap utuh** — tidak ada
-teks yang digambar ulang sebagai HTML untuk hero/CTA. Yang dipotong hanya
-*band navbar* di bagian atas gambar.
-
-- **Header mobile** — `src/components/layout/SiteHeader.tsx` (client
-  component): sticky, logo, cari, keranjang, akun, tombol hamburger, panel
-  menu berisi link primer + kanal (`SITE_TABS`) + aksi auth. Target tap ≥44px.
-  Header ini **tidak** diletakkan di root layout: `SiteHeader` sengaja tidak
-  memakai `usePathname()` (kalau dipakai, `cacheComponents` gagal prerender
-  dan seluruh route jadi dynamic). Karena itu header disisipkan per halaman
-  publik: beranda, `/books`, `/about`, `/news-and-views`, `/contact`, `/search`,
-  `/cart`, `/articles/*`, `/documentation/*`, `/social/*`, `/login`,
-  `/register`, `/forgot-password`, `not-found`. **Tidak** di `/admin` dan
-  `/account` (keduanya sudah punya navigasi sendiri).
-- **Crop band navbar** — `PdfHero` menerima prop `mobileCropPt` (default 0).
-  Nilai standar ada di `src/components/layout/split-nav.ts` →
-  `SPLIT_NAVBAR_CROP_PT = 140` (pt; label navbar occupy y 52–110 pt, logo
-  berakhir ≈127 pt). Crop dihitung di JS lalu dipakai lewat CSS var
-  `--pdf-hero-*` di `globals.css` (kelas `.pdf-hero` / `.pdf-hero-inner`).
-  Overlay ikut ter-shift, jadi zona tautan tetap selaras.
-- **Zona tautan di gambar** — `OverlayLinks` (`Zone`) punya field
-  `hiddenOnMobile?: boolean` → zona disembunyikan `<sm` (`hidden sm:block`).
-  Semua zona navbar PDF diberi flag ini. Menu kecil di gambar `/about` juga
-  disembunyikan karena tautan yang sama sudah tampil sebagai chip HTML.
-- **Cari di hero beranda** — kapsul pencarian di dalam gambar tidak bisa
-  diketik di HP, jadi `MobileHeroSearch` (`src/components/home/`) menampilkan
-  `SearchBar` HTML di bawah hero (hanya `sm:hidden`).
-- Target tap kecil yang sudah diperbaiki: chip filter `/search`, filter
-  sidebar `/books`, pill filter `/account`, tombol Baca/Unduh pustaka, tombol
-  `Ubah`/`Hapus` tabel admin, toolbar rich text, select paginasi,
-  link "Fotget password".
-- **Footer tidak menampilkan gambar**: logo perusahaan dihapus dari
-  `src/components/home/Footer.tsx` — footer sekarang **maroon polos**
-  (`bg-maroon-dark`). Logo tetap dipakai di navbar admin & structured data.
+- Mobile-first, gutter 16px (`px-4`), tanpa scroll horizontal di halaman mana pun.
+- Target tap ≥ 44px (`h-11`/`min-h-11`) untuk ikon header, chip filter, tombol
+  paginasi; tombol aksi kartu tetap `h-9`. Tautan inline di dalam kalimat dikecualikan.
+- Header HP: ikon cari/keranjang/akun/hamburger; menu panel menampilkan tautan
+  utama + kanal (`SITE_TABS`) + aksi auth, bisa ditutup dengan Escape.
+- Tab beranda bisa digulir ke samping di HP; grid kartu 1 kolom (HP) → 2 → 3.
+- Footer 2 kolom di HP (Browse + Platform berdampingan).
 
 ## Tombol di dalam kartu (sejajar & rapi)
 
@@ -1246,24 +1283,22 @@ cp /tmp/pitaloka-assets/shot.mjs "$PW/shot.mjs"
 rm -f "$PW/shot.mjs"
 ```
 
-Script `shot.mjs` (viewport 1440×900, `fullPage: true`) menulis hasil ke `/tmp/pitaloka-assets/fullpage.png`. Kalau browser-nya belum ada, install versi yang cocok dari dalam direktori itu: `node node_modules/playwright-core/cli.js install chromium-headless-shell`.
+Script `shot.mjs` (viewport 1440×900, `fullPage: true`; set semua `.reveal` ke `data-visible="true"` dan ubah `img[loading=lazy]` jadi eager sebelum screenshot, jangan menggulir — menggulir memicu infinite scroll memuat semuanya) menulis hasil ke `/tmp/pitaloka-assets/fullpage.png`. Kalau browser-nya belum ada, install versi yang cocok dari dalam direktori itu: `node node_modules/playwright-core/cli.js install chromium-headless-shell`.
 
 Build bisa gagal dengan `Module not found: @vercel/turbopack-next/internal/font/google/font` setelah banyak rebuild beruntun — itu rate-limit unduhan Google Fonts, bukan bug kode. Tunggu sebentar lalu build ulang.
 
-Patokan: tinggi halaman beranda **4879 px** di viewport 1440×900. Angka ini
-ikut berubah bila konten seed berubah — seed sekarang berisi 6 buku, 17
-artikel, 26 video, dan 4 entri dokumentasi (sebelumnya 7 buku, 7 artikel,
-1 dokumentasi). Kalau berubah tanpa alasan jelas, ada regresi layout.
-Di viewport 390×844 tinggi beranda sekitar **7155 px**.
-(Tinggi turun ±40–50 px setelah logo dihapus dari footer — footer kini maroon
-polos tanpa gambar.)
+Patokan tinggi halaman beranda sudah usang (layout dirombak). Ukur ulang dengan skrip screenshot bila perlu pembanding; jangan memakai angka lama.
 
 ## Setelah mengubah UI
 
 1. `./node_modules/.bin/tsc --noEmit`
 2. `npm run build`
-3. Restart dev bersih, screenshot, bandingkan dengan PDF
+3. Restart dev bersih, screenshot 390px & 1440px — pastikan satu header, tanpa
+   overflow-x, ring fokus terlihat. Jika dev menampilkan `Element type is
+   invalid … undefined` padahal kode benar, itu cache Turbopack basi (setelah
+   banyak perubahan beruntun): `pkill -f "next dev"; rm -rf .next; npm run dev`.
 4. Cek log dev server bersih dari warning (`sizes` pada `<Image fill>`, dll.)
+5. `npm run test:security:unit` dan `npm run test:security`
 
 ## Database
 

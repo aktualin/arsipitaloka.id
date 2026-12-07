@@ -4,65 +4,48 @@ import type { ReactNode } from "react";
 type Props = {
   image: string;
   alt: string;
-  /** Lebar kolom foto dalam persen, diukur dari PDF desain (1920x1080). */
-  imagePercent: number;
-  /** Jarak konten dari tepi kiri panel, dalam px desain. */
-  contentLeft: number;
-  /** Jarak konten dari tepi kanan panel, dalam px desain. */
-  contentRight: number;
-  /** Jarak elemen pertama dari atas panel, dalam px desain. */
-  contentTop: number;
+  /** @deprecated Koordinat PDF tidak dipakai lagi (layout responsif). */
+  imagePercent?: number;
+  /** @deprecated lihat `imagePercent`. */
+  contentLeft?: number;
+  /** @deprecated lihat `imagePercent`. */
+  contentRight?: number;
+  /** @deprecated lihat `imagePercent`. */
+  contentTop?: number;
   children: ReactNode;
   /** Elemen yang ditempel di bagian atas panel, mis. indikator langkah. */
   topSlot?: ReactNode;
 };
 
-export default function AuthShell({
-  image,
-  alt,
-  imagePercent,
-  contentLeft,
-  contentRight,
-  contentTop,
-  children,
-  topSlot,
-}: Props) {
+/**
+ * Kerangka halaman auth: foto di kiri (hanya layar besar) dan panel form di
+ * kanan, terpusat dan responsif. Tidak lagi dikunci ke koordinat PDF.
+ *
+ * Satu navbar: `SiteHeader` dipasang oleh halamannya sendiri.
+ */
+export default function AuthShell({ image, alt, children, topSlot }: Props) {
   return (
-    <div className="flex min-h-screen w-full bg-white">
-      {/* Foto dekoratif kolom kiri — tampil hanya pada layar besar. */}
-      <div
-        className="relative hidden shrink-0 lg:block"
-        style={{ width: `${imagePercent}%` }}
-      >
+    <div className="grid min-h-[calc(100vh-4rem)] w-full bg-white lg:grid-cols-2">
+      {/* Foto dekoratif — hanya layar besar. */}
+      <div className="relative hidden overflow-hidden bg-bookcover lg:block">
         <Image
           src={image}
           alt={alt}
           fill
-          sizes="55vw"
+          sizes="50vw"
           priority
           className="object-cover"
         />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-maroon-dark/60 via-transparent to-maroon-dark/10"
+        />
       </div>
 
-      {/* Panel konten autentikasi — full-width di mobile, adaptif di desktop. */}
-      <div
-        className="relative min-h-[92vh] flex-1 px-4 pb-12 pt-8 sm:min-h-screen sm:px-6 md:pt-10 lg:pt-0"
-        style={{
-          paddingLeft: `min(${contentLeft}px, 6vw)`,
-          paddingRight: `min(${contentRight}px, 6vw)`,
-        }}
-      >
+      {/* Panel form */}
+      <div className="relative flex items-center justify-center px-4 py-10 sm:px-8 lg:px-12">
         {topSlot}
-        <div className="w-full max-w-md mx-auto sm:max-w-xl lg:max-w-none lg:max-w-[704px]">
-          {/* Offset vertikal mengikuti koordinat PDF di desktop; di mobile
-             koordinat itu terlalu jauh ke bawah, jadi dipakai jarak kecil saja. */}
-          <div
-            className="auth-content-offset"
-            style={{ "--auth-content-top": `${contentTop}px` } as React.CSSProperties}
-          >
-            {children}
-          </div>
-        </div>
+        <div className="w-full max-w-md">{children}</div>
       </div>
     </div>
   );

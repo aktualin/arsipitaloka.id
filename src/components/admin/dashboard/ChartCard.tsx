@@ -25,12 +25,12 @@ export default function ChartCard({
   const [showTable, setShowTable] = useState(false);
 
   return (
-    <section className="flex flex-col rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+    <section className="flex flex-col rounded-card border border-line bg-white p-4 sm:p-5">
       <header className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-heading text-base font-bold text-black">{title}</h2>
+          <h2 className="font-heading text-base font-bold text-ink">{title}</h2>
           {subtitle ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-neutral-500">{subtitle}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-mute">{subtitle}</p>
           ) : null}
         </div>
 
@@ -39,7 +39,7 @@ export default function ChartCard({
             type="button"
             onClick={() => setShowTable((value) => !value)}
             aria-pressed={showTable}
-            className="shrink-0 rounded-full border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50"
+            className="shrink-0 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-surface"
           >
             {showTable ? "Grafik" : "Tabel"}
           </button>
@@ -49,13 +49,13 @@ export default function ChartCard({
       {showTable && table ? (
         <div className="-mx-1 max-h-[280px] overflow-auto px-1">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-neutral-500">
+            <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-ink-mute">
               <tr>
                 {table.columns.map((column, index) => (
                   <th
                     key={column}
                     scope="col"
-                    className={`border-b border-neutral-200 py-2 pr-3 font-medium ${
+                    className={`border-b border-line py-2 pr-3 font-medium ${
                       index === 0 ? "text-left" : "text-right"
                     }`}
                   >
@@ -66,14 +66,14 @@ export default function ChartCard({
             </thead>
             <tbody>
               {table.rows.map((row, rowIndex) => (
-                <tr key={rowIndex} className="border-b border-neutral-100 last:border-0">
+                <tr key={rowIndex} className="border-b border-line last:border-0">
                   {row.map((cell, cellIndex) => (
                     <td
                       key={cellIndex}
                       className={`py-2 pr-3 ${
                         cellIndex === 0
-                          ? "text-left text-neutral-700"
-                          : "text-right tabular-nums text-neutral-800"
+                          ? "text-left text-ink"
+                          : "text-right tabular-nums text-ink"
                       }`}
                     >
                       {cell}

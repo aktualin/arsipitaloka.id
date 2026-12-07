@@ -77,7 +77,7 @@ export default function PaymentStatusChecker({
   if (done && !message) return null;
 
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <div className="rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {!done ? <Loader2 size={16} className="animate-spin" /> : null}

@@ -97,7 +97,7 @@ export default function SocialEmbedPlayer({
     videoId: videoId ?? "",
   });
 
-  const frameClass = `relative w-full overflow-hidden rounded-xl bg-black ${aspectClass(
+  const frameClass = `relative w-full overflow-hidden rounded-card bg-black ${aspectClass(
     normalized,
   )} ${className ?? ""}`;
 
@@ -105,15 +105,15 @@ export default function SocialEmbedPlayer({
   if (!src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-10 text-center ${aspectClass(
+        className={`flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-surface px-4 py-10 text-center ${aspectClass(
           normalized,
         )}`}
       >
-        <VideoOff size={28} className="text-neutral-400" />
-        <p className="text-sm font-medium text-neutral-700">
+        <VideoOff size={28} className="text-ink-mute" />
+        <p className="text-sm font-medium text-ink">
           Video belum tersedia
         </p>
-        <p className="max-w-xs text-xs text-neutral-500">
+        <p className="max-w-xs text-xs text-ink-mute">
           Tautan videonya belum diisi atau formatnya belum dikenali.
         </p>
       </div>
@@ -190,7 +190,7 @@ export default function SocialEmbedPlayer({
       </div>
 
       {caption ? (
-        <figcaption className="text-xs leading-relaxed text-neutral-600">
+        <figcaption className="text-xs leading-relaxed text-ink-soft">
           {caption}
         </figcaption>
       ) : null}

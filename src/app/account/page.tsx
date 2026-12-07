@@ -62,10 +62,10 @@ async function AccountLibraryPageContent({
   return (
     <div className="space-y-5 px-2 sm:px-0">
       <header>
-        <h1 className="font-heading text-xl font-bold text-black sm:text-2xl">
+        <h1 className="font-heading text-xl font-bold text-ink sm:text-2xl">
           Pustaka Saya
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-ink-mute">
           Semua buku yang Anda miliki — yang sudah dibeli, buku gratis, dan yang
           masih menunggu pembayaran. Tidak ada yang disembunyikan.
         </p>
@@ -102,7 +102,7 @@ async function AccountLibraryPageContent({
             className={`flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium active:scale-95 sm:min-h-10 sm:px-4 sm:py-1.5 sm:text-sm ${
               filter === item.key
                 ? "bg-maroon-dark text-white"
-                : "bg-white text-neutral-700 hover:bg-neutral-200"
+                : "bg-white text-ink hover:bg-maroon-100"
             }`}
           >
             {item.label}
@@ -125,7 +125,7 @@ async function AccountLibraryPageContent({
           defaultValue={q}
           placeholder="Cari judul atau penulis buku…"
           aria-label="Cari buku di Pustaka Saya"
-          className="min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-maroon sm:min-w-64"
+          className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm outline-none placeholder:text-ink-mute focus:border-maroon sm:min-w-64"
         />
         <button
           type="submit"
@@ -134,22 +134,22 @@ async function AccountLibraryPageContent({
           Cari
         </button>
         {q ? (
-          <a href="/account" className="text-sm text-neutral-500 underline">
+          <a href="/account" className="text-sm text-ink-mute underline">
             Reset
           </a>
         ) : null}
       </form>
 
       {total === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white p-8 text-center sm:p-10">
-          <p className="font-medium text-black">
+        <div className="rounded-card border border-line bg-white p-8 text-center sm:p-10">
+          <p className="font-medium text-ink">
             {entries.length === 0
               ? "Belum ada buku di pustaka Anda"
               : q
                 ? "Tidak ada buku yang cocok dengan pencarian"
                 : "Tidak ada buku pada filter ini"}
           </p>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-ink-mute">
             {entries.length === 0
               ? "Buku yang Anda beli akan muncul di sini beserta tombol baca dan unduh."
               : q
@@ -190,11 +190,11 @@ function Stat({
       ? "text-amber-700"
       : tone === "red"
         ? "text-red-700"
-        : "text-black";
+        : "text-ink";
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3">
-      <p className="text-xs text-neutral-500">{label}</p>
+    <div className="rounded-card border border-line bg-white px-4 py-3">
+      <p className="text-xs text-ink-mute">{label}</p>
       <p className={`font-heading mt-1 text-xl font-bold ${toneClass}`}>{value}</p>
     </div>
   );
